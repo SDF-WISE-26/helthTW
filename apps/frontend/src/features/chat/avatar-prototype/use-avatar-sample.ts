@@ -3,6 +3,7 @@ import type { RefObject, SyntheticEvent } from "react";
 
 export function useAvatarSample(stage: RefObject<HTMLDivElement | null>) {
   const audio = useRef<HTMLAudioElement>(null);
+  const voiceLevel = useRef(0);
   const graph = useRef<{ context: AudioContext; analyser: AnalyserNode } | null>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState(false);
@@ -31,6 +32,7 @@ export function useAvatarSample(stage: RefObject<HTMLDivElement | null>) {
       for (const sample of waveform) squares += sample * sample;
       const target = Math.min(1, Math.sqrt(squares / waveform.length) * 5);
       level += (target - level) * (target > level ? 0.55 : 0.25);
+      voiceLevel.current = level;
       surface.style.setProperty("--voice", level.toFixed(3));
       frame = requestAnimationFrame(update);
     };
@@ -38,6 +40,7 @@ export function useAvatarSample(stage: RefObject<HTMLDivElement | null>) {
     frame = requestAnimationFrame(update);
     return () => {
       cancelAnimationFrame(frame);
+      voiceLevel.current = 0;
       surface.style.removeProperty("--voice");
     };
   }, [playing, stage]);
@@ -77,5 +80,5 @@ export function useAvatarSample(stage: RefObject<HTMLDivElement | null>) {
     setPlaying(!currentTarget.paused && !currentTarget.ended);
   }
 
-  return { audio, playing, error, play, stop, syncPlayback };
+  return { audio, playing, error, play, stop, syncPlayback, voiceLevel };
 }

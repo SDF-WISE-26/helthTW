@@ -1,55 +1,62 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  Circle,
-  Ellipsis,
+  AudioLines,
+  Brain,
+  Hand,
   Headphones,
+  HeartHandshake,
+  Smile,
+  Sparkles,
   Square,
   Volume2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { AVATAR_VARIANTS } from "./avatar-variants";
-import type { AvatarVariant } from "./avatar-variants";
+import { KieselAvatar } from "./kiesel-avatar";
+import type { KieselPose } from "./kiesel-avatar";
 // Generated with Piper and the CC0 Thorsten-Voice/Piper-Scratch German model.
 import sampleUrl from "./sample-de.mp3?url";
 import { useAvatarSample } from "./use-avatar-sample";
 import "./avatar-prototype.css";
 
-const DEMO_STATES = [
-  { id: "idle", label: "Ruhe", icon: Circle },
-  { id: "listening", label: "Zuhören", icon: Headphones },
-  { id: "thinking", label: "Denken", icon: Ellipsis },
+const EXPRESSIONS = [
+  { pose: "calm", label: "Ruhig", icon: Smile },
+  { pose: "happy", label: "Freude", icon: Sparkles },
+  { pose: "caring", label: "Mitgefühl", icon: HeartHandshake },
 ] as const;
 
-type DemoState = (typeof DEMO_STATES)[number]["id"];
+const REACTIONS = [
+  { pose: "listening", label: "Zuhören", icon: Headphones },
+  { pose: "thinking", label: "Nachdenken", icon: Brain },
+] as const;
 
-const STATE_LABEL = {
-  idle: "In Ruhe",
-  listening: "Hört zu · Simulation",
-  thinking: "Denkt nach · Simulation",
-  speaking: "Spricht",
+const POSE_LABEL: Record<KieselPose, string> = {
+  calm: "Ruhig",
+  happy: "Freut sich",
+  caring: "Zeigt Mitgefühl",
+  listening: "Hört zu · Demo",
+  thinking: "Denkt nach · Demo",
+  greeting: "Begrüßt dich",
 };
 
-// Throwaway visual study. Compare three characters against the same chat states and audio.
-export default function AvatarPrototype({
-  variant,
-  onVariantChange,
-}: {
-  variant: AvatarVariant;
-  onVariantChange: (variant: AvatarVariant) => void;
-}) {
+export default function AvatarPrototype() {
   const stage = useRef<HTMLDivElement>(null);
-  const { audio, playing, error, play, stop, syncPlayback } = useAvatarSample(stage);
-  const [demoState, setDemoState] = useState<DemoState>("idle");
-  const state = playing ? "speaking" : demoState;
-  const avatar = AVATAR_VARIANTS.find(({ id }) => id === variant) ?? AVATAR_VARIANTS[0];
+  const gaze = useRef({ x: 0, y: 0 });
+  const { audio, playing, error, play, stop, syncPlayback, voiceLevel } = useAvatarSample(stage);
+  const [pose, setPose] = useState<KieselPose>("calm");
+  const [greetingAt, setGreetingAt] = useState<number | null>(null);
+  const expression = greetingAt === null ? pose : "greeting";
 
-  function selectState(next: DemoState) {
-    stop();
-    setDemoState(next);
+  useEffect(() => {
+    if (greetingAt === null) return;
+    const timeout = window.setTimeout(() => setGreetingAt(null), 1080);
+    return () => window.clearTimeout(timeout);
+  }, [greetingAt]);
+
+  function selectPose(next: KieselPose) {
+    setGreetingAt(null);
+    setPose(next);
   }
 
   function toggleSpeech() {
@@ -57,20 +64,18 @@ export default function AvatarPrototype({
       stop();
       return;
     }
-
-    setDemoState("idle");
     void play();
   }
 
   return (
-    <section className="avatar-lab flex flex-col gap-4" aria-labelledby="avatar-lab-title">
-      <div className="flex flex-wrap items-center justify-between gap-1.5">
+    <section className="kiesel-lab flex flex-col gap-4 pb-2" aria-labelledby="kiesel-title">
+      <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="mb-0.5 text-xs font-semibold tracking-widest text-muted-foreground uppercase">
-            Prototyp
+          <p className="mb-1 text-xs font-semibold tracking-widest text-muted-foreground uppercase">
+            Avatar-Prototyp
           </p>
-          <h1 id="avatar-lab-title" className="text-title">
-            Avatar-Labor
+          <h1 id="kiesel-title" className="text-display">
+            Kiesel
           </h1>
         </div>
         <Button asChild variant="ghost" className="h-tap-min gap-2">
@@ -80,43 +85,89 @@ export default function AvatarPrototype({
         </Button>
       </div>
 
-      <div
-        ref={stage}
-        className="avatar-lab-stage"
-        data-state={state}
-        data-variant={variant}
-        onPointerMove={(event) => {
-          if (event.pointerType !== "mouse") return;
-          const surface = event.currentTarget;
-          const { left, top, width, height } = surface.getBoundingClientRect();
-          surface.style.setProperty("--look-x", `${((event.clientX - left) / width - 0.5) * 20}px`);
-          surface.style.setProperty("--look-y", `${((event.clientY - top) / height - 0.5) * 14}px`);
-        }}
-        onPointerLeave={(event) => {
-          event.currentTarget.style.removeProperty("--look-x");
-          event.currentTarget.style.removeProperty("--look-y");
-        }}
-      >
-        <div className="avatar-lab-status" role="status">
-          <span aria-hidden="true" />
-          {STATE_LABEL[state]}
+      <div ref={stage} className="kiesel-stage" data-speaking={playing}>
+        <KieselAvatar
+          pose={expression}
+          gaze={gaze}
+          voiceLevel={voiceLevel}
+          speaking={playing}
+          greetingAt={greetingAt}
+        />
+        <button
+          type="button"
+          className="kiesel-stage-action"
+          onClick={() => setGreetingAt((previous) => previous ?? performance.now())}
+          onPointerMove={(event) => {
+            if (event.pointerType !== "mouse") return;
+            const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+            gaze.current = {
+              x: ((event.clientX - left) / width - 0.5) * 13,
+              y: ((event.clientY - top) / height - 0.5) * 11,
+            };
+          }}
+          onPointerLeave={() => {
+            gaze.current = { x: 0, y: 0 };
+          }}
+        >
+          <span className="kiesel-tap">
+            <Hand size={15} aria-hidden /> Kiesel antippen
+          </span>
+        </button>
+        <div className="kiesel-status" role="status">
+          {playing ? <AudioLines size={15} aria-hidden /> : <span aria-hidden="true" />}
+          {playing ? "Spricht" : POSE_LABEL[expression]}
         </div>
-        <AvatarFigure variant={variant} />
-        <div className="avatar-lab-meter" aria-hidden="true">
+        <div className="kiesel-meter" aria-hidden="true">
           <i /> <i /> <i /> <i /> <i />
         </div>
       </div>
 
-      <div>
-        <h2 className="text-card-title">{avatar.name}</h2>
-        <p className="text-sm text-muted-foreground">{avatar.description}</p>
+      <div className="grid gap-2" role="group" aria-labelledby="kiesel-emotions">
+        <h2 id="kiesel-emotions" className="text-sm font-semibold">
+          Ausdruck wählen
+        </h2>
+        <div className="grid grid-cols-3 gap-2">
+          {EXPRESSIONS.map(({ pose: next, label, icon: Icon }) => (
+            <Button
+              key={next}
+              variant={pose === next ? "secondary" : "outline"}
+              className="h-tap-min gap-1.5 px-1.5"
+              aria-pressed={pose === next}
+              onClick={() => selectPose(next)}
+            >
+              <Icon aria-hidden />
+              {label}
+            </Button>
+          ))}
+        </div>
       </div>
 
-      <div className="grid gap-2">
-        <Button className="h-tap-min gap-2" onClick={toggleSpeech}>
+      <div className="grid gap-3 rounded-xl border bg-card p-3">
+        <div
+          className="grid grid-cols-2 gap-2"
+          role="group"
+          aria-label="Gesprächsreaktionen simulieren"
+        >
+          {REACTIONS.map(({ pose: next, label, icon: Icon }) => (
+            <Button
+              key={next}
+              variant={pose === next ? "secondary" : "ghost"}
+              className="h-tap-min gap-2"
+              aria-pressed={pose === next}
+              onClick={() => selectPose(next)}
+            >
+              <Icon aria-hidden /> {label}
+            </Button>
+          ))}
+        </div>
+        <Button className="h-tap-min gap-2" onClick={toggleSpeech} aria-describedby="kiesel-sample">
           {playing ? <Square aria-hidden /> : <Volume2 aria-hidden />}
           {playing ? "Hörprobe stoppen" : "Hörprobe abspielen"}
         </Button>
+        <p id="kiesel-sample" className="px-1 text-sm leading-5 text-muted-foreground">
+          „Hallo. Schön, dass du da bist. Wir können uns Zeit nehmen. Was möchtest du heute
+          erzählen?“
+        </p>
         {error && (
           <p role="alert" className="text-sm text-destructive">
             Die Hörprobe konnte nicht abgespielt werden.
@@ -131,122 +182,6 @@ export default function AvatarPrototype({
           onEnded={syncPlayback}
         />
       </div>
-
-      <div className="grid grid-cols-3 gap-2" role="group" aria-label="Avatar-Zustand ausprobieren">
-        {DEMO_STATES.map(({ id, label, icon: Icon }) => (
-          <Button
-            key={id}
-            variant={state === id ? "secondary" : "outline"}
-            className="h-tap-min gap-2 px-2"
-            aria-pressed={state === id}
-            onClick={() => selectState(id)}
-          >
-            <Icon aria-hidden />
-            {label}
-          </Button>
-        ))}
-      </div>
-
-      <p className="rounded-xl border bg-card px-3.5 py-3 text-sm leading-5 text-muted-foreground">
-        „Hallo. Schön, dass du da bist. Wir können uns Zeit nehmen. Was möchtest du heute erzählen?“
-      </p>
-
-      <AvatarSwitcher variant={variant} onVariantChange={onVariantChange} />
     </section>
-  );
-}
-
-function AvatarFigure({ variant }: { variant: AvatarVariant }) {
-  return (
-    <div className="avatar-lab-figure" aria-hidden="true">
-      <div className="avatar-lab-shadow" />
-      <div className="avatar-lab-pose">
-        <div className="avatar-lab-float">
-          {variant === "kiesel" && (
-            <div className="avatar-lab-kiesel">
-              <div className="avatar-lab-face">
-                <div className="avatar-lab-eyes">
-                  <i /> <i />
-                </div>
-                <i className="avatar-lab-mouth" />
-              </div>
-            </div>
-          )}
-          {variant === "luma" && (
-            <div className="avatar-lab-luma">
-              <i className="avatar-lab-core" />
-              <i /> <i /> <i /> <i />
-            </div>
-          )}
-          {variant === "orbit" && (
-            <div className="avatar-lab-orbit">
-              <i className="avatar-lab-ring-back" />
-              <i className="avatar-lab-planet" />
-              <i className="avatar-lab-ring-front" />
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AvatarSwitcher({
-  variant,
-  onVariantChange,
-}: {
-  variant: AvatarVariant;
-  onVariantChange: (variant: AvatarVariant) => void;
-}) {
-  const index = AVATAR_VARIANTS.findIndex(({ id }) => id === variant);
-  const previous = AVATAR_VARIANTS.at(index - 1) ?? AVATAR_VARIANTS[0];
-  const next = AVATAR_VARIANTS[(index + 1) % AVATAR_VARIANTS.length]!;
-
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-      if (
-        event.target instanceof HTMLElement &&
-        event.target.closest("input, textarea, select, [contenteditable]")
-      )
-        return;
-
-      event.preventDefault();
-      onVariantChange(event.key === "ArrowLeft" ? previous.id : next.id);
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [next.id, previous.id, onVariantChange]);
-
-  return (
-    <div
-      className="avatar-lab-switcher fixed bottom-[4.5rem] left-1/2 z-20 flex -translate-x-1/2 items-center gap-0.5 rounded-full p-1 shadow-lg"
-      role="group"
-      aria-label="Avatar wechseln"
-    >
-      <Button
-        variant="ghost"
-        size="icon"
-        className="size-12 rounded-full hover:bg-white/15 hover:text-white"
-        aria-label={`Vorheriger Avatar: ${previous.name}`}
-        onClick={() => onVariantChange(previous.id)}
-      >
-        <ChevronLeft aria-hidden />
-      </Button>
-      <span className="min-w-22 text-center text-xs font-medium" aria-live="polite">
-        {index + 1} / {AVATAR_VARIANTS.length} · {AVATAR_VARIANTS[index]?.name}
-      </span>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="size-12 rounded-full hover:bg-white/15 hover:text-white"
-        aria-label={`Nächster Avatar: ${next.name}`}
-        onClick={() => onVariantChange(next.id)}
-      >
-        <ChevronRight aria-hidden />
-      </Button>
-    </div>
   );
 }
