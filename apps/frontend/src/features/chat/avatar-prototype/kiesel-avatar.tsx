@@ -14,19 +14,15 @@ const KIESEL_POSES = { calm: 0, happy: 1, caring: 2, listening: 3, thinking: 4, 
 
 export type KieselPose = keyof typeof KIESEL_POSES;
 
-export function KieselAvatar({
-  pose,
-  gaze,
-  voiceLevel,
-  speaking,
-  greetingAt,
-}: {
+export type KieselAvatarProps = {
   pose: KieselPose;
   gaze: RefObject<{ x: number; y: number }>;
   voiceLevel: RefObject<number>;
   speaking: boolean;
   greetingAt: number | null;
-}) {
+};
+
+export function KieselAvatar({ pose, gaze, voiceLevel, speaking, greetingAt }: KieselAvatarProps) {
   const [loadError, setLoadError] = useState(false);
   const { rive, RiveComponent } = useRive({
     src: kieselUrl,

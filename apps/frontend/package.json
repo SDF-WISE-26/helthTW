@@ -16,6 +16,7 @@
     "@fontsource-variable/inter": "catalog:",
     "@helthtw/shared": "workspace:*",
     "@hookform/resolvers": "catalog:",
+    "@react-three/fiber": "catalog:",
     "@rive-app/react-webgl2": "catalog:",
     "@rive-app/webgl2": "catalog:",
     "@shadcn/react": "catalog:",
@@ -35,6 +36,7 @@
     "react-markdown": "catalog:",
     "remark-gfm": "catalog:",
     "shadcn": "catalog:",
+    "three": "catalog:",
     "tw-animate-css": "catalog:",
     "vaul": "catalog:",
     "zod": "catalog:"
@@ -49,6 +51,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@types/three": "catalog:",
     "@vite-pwa/assets-generator": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "backend": "workspace:*",

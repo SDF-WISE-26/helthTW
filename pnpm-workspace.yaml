@@ -64,6 +64,9 @@ catalog:
   "@tailwindcss/typography": ^0.5.20
   react-markdown: ^10.1.0
   remark-gfm: ^4.0.1
+  "@react-three/fiber": ^9.8.2
+  three: ^0.187.0
+  "@types/three": ^0.187.0
 overrides:
   vite@*: "catalog:"
 peerDependencyRules:

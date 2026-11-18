@@ -41,6 +41,18 @@ body:has(.kiesel-lab)
   width: 68%;
 }
 
+.kiesel-stage[data-view="3d"] {
+  background:
+    radial-gradient(ellipse at 22% 14%, #eff0d7, transparent 64%),
+    radial-gradient(ellipse at 50% 85%, #bfd0a6, transparent 58%),
+    linear-gradient(146deg, #d0daba, #8eab86);
+}
+
+.kiesel-stage[data-view="3d"]::before,
+.kiesel-stage[data-view="3d"]::after {
+  display: none;
+}
+
 .kiesel-stage-action {
   position: absolute;
   inset: 0;
@@ -48,6 +60,15 @@ body:has(.kiesel-lab)
   cursor: pointer;
   border-radius: inherit;
   touch-action: manipulation;
+}
+
+.kiesel-stage[data-view="3d"] .kiesel-stage-action {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.kiesel-stage[data-view="3d"] .kiesel-stage-action:active {
+  cursor: grabbing;
 }
 
 .kiesel-stage-action:focus-visible {
@@ -61,6 +82,19 @@ body:has(.kiesel-lab)
   pointer-events: none;
 }
 
+.kiesel-three,
+.kiesel-three-poster {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.kiesel-three-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .kiesel-canvas-error {
   position: absolute;
   top: 1.25rem;
@@ -70,7 +104,8 @@ body:has(.kiesel-lab)
 }
 
 .kiesel-status,
-.kiesel-tap {
+.kiesel-tap,
+.kiesel-drag-hint {
   position: absolute;
   display: flex;
   align-items: center;
@@ -111,6 +146,27 @@ body:has(.kiesel-lab)
   background: #efffd51c;
 }
 
+.kiesel-stage[data-view="3d"] .kiesel-tap,
+.kiesel-drag-hint,
+.kiesel-three-poster .kiesel-canvas-error {
+  background: #233c2bea;
+  color: #f1f7e7;
+}
+
+.kiesel-drag-hint {
+  bottom: 10px;
+  left: 11px;
+  padding: 7px 9px;
+  pointer-events: none;
+}
+
+.kiesel-three-poster .kiesel-canvas-error {
+  top: 12px;
+  right: 12px;
+  border-radius: 100px;
+  padding: 5px 9px;
+}
+
 .kiesel-meter {
   position: absolute;
   bottom: 14px;
@@ -132,6 +188,17 @@ body:has(.kiesel-lab)
 
 .kiesel-stage[data-speaking="true"] .kiesel-meter i {
   opacity: 1;
+}
+
+.kiesel-stage[data-view="3d"] .kiesel-meter {
+  top: 14px;
+  right: 14px;
+  bottom: auto;
+  left: auto;
+}
+
+.kiesel-stage[data-view="3d"] .kiesel-meter i {
+  background: #314e3a;
 }
 .kiesel-meter i:nth-child(even) {
   height: calc(3px + 13px * var(--voice));

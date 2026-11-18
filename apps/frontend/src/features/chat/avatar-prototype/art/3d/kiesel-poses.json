@@ -1,0 +1,68 @@
+{
+  "calm": {
+    "roll": 0,
+    "pitch": 0,
+    "stretch": 1,
+    "eyes": [1, 1],
+    "brows": [0.02, -0.02],
+    "browHeight": [0, 0],
+    "flippers": [0, 0],
+    "mouth": null,
+    "smile": false
+  },
+  "happy": {
+    "roll": -0.055,
+    "pitch": 0.025,
+    "stretch": 0.975,
+    "eyes": [0.025, 0.025],
+    "brows": [-0.09, 0.09],
+    "browHeight": [0.018, 0.026],
+    "flippers": [0.34, -0.32],
+    "mouth": "Joy",
+    "smile": true
+  },
+  "caring": {
+    "roll": 0.082,
+    "pitch": 0.08,
+    "stretch": 0.98,
+    "eyes": [0.76, 0.83],
+    "brows": [-0.31, 0.33],
+    "browHeight": [0.013, 0.008],
+    "flippers": [-0.11, 0.13],
+    "mouth": "Concern",
+    "smile": false
+  },
+  "listening": {
+    "roll": -0.16,
+    "pitch": 0.1,
+    "stretch": 1.035,
+    "eyes": [1.04, 1.06],
+    "brows": [-0.1, -0.12],
+    "browHeight": [0.055, 0.035],
+    "flippers": [0.12, -0.14],
+    "mouth": null,
+    "smile": false
+  },
+  "thinking": {
+    "roll": 0.13,
+    "pitch": -0.065,
+    "stretch": 1.01,
+    "eyes": [0.84, 0.61],
+    "brows": [-0.2, -0.15],
+    "browHeight": [0.062, -0.022],
+    "flippers": [0.12, 0.02],
+    "mouth": "Think",
+    "smile": false
+  },
+  "greeting": {
+    "roll": -0.045,
+    "pitch": 0.018,
+    "stretch": 0.985,
+    "eyes": [0.025, 0.025],
+    "brows": [-0.12, 0.12],
+    "browHeight": [0.029, 0.022],
+    "flippers": [0.36, -0.25],
+    "mouth": "Joy",
+    "smile": true
+  }
+}

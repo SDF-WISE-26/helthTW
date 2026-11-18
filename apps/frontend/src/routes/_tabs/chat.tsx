@@ -6,9 +6,14 @@ const AvatarPrototype = import.meta.env.DEV
   ? lazy(() => import("@/features/chat/avatar-prototype/avatar-prototype"))
   : null;
 
+type AvatarVariant = "kiesel" | "kiesel-3d";
+
 export const Route = createFileRoute("/_tabs/chat")({
-  validateSearch: (search): { variant?: "kiesel" } => ({
-    variant: import.meta.env.DEV && search.variant === "kiesel" ? "kiesel" : undefined,
+  validateSearch: ({ variant }): { variant?: AvatarVariant } => ({
+    variant:
+      import.meta.env.DEV && (variant === "kiesel" || variant === "kiesel-3d")
+        ? variant
+        : undefined,
   }),
   component: Chat,
 });
@@ -19,7 +24,7 @@ function Chat() {
   if (AvatarPrototype && variant) {
     return (
       <Suspense>
-        <AvatarPrototype />
+        <AvatarPrototype threeDimensional={variant === "kiesel-3d"} />
       </Suspense>
     );
   }
