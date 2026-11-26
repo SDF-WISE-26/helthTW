@@ -16,21 +16,12 @@ import { ChatMarkdown } from "@/features/chat/chat-markdown.tsx";
 import { Button } from "@/components/ui/button";
 import { ChatMaterial } from "./chat-material";
 import { ChatCrisis } from "./chat-crisis";
+import { textOf } from "./chat-text";
 
 export type ChatUIMessage = UIMessage<unknown, UIDataTypes, ChatTools>;
 type Part = ChatUIMessage["parts"][number];
 
 const isCrisis = (p: Part) => p.type === "tool-show_crisis";
-
-// Free text, or else the reply the model wrote into show_material (shown while it streams in).
-// A crisis reply shows no model text at all, only the fixed crisis banner.
-function textOf(message: ChatUIMessage) {
-  if (message.parts.some(isCrisis)) return "";
-  const text = message.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
-  if (text) return text;
-  const material = message.parts.find((p) => p.type === "tool-show_material");
-  return material?.input?.reply ?? "";
-}
 
 // Tool results the chat shows: the picked material or the crisis banner. Calls still streaming show nothing yet.
 const isShown = (p: Part) =>
