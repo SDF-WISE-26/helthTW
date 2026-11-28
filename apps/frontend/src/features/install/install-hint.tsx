@@ -21,7 +21,7 @@ function getIsDismissed() {
 }
 
 export function InstallHint({ iosOnly = false, dismissible = false }: InstallHintProps) {
-  const { platform, isInstalled } = useInstallStatus();
+  const { platform, canShowInstallHint } = useInstallStatus();
   const [isDismissed, setIsDismissed] = useState(getIsDismissed);
 
   function dismissHint() {
@@ -35,7 +35,7 @@ export function InstallHint({ iosOnly = false, dismissible = false }: InstallHin
 
   if (
     platform === "other" ||
-    isInstalled ||
+    !canShowInstallHint ||
     (iosOnly && platform !== "ios") ||
     (dismissible && isDismissed)
   ) {

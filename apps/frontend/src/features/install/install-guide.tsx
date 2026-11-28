@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { installContent as content } from "@/content/install";
-import { requestInstallation } from "./install-status";
+import { refreshInstallStatus, requestInstallation } from "./install-status";
 import type { InstallOutcome } from "./install-status";
 import { useInstallStatus } from "./use-install-status";
 
@@ -10,6 +10,10 @@ export function InstallGuide() {
   const [isInstalling, setIsInstalling] = useState(false);
   const [outcome, setOutcome] = useState<InstallOutcome | null>(null);
   const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    void refreshInstallStatus();
+  }, []);
 
   async function installApp() {
     setIsInstalling(true);
