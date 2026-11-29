@@ -7,8 +7,6 @@ import { contactLinks, linkTarget } from "./contact-links";
 import type { ContactLink } from "./contact-links";
 import type { Contact } from "../content";
 
-const focus = "outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
-
 export function ContactCard({
   contact,
   size = "default",
@@ -121,7 +119,7 @@ function LinkRow({ link }: { link: ContactLink }) {
     <a
       href={link.href}
       {...linkTarget(link)}
-      className={`flex min-h-tap-min items-center gap-3 rounded-lg py-2 transition-opacity active:opacity-60 ${focus}`}
+      className="flex min-h-tap-min items-center gap-3 rounded-lg py-2 transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:opacity-60"
     >
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-body font-medium break-all text-primary tabular-nums group-data-[size=sm]/card:text-small">

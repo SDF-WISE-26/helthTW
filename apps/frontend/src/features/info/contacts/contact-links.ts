@@ -21,9 +21,7 @@ const channelLink = (channel: Channel): ContactLink => {
     href: `${phone ? "tel" : "mailto"}:${channel.value}`,
     icon: phone ? Phone : Mail,
     value: phone ? formatPhone(channel.value) : channel.value,
-    details:
-      [channel.label, channel.person, channel.availability].filter(Boolean).join(" · ") ||
-      undefined,
+    details: [channel.label, channel.person, channel.availability].filter(Boolean).join(" · "),
   };
 };
 
