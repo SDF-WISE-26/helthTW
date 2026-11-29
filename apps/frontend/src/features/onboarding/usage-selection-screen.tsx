@@ -1,5 +1,6 @@
-import { Controller, useWatch } from "react-hook-form";
-import type { UseFormReturn } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { cn } from "cn";
 import { FieldError } from "@/components/ui/field";
 import {
@@ -10,26 +11,44 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { onboardingContent as content } from "@/content/onboarding";
+import { accountQuery, updateAccount } from "@/features/account/account";
 import { professionValues } from "@helthtw/shared/accounts";
 import { OnboardingActions, OnboardingCard, OnboardingScreen } from "./onboarding-layout";
-import type { UsageSelection } from "./usage-selection-form";
+import { usageSelectionSchema, type UsageSelection } from "./usage-selection-form";
 
 type Props = {
-  form: UseFormReturn<UsageSelection>;
   onContinue: () => void;
 };
 
 const selectedCardClassName =
   "border-green-600 bg-green-50 dark:border-green-500 dark:bg-green-950/40";
 
-export function UsageSelectionScreen({ form, onContinue }: Props) {
+export function UsageSelectionScreen({ onContinue }: Props) {
+  const queryClient = useQueryClient();
+  const account = queryClient.getQueryData(accountQuery.queryKey);
+  const saveProfile = useMutation({
+    mutationFn: updateAccount,
+    onSuccess: (account) => {
+      queryClient.setQueryData(accountQuery.queryKey, account);
+    },
+  });
+  const form = useForm<UsageSelection>({
+    resolver: zodResolver(usageSelectionSchema),
+    defaultValues: {
+      profession: account?.profession ?? null,
+      usageMode: account?.profession ? "professional" : undefined,
+    },
+  });
   const { control, register, handleSubmit, setValue, clearErrors, formState } = form;
+
   const [usageMode, profession] = useWatch({ control, name: ["usageMode", "profession"] });
   const usageModeField = register("usageMode");
   const hasError = Boolean(formState.errors.profession);
 
-  const handleContinue = handleSubmit(() => {
-    // TODO (#95): Submit the validated profession once backend profile persistence is available.
+  const handleContinue = handleSubmit((selection) => {
+    if (selection.usageMode === "professional") {
+      saveProfile.mutate({ profession: selection.profession });
+    }
     onContinue();
   });
 
