@@ -7,13 +7,16 @@ import {
   InputGroupTextarea,
 } from "@/components/ui/input-group";
 import * as React from "react";
+import { ChatActionsMenu } from "./chat-actions-menu";
 
 type ChatInputProps = {
   onSend: (text: string) => void;
+  onDeleteHistory: () => Promise<void>;
+  hasHistory: boolean;
   disabled?: boolean;
 };
 
-export function ChatInput({ onSend, disabled }: ChatInputProps) {
+export function ChatInput({ onSend, onDeleteHistory, hasHistory, disabled }: ChatInputProps) {
   const [text, setText] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -48,6 +51,11 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
           }}
         />
         <InputGroupAddon align="block-end">
+          <ChatActionsMenu
+            onDeleteHistory={onDeleteHistory}
+            hasHistory={hasHistory}
+            disabled={disabled}
+          />
           <InputGroupButton
             type="button"
             size="icon-sm"

@@ -78,3 +78,8 @@ export async function saveMessage(accountId: string, message: UIMessage) {
     })
     .onConflictDoNothing();
 }
+
+// Removes the account's whole chat. The account itself stays.
+export async function deleteMessages(accountId: string) {
+  await db.delete(chatMessagesTable).where(eq(chatMessagesTable.accountId, accountId));
+}
