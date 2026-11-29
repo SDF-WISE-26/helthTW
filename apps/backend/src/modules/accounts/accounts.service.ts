@@ -1,9 +1,11 @@
 import { eq } from "drizzle-orm";
+import type { AccountProfile } from "@helthtw/shared/accounts";
 import { db } from "../../db";
 import { accountsTable } from "../../db/schema";
 
 const publicFields = {
   id: accountsTable.id,
+  profession: accountsTable.profession,
   createdAt: accountsTable.createdAt,
 };
 
@@ -13,6 +15,15 @@ export const getAccount = async (id: string) => {
     .select(publicFields)
     .from(accountsTable)
     .where(eq(accountsTable.id, id));
+  return account;
+};
+
+export const updateAccount = async (id: string, profile: AccountProfile) => {
+  const [account] = await db
+    .update(accountsTable)
+    .set({ profession: profile.profession })
+    .where(eq(accountsTable.id, id))
+    .returning(publicFields);
   return account;
 };
 

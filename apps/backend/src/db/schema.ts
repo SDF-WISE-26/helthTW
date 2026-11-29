@@ -16,10 +16,12 @@ import {
 import type { UIMessage } from "ai";
 // Types only: drizzle-kit must not have to load the shared package.
 import type { Answers, QuestionnaireDefinition } from "@helthtw/shared/questionnaires";
+import type { Profession } from "@helthtw/shared/accounts";
 
 // The ID is generated on the device. Tables with account data reference it with onDelete: "cascade".
 export const accountsTable = pgTable("accounts", {
   id: uuid().primaryKey(),
+  profession: varchar({ length: 50 }).$type<Profession>(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
