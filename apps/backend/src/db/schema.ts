@@ -129,3 +129,19 @@ export const chatMessagesTable = pgTable(
     index().on(table.accountId, table.createdAt),
   ],
 );
+
+// Records safety rule activations without storing chat content.
+export const safetyEventsTable = pgTable(
+  "safety_events",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => accountsTable.id, { onDelete: "cascade" }),
+    ruleName: varchar("rule_name", { length: 100 }).notNull(),
+    result: varchar("result", { length: 100 }).notNull(),
+    category: varchar("category", { length: 100 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index().on(table.accountId, table.createdAt)],
+);
