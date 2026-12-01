@@ -1,25 +1,26 @@
 import "dotenv/config";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vite-plus/test";
-import { accountsTable } from "../../db/schema";
+import { accountsTable, sessionsTable } from "../../db/schema";
 
 const hasDb = !!process.env.DATABASE_URL;
 process.env.DATABASE_URL ??= "postgres://unused@localhost/unused";
 const { default: app } = await import("../../app");
 const { db } = await import("../../db");
 
-const me = (id?: string, method = "GET") =>
-  app.request("/api/v1/accounts/me", { method, headers: id ? { "X-Account-Id": id } : {} });
+const me = (headers: Record<string, string> = {}, method = "GET") =>
+  app.request("/api/v1/accounts/me", { method, headers });
+const withToken = (token: string) => ({ Cookie: `__Host-session=${token}` });
 
 describe("requireAccount", () => {
-  it("rejects requests without an account ID", async () => {
+  it("rejects requests without a session", async () => {
     const res = await me();
     expect(res.status).toBe(401);
     expect((await res.json()).error.code).toBe("account_required");
   });
 
-  it("rejects IDs that are not a UUID", async () => {
-    expect((await me("1 or 1=1")).status).toBe(401);
+  it("ignores the old X-Account-Id header", async () => {
+    expect((await me({ "X-Account-Id": crypto.randomUUID() })).status).toBe(401);
   });
 
   it("answers unknown routes in the error format", async () => {
@@ -30,24 +31,45 @@ describe("requireAccount", () => {
 });
 
 describe.skipIf(!hasDb)("account in the database", () => {
-  const id = crypto.randomUUID();
+  let token = "";
+  let id = "";
 
   afterAll(() => db.$client.end());
 
-  it("creates the account on the first request", async () => {
-    const res = await me(id);
+  it("creates an account and sets an httpOnly session cookie", async () => {
+    const res = await app.request("/api/v1/accounts", { method: "POST" });
+    expect(res.status).toBe(201);
+    const cookie = res.headers.get("set-cookie") ?? "";
+    expect(cookie).toMatch(/^__Host-session=[\w-]{43};/);
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie).toContain("Secure");
+    expect(cookie).toContain("SameSite=Strict");
+    token = cookie.split(/[=;]/)[1];
+  });
+
+  it("signs in with the cookie", async () => {
+    const res = await me(withToken(token));
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ id });
-    expect(await db.select().from(accountsTable).where(eq(accountsTable.id, id))).toHaveLength(1);
+    id = (await res.json()).id;
+    expect(id).toMatch(/^[0-9a-f-]{36}$/);
   });
 
-  it("does not create a second account for the same ID", async () => {
-    await me(id);
-    expect(await db.select().from(accountsTable).where(eq(accountsTable.id, id))).toHaveLength(1);
+  it("stores only the hash of the token", async () => {
+    const rows = await db.select().from(sessionsTable).where(eq(sessionsTable.accountId, id));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].tokenHash).not.toContain(token);
   });
 
-  it("deletes the account and leaves no rows for its ID in any table", async () => {
-    expect((await me(id, "DELETE")).status).toBe(204);
+  it("rejects a foreign token and the account ID used as token", async () => {
+    expect((await me(withToken("x".repeat(43)))).status).toBe(401);
+    expect((await me(withToken(id))).status).toBe(401);
+  });
+
+  it("deletes the account, clears the cookie and leaves no rows for its ID in any table", async () => {
+    const res = await me(withToken(token), "DELETE");
+    expect(res.status).toBe(204);
+    expect(res.headers.get("set-cookie")).toMatch(/^__Host-session=;.*Max-Age=0/);
+    expect((await me(withToken(token))).status).toBe(401);
     expect(await db.select().from(accountsTable).where(eq(accountsTable.id, id))).toHaveLength(0);
 
     // Also covers tables added later, as long as they name their column account_id.

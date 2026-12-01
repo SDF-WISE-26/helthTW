@@ -17,11 +17,25 @@ import type { UIMessage } from "ai";
 // Types only: drizzle-kit must not have to load the shared package.
 import type { Answers } from "@helthtw/shared/questionnaires";
 
-// The ID is generated on the device. Tables with account data reference it with onDelete: "cascade".
+// The server creates the ID. Tables with account data reference it with onDelete: "cascade".
 export const accountsTable = pgTable("accounts", {
-  id: uuid().primaryKey(),
+  id: uuid().primaryKey().defaultRandom(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// One row per signed-in device, so a passkey (#94) can add devices to the same account.
+// Only the SHA-256 of the token: a database leak gives no working session.
+export const sessionsTable = pgTable(
+  "sessions",
+  {
+    tokenHash: varchar("token_hash", { length: 64 }).primaryKey(),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => accountsTable.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index().on(table.accountId)],
+);
 
 // No status column: it counts as answered once a response points to it, and as due once
 // `dueAt` has passed. The questionnaire itself is defined in the shared package, by its id.
