@@ -7,13 +7,13 @@ import { ChatInput } from "./chat-input";
 import { ChatError } from "@/features/chat/chat-error.tsx";
 import { ChatAiNotice } from "@/features/chat/chat-ai-notice.tsx";
 import { api } from "@/api";
-import { getAccountId } from "@/features/account/account-id";
+import { accountFetch } from "@/features/account/account-fetch";
 import { chatCatalog } from "./chat-catalog";
 import { chatHistoryQuery, deleteChatHistory } from "./chat-history";
 
 const transport = new DefaultChatTransport<ChatUIMessage>({
   api: api.api.v1.chat.$path(),
-  headers: () => ({ "X-Account-Id": getAccountId() }),
+  fetch: accountFetch,
   prepareSendMessagesRequest: ({ messages }) => ({
     // only send latest message + catalog to backend
     body: { message: messages.at(-1), catalog: chatCatalog },
