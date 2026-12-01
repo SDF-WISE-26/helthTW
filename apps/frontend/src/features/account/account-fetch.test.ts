@@ -37,4 +37,13 @@ describe("accountFetch", () => {
     expect((await accountFetch("/api/a")).status).toBe(200);
     expect(creates).toBe(1);
   });
+
+  it("tries again after a network error while creating", async () => {
+    const { accountFetch } = await import("./account-fetch");
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(status(401))
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    expect((await accountFetch("/api/a")).status).toBe(401);
+    expect((await accountFetch("/api/a")).status).toBe(200);
+  });
 });

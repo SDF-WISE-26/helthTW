@@ -9,7 +9,8 @@ import { routeTree } from "./routeTree.gen";
 import { api } from "./api";
 
 // Opening the app creates the account (#92), accountFetch does that on the 401.
-void api.api.v1.accounts.me.$get();
+// Offline the next request online catches up.
+api.api.v1.accounts.me.$get().catch(() => {});
 
 const queryClient = new QueryClient();
 

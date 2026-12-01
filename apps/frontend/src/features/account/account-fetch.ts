@@ -7,9 +7,14 @@ let created: Promise<boolean> | undefined;
 export const accountFetch: typeof fetch = async (input, init) => {
   const res = await fetch(input, init);
   if (res.status !== 401) return res;
-  created ??= fetch("/api/v1/accounts", { method: "POST" }).then((r) => {
-    if (!r.ok) created = undefined;
-    return r.ok;
-  });
+  created ??= fetch("/api/v1/accounts", { method: "POST" })
+    .then(
+      (r) => r.ok,
+      () => false,
+    )
+    .then((ok) => {
+      if (!ok) created = undefined;
+      return ok;
+    });
   return (await created) ? fetch(input, init) : res;
 };
