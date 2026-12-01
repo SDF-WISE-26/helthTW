@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
-import type {
-  Incident,
-  IncidentStepType,
-  createIncidentSchema,
-  updateIncidentSchema,
+import {
+  incidentStepType,
+  type IncidentStepType,
+  type createIncidentSchema,
+  type updateIncidentSchema,
 } from "@helthtw/shared/incidents";
 import type { z } from "zod";
 import { db } from "../../db";
@@ -13,13 +13,10 @@ import { ApiError } from "../../lib/errors";
 type IncidentRow = typeof incidentsTable.$inferSelect;
 type StepRow = typeof incidentStepsTable.$inferSelect;
 
-// Every incident starts with these steps open.
-const INITIAL_STEPS: IncidentStepType[] = ["tips"];
-
 const notFound = () => new ApiError(404, "not_found", "Incident not found");
 
 // Postgres returns time as HH:MM:SS, the API speaks HH:MM.
-const toIncident = (row: IncidentRow, steps: StepRow[]): Incident => ({
+const toIncident = (row: IncidentRow, steps: StepRow[]) => ({
   id: row.id,
   date: row.date,
   time: row.time?.slice(0, 5) ?? null,
@@ -28,7 +25,7 @@ const toIncident = (row: IncidentRow, steps: StepRow[]): Incident => ({
   createdAt: row.createdAt.toISOString(),
   steps: steps
     .filter((s) => s.incidentId === row.id)
-    .map((s) => ({ type: s.type as IncidentStepType, doneAt: s.doneAt?.toISOString() ?? null })),
+    .map((s) => ({ type: s.type, doneAt: s.doneAt?.toISOString() ?? null })),
 });
 
 const ownIncident = (accountId: string, id: number) =>
@@ -44,7 +41,7 @@ const loadSteps = (incidentIds: number[]) =>
         .orderBy(asc(incidentStepsTable.id));
 
 // Active first, then newest first. An incident without time counts as earlier that day.
-export async function listIncidents(accountId: string): Promise<Incident[]> {
+export async function listIncidents(accountId: string) {
   const rows = await db
     .select()
     .from(incidentsTable)
@@ -59,7 +56,7 @@ export async function listIncidents(accountId: string): Promise<Incident[]> {
   return rows.map((row) => toIncident(row, steps));
 }
 
-export async function getIncident(accountId: string, id: number): Promise<Incident> {
+export async function getIncident(accountId: string, id: number) {
   const [row] = await db.select().from(incidentsTable).where(ownIncident(accountId, id));
   if (!row) throw notFound();
   return toIncident(row, await loadSteps([id]));
@@ -68,15 +65,16 @@ export async function getIncident(accountId: string, id: number): Promise<Incide
 export async function createIncident(
   accountId: string,
   input: z.output<typeof createIncidentSchema>,
-): Promise<Incident> {
+) {
   return db.transaction(async (tx) => {
     const [row] = await tx
       .insert(incidentsTable)
-      .values({ accountId, date: input.date, time: input.time, note: input.note })
+      .values({ accountId, ...input })
       .returning();
     const steps = await tx
       .insert(incidentStepsTable)
-      .values(INITIAL_STEPS.map((type) => ({ incidentId: row.id, type })))
+      // Every incident starts with all step types open.
+      .values(incidentStepType.options.map((type) => ({ incidentId: row.id, type })))
       .returning();
     return toIncident(row, steps);
   });
@@ -86,7 +84,7 @@ export async function updateIncident(
   accountId: string,
   id: number,
   { closed, ...fields }: z.output<typeof updateIncidentSchema>,
-): Promise<Incident> {
+) {
   // Closing twice keeps the first time, reopening clears it.
   const closedAt =
     closed === undefined
@@ -113,11 +111,7 @@ export async function deleteIncident(accountId: string, id: number) {
 }
 
 // Idempotent: a step that is already done keeps its time. There is no undo.
-export async function completeStep(
-  accountId: string,
-  id: number,
-  type: IncidentStepType,
-): Promise<Incident> {
+export async function completeStep(accountId: string, id: number, type: IncidentStepType) {
   const incident = await getIncident(accountId, id);
   const step = incident.steps.find((s) => s.type === type);
   if (!step) throw new ApiError(404, "not_found", "Step not found");
