@@ -7,7 +7,7 @@ describe("Safety Event Validation", () => {
   const validEvent = {
     accountId: "550e8400-e29b-41d4-a716-446655440000",
     ruleName: "crisis_detection",
-    result: "support_resources_shown",
+    result: "fixed_response_shown",
     category: "self_harm",
   };
 

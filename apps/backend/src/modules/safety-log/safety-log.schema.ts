@@ -8,14 +8,11 @@ export const safetyEventSchema = z
 
     ruleName: z.enum(["crisis_detection", "personal_medical_advice", "output_audit"]),
 
-    result: z.enum([
-      "support_resources_shown",
-      "fixed_response_shown",
-      "response_blocked",
-      "response_replaced",
-    ]),
+    result: z.enum(["fixed_response_shown", "response_blocked", "response_replaced"]),
 
-    category: z.enum(["self_harm", "danger_to_others", "acute_distress"]).optional(),
+    category: z
+      .enum(["suicidal_tendency", "self_harm", "danger_to_others", "acute_emergency"])
+      .optional(),
   })
   .superRefine((event, ctx) => {
     if (event.ruleName === "crisis_detection" && !event.category) {

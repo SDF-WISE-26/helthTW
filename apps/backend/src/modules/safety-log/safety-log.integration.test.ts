@@ -22,7 +22,7 @@ describe.skipIf(!testDatabaseUrl)("Safety Log Database Integration", () => {
       const savedEvent = await logSafetyEvent({
         accountId,
         ruleName: "crisis_detection",
-        result: "support_resources_shown",
+        result: "fixed_response_shown",
         category: "self_harm",
       });
 
@@ -37,7 +37,7 @@ describe.skipIf(!testDatabaseUrl)("Safety Log Database Integration", () => {
       expect(storedEvent).toMatchObject({
         accountId,
         ruleName: "crisis_detection",
-        result: "support_resources_shown",
+        result: "fixed_response_shown",
         category: "self_harm",
       });
 
