@@ -417,10 +417,6 @@ In GitHub, the runner then shows as **Idle**, with the labels `self-hosted`, `Li
 
 1. Create a release as under [Deploy and rollback](#deploy-and-rollback). Afterwards `https://<prod-host>` shows the site with a padlock, `http://` redirects there and `/api/alive_ping` responds.
 2. Reboot both VMs with `sudo reboot`. Afterwards all containers are healthy, the runner is back on Idle and `sudo nft list tables` shows all five tables.
-3. Test data, if wanted. Production has no seed, `db:seed` needs the dev tools and empties the table first.
-   ```bash
-   sudo docker exec helthtw-prod-postgres-1 psql -U helthtw -d helthtw -c "insert into users (name) values ('User1'), ('User2')"
-   ```
 
 If only one VM is replaced, its address and keys change:
 
