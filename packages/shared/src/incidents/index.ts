@@ -8,11 +8,12 @@ export type IncidentStepType = z.infer<typeof incidentStepType>;
 // Local date and time of the incident, so no time zone shifts the day.
 const date = z.iso.date();
 const time = z.iso.time({ precision: -1 }).nullish();
+export const noteMaxLength = 2000;
 // An empty note is no note.
 const note = z
   .string()
   .trim()
-  .max(2000)
+  .max(noteMaxLength)
   .nullish()
   .transform((s) => (s === "" ? null : s));
 
