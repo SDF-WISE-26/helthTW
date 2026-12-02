@@ -3,27 +3,15 @@ import { noteMaxLength, type CreateIncident } from "@helthtw/shared/incidents";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Lock, NotebookPen } from "lucide-react";
-import { useRef } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { api } from "@/api";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSet,
-  FieldTitle,
-} from "@/components/ui/field";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { incidentsContent } from "@/content/incidents";
-import { IncidentDatePicker } from "./incident-date-picker";
+import { IncidentWhenFields } from "./incident-when-fields";
+import { OptionalMark } from "./optional-mark";
 import {
   localToday,
   recordIncidentSchema,
@@ -34,44 +22,15 @@ import {
 
 const content = incidentsContent.form;
 
-// Right of a label, so a warmly worded question still reads as optional at a glance.
-function OptionalMark() {
-  return (
-    <span className="shrink-0 text-small font-normal text-muted-foreground">
-      {content.optional}
-    </span>
-  );
-}
-
-const whenOptions = [
-  { value: "now", label: content.whenNow },
-  { value: "other", label: content.whenOther },
-] as const;
-
 export function RecordIncident() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { control, register, handleSubmit, setError, clearErrors, setValue, formState } = useForm<
-    RecordIncidentInput,
-    unknown,
-    RecordIncidentOutput
-  >({
+  const form = useForm<RecordIncidentInput, unknown, RecordIncidentOutput>({
     resolver: zodResolver(recordIncidentSchema),
     defaultValues: { when: "now", date: localToday(), time: "", note: "" },
   });
+  const { register, handleSubmit, setError, formState } = form;
   const { errors } = formState;
-  const when = useWatch({ control, name: "when" });
-  // Set once the person picks a date. Not dirtyFields: that compares with the default from
-  // mount time, so after midnight a picked date could count as untouched and be overwritten.
-  const datePicked = useRef(false);
-
-  // Date and time start fresh on every switch: no errors from before, and a date the person did
-  // not pick is today as of now, the form may have been open past midnight.
-  const changeWhen = (value: string, onChange: (value: string) => void) => {
-    clearErrors(["date", "time"]);
-    if (value === "other" && !datePicked.current) setValue("date", localToday());
-    onChange(value);
-  };
 
   // TODO (#159): Show offline that saving does not work right now.
   const save = useMutation({
@@ -131,85 +90,7 @@ export function RecordIncident() {
       </header>
 
       <FieldGroup className="gap-8">
-        <FieldSet>
-          <FieldLegend className="text-label">{content.when}</FieldLegend>
-          <Controller
-            name="when"
-            control={control}
-            render={({ field }) => (
-              <RadioGroup
-                name={field.name}
-                value={field.value}
-                onValueChange={(value) => changeWhen(value, field.onChange)}
-              >
-                {whenOptions.map((option) => (
-                  <FieldLabel
-                    key={option.value}
-                    htmlFor={`incident-when-${option.value}`}
-                    className="bg-card has-[>[data-slot=field]]:rounded-xl"
-                  >
-                    <Field orientation="horizontal" className="min-h-tap-min items-center px-3">
-                      <RadioGroupItem value={option.value} id={`incident-when-${option.value}`} />
-                      <FieldContent>
-                        <FieldTitle className="text-body font-normal">{option.label}</FieldTitle>
-                      </FieldContent>
-                    </Field>
-                  </FieldLabel>
-                ))}
-              </RadioGroup>
-            )}
-          />
-          {when === "other" && (
-            <FieldGroup className="border-l-2 pl-4">
-              <Controller
-                name="date"
-                control={control}
-                // The future-time check spans date and time but shows under time:
-                // after a failed submit, a new date re-checks the time too.
-                rules={{ deps: ["time"] }}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel id="incident-date-label" htmlFor="incident-date">
-                      {content.date}
-                    </FieldLabel>
-                    <IncidentDatePicker
-                      id="incident-date"
-                      labelId="incident-date-label"
-                      value={field.value}
-                      onChange={(date) => {
-                        datePicked.current = true;
-                        field.onChange(date);
-                      }}
-                      invalid={fieldState.invalid}
-                      describedBy={fieldState.invalid ? "incident-date-error" : undefined}
-                    />
-                    <FieldError id="incident-date-error" errors={[fieldState.error]} />
-                  </Field>
-                )}
-              />
-              <Field data-invalid={Boolean(errors.time)}>
-                <FieldLabel htmlFor="incident-time" className="w-full justify-between">
-                  {content.time}
-                  <OptionalMark />
-                </FieldLabel>
-                <Input
-                  id="incident-time"
-                  type="time"
-                  // The browser's own picker (clock icon), on phones the system's time wheel.
-                  className="h-tap-min appearance-none rounded-xl bg-card px-3 text-body md:text-body"
-                  aria-invalid={Boolean(errors.time)}
-                  aria-describedby={errors.time ? "incident-time-error" : undefined}
-                  // Enter in a time field would submit the form. Saving is only the button, never by accident.
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") event.preventDefault();
-                  }}
-                  {...register("time")}
-                />
-                <FieldError id="incident-time-error" errors={[errors.time]} />
-              </Field>
-            </FieldGroup>
-          )}
-        </FieldSet>
+        <IncidentWhenFields form={form} />
 
         <Field data-invalid={Boolean(errors.note)}>
           <FieldLabel htmlFor="incident-note" className="w-full justify-between text-label">
