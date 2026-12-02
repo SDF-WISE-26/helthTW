@@ -122,7 +122,10 @@ export function ChatThread({
             {messages.map((m) => {
               const isUser = m.role === "user";
               const text = textOf(m);
-              const tools = isUser ? [] : m.parts.filter(isShown);
+              // only show tool outputs for ai messages and if state === output-available
+              const shown = isUser ? [] : m.parts.filter(isShown);
+              // if crisis, drop any other tool outputs so that they are not shown
+              const tools = shown.some(isCrisis) ? shown.filter(isCrisis) : shown;
               if (!isUser && !text && !tools.length) return null; // the thinking indicator covers this case
 
               const align = isUser ? "end" : "start";

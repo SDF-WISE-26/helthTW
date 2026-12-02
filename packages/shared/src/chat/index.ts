@@ -43,7 +43,8 @@ export const showMaterialInputSchema = z.object({
 // The ids the backend kept: only known ones, see chat.tools.ts.
 export type MaterialSelection = { itemIds: string[]; contactIds: string[] };
 
-// What the model sends when it calls show_crisis. The category is only logged, the client gets none.
+// What the model sends when it calls show_crisis. The category is logged as safety event and is part of
+// the saved tool call, the frontend doesn't use it.
 export const showCrisisInputSchema = z.object({
   category: z
     .enum(["suicidal_tendency", "self_harm", "danger_to_others", "acute_emergency"])
