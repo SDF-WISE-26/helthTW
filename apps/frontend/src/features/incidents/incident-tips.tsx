@@ -1,18 +1,36 @@
 import { Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { CircleCheck } from "lucide-react";
+import { useEffect } from "react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { incidentsContent } from "@/content/incidents";
+import { content as info } from "@/features/info/content";
+import { articleSection, sectionParagraphs } from "@/features/info/items/article-section";
 import { itemLink } from "@/features/info/items/item-link";
+import { useCompleteStep } from "./incident-mutations";
+import { TipsPager } from "./tips-pager";
+import { tipsSource } from "./tips-source";
 
 const content = incidentsContent.tips;
 
-// Placeholder until #66: links to the whole article "nach-dem-einsatz". Showing only its phase
-// "Die ersten Stunden" and checking off the tips step is #66.
-export function IncidentTips() {
+// The tips text, taken from the article so it is reviewed in one place only.
+const article = info.items.find((item) => item.id === tipsSource.itemId);
+const firstHours =
+  article?.kind === "article" ? articleSection(article.body, tipsSource.section) : undefined;
+const paragraphs = firstHours ? sectionParagraphs(firstHours) : [];
+
+// The immediate tips of one incident: the first hours as cards, the whole article as a sheet.
+export function IncidentTips({ incidentId }: { incidentId: string }) {
   const router = useRouter();
   const navigate = useNavigate();
   const canGoBack = useCanGoBack();
+  const { mutate: completeStep } = useCompleteStep();
+
+  // Opening the tips of an incident checks off its step "tips read". A second call, e.g. on
+  // reload, changes nothing. If it fails, the tips still show and the step stays open.
+  useEffect(() => {
+    completeStep({ incidentId, type: "tips" });
+  }, [incidentId, completeStep]);
 
   // Back to where the person started, the form entry was replaced on save. A link to home would
   // add a second home entry, so the first back there would do nothing. Without history: home.
@@ -30,18 +48,16 @@ export function IncidentTips() {
         <AlertTitle className="text-label">{content.saved}</AlertTitle>
       </Alert>
       <h1 className="text-title">{content.title}</h1>
-      <Button asChild variant="outline" size="lg">
-        <Link {...itemLink("nach-dem-einsatz")}>{content.article}</Link>
-      </Button>
-      <Button asChild variant="outline" size="lg">
-        <Link to="/chat">{content.chat}</Link>
-      </Button>
-      <Button asChild variant="outline" size="lg">
-        <Link to="/info">{content.contacts}</Link>
-      </Button>
-      <Button size="lg" className="mt-auto w-full" onClick={done}>
-        {content.done}
-      </Button>
+      {paragraphs.length > 0 && <TipsPager title={tipsSource.section} paragraphs={paragraphs} />}
+      {/* "Fertig" stays in reach, nobody has to read every card to leave. */}
+      <div className="mt-auto flex flex-col gap-3">
+        <Button asChild variant="outline" size="lg">
+          <Link {...itemLink(tipsSource.itemId)}>{content.article}</Link>
+        </Button>
+        <Button size="lg" className="w-full" onClick={done}>
+          {content.done}
+        </Button>
+      </div>
     </div>
   );
 }

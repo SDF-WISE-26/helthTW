@@ -23,9 +23,11 @@ export const incidentsContent = {
   tips: {
     saved: "Einsatz gespeichert",
     title: "Sofort-Tipps",
-    article: "Was jetzt wichtig ist",
-    chat: "Chat",
-    contacts: "Kontakte",
+    article: "Die nächsten Tage und Wochen",
+    previous: "Vorheriger Tipp",
+    next: "Nächster Tipp",
+    // "3 von 7"
+    of: "von",
     done: "Fertig",
   },
 } as const;
