@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { incidentsContent } from "@/content/incidents";
+import { ActiveIncidentsCard } from "@/features/incidents/active-incidents-card";
 import { beforeHomeLoad } from "@/features/onboarding/onboarding-navigation";
 
 export const Route = createFileRoute("/_tabs/")({
@@ -18,6 +19,7 @@ function Start() {
       <Button asChild variant="outline" size="lg">
         <Link to="/incidents/new">{incidentsContent.recordButton}</Link>
       </Button>
+      <ActiveIncidentsCard />
     </>
   );
 }
