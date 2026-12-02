@@ -7,7 +7,8 @@ import { itemLink } from "@/features/info/items/item-link";
 
 const content = incidentsContent.tips;
 
-// Placeholder until #66: shows the article's phase "Die ersten Stunden". Checking off the tips step is #66.
+// Placeholder until #66: links to the whole article "nach-dem-einsatz". Showing only its phase
+// "Die ersten Stunden" and checking off the tips step is #66.
 export function IncidentTips() {
   return (
     <div className="flex flex-1 flex-col gap-3">

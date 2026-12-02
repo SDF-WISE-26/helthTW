@@ -2,7 +2,8 @@ export const incidentsContent = {
   recordButton: "Einsatz festhalten",
   form: {
     title: "Einsatz festhalten",
-    intro: "Gut, dass du dir einen Moment nimmst. Du kannst es so kurz halten, wie du magst.",
+    // One line each.
+    intro: ["Gut, dass du dir einen Moment nimmst.", "Du kannst es so kurz halten, wie du magst."],
     when: "Wann war der Einsatz?",
     whenNow: "Gerade eben",
     whenOther: "Zu einem anderen Zeitpunkt",
@@ -15,6 +16,7 @@ export const incidentsContent = {
     submit: "Speichern und weiter",
     invalidDate: "Bitte gib ein Datum an.",
     futureDate: "Das Datum darf nicht in der Zukunft liegen.",
+    futureTime: "Die Uhrzeit darf nicht in der Zukunft liegen.",
     invalidTime: "Bitte gib die Uhrzeit vollständig an oder lass das Feld leer.",
     saveError: "Konnte nicht gespeichert werden. Bitte versuche es erneut.",
   },
@@ -26,4 +28,4 @@ export const incidentsContent = {
     contacts: "Kontakte",
     done: "Fertig",
   },
-};
+} as const;

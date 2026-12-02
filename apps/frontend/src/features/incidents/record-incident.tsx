@@ -3,6 +3,7 @@ import { noteMaxLength, type CreateIncident } from "@helthtw/shared/incidents";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Lock, NotebookPen } from "lucide-react";
+import { useRef } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { api } from "@/api";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -50,7 +51,7 @@ const whenOptions = [
 export function RecordIncident() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { control, register, handleSubmit, setError, formState } = useForm<
+  const { control, register, handleSubmit, setError, clearErrors, setValue, formState } = useForm<
     RecordIncidentInput,
     unknown,
     RecordIncidentOutput
@@ -60,6 +61,17 @@ export function RecordIncident() {
   });
   const { errors } = formState;
   const when = useWatch({ control, name: "when" });
+  // Set once the person picks a date. Not dirtyFields: that compares with the default from
+  // mount time, so after midnight a picked date could count as untouched and be overwritten.
+  const datePicked = useRef(false);
+
+  // Date and time start fresh on every switch: no errors from before, and a date the person did
+  // not pick is today as of now, the form may have been open past midnight.
+  const changeWhen = (value: string, onChange: (value: string) => void) => {
+    clearErrors(["date", "time"]);
+    if (value === "other" && !datePicked.current) setValue("date", localToday());
+    onChange(value);
+  };
 
   // TODO: Queue the incident on the device when offline and sync it later, instead of failing.
   const save = useMutation({
@@ -106,7 +118,13 @@ export function RecordIncident() {
           <NotebookPen aria-hidden="true" className="size-7" />
         </div>
         <h1 className="text-title">{content.title}</h1>
-        <p className="text-body text-balance text-muted-foreground">{content.intro}</p>
+        <p className="text-body text-balance text-muted-foreground">
+          {content.intro.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </p>
       </header>
 
       <FieldGroup className="gap-8">
@@ -116,7 +134,11 @@ export function RecordIncident() {
             name="when"
             control={control}
             render={({ field }) => (
-              <RadioGroup name={field.name} value={field.value} onValueChange={field.onChange}>
+              <RadioGroup
+                name={field.name}
+                value={field.value}
+                onValueChange={(value) => changeWhen(value, field.onChange)}
+              >
                 {whenOptions.map((option) => (
                   <FieldLabel
                     key={option.value}
@@ -139,6 +161,9 @@ export function RecordIncident() {
               <Controller
                 name="date"
                 control={control}
+                // The future-time check spans date and time but shows under time:
+                // after a failed submit, a new date re-checks the time too.
+                rules={{ deps: ["time"] }}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel id="incident-date-label" htmlFor="incident-date">
@@ -148,7 +173,10 @@ export function RecordIncident() {
                       id="incident-date"
                       labelId="incident-date-label"
                       value={field.value}
-                      onChange={field.onChange}
+                      onChange={(date) => {
+                        datePicked.current = true;
+                        field.onChange(date);
+                      }}
                       invalid={fieldState.invalid}
                       describedBy={fieldState.invalid ? "incident-date-error" : undefined}
                     />
@@ -168,6 +196,10 @@ export function RecordIncident() {
                   className="h-tap-min appearance-none rounded-xl bg-card px-3 text-body md:text-body"
                   aria-invalid={Boolean(errors.time)}
                   aria-describedby={errors.time ? "incident-time-error" : undefined}
+                  // Enter in a time field would submit the form. Saving is only the button, never by accident.
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") event.preventDefault();
+                  }}
                   {...register("time")}
                 />
                 <FieldError id="incident-time-error" errors={[errors.time]} />
