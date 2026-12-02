@@ -71,6 +71,14 @@ describe("link to the list", () => {
   });
 });
 
+describe("unit after a count, for screen readers", () => {
+  it("uses the singular for one incident and the plural otherwise", () => {
+    expect(content.list.unit(1)).toBe("Einsatz");
+    expect(content.list.unit(4)).toBe("Einsätze");
+    expect(content.list.unit(0)).toBe("Einsätze");
+  });
+});
+
 describe("progress text", () => {
   it("uses the singular for one step and the plural otherwise", () => {
     expect(content.list.progress(1, 1)).toBe("1 von 1 Schritt");

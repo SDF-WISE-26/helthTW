@@ -35,6 +35,8 @@ export const incidentsContent = {
     archive: "Archiv",
     // With the number of all incidents, so three rows above it don't read as all there is.
     all: (count: number) => `Alle Einsätze ansehen (${count})`,
+    // Read after a bare count ("Aktiv 4 Einsätze"), shown to screen readers only.
+    unit: (count: number) => (count === 1 ? "Einsatz" : "Einsätze"),
     empty: "Du hast noch keinen Einsatz festgehalten.",
     noneActive: "Gerade ist kein Einsatz offen.",
     noneClosed: "Noch kein Einsatz abgeschlossen.",
