@@ -32,7 +32,7 @@ export function createChatTools(catalog: ChatCatalog, accountId: string) {
     }),
     show_crisis: tool({
       description:
-        "Öffnet sofort den Krisenbildschirm der App. Nur bei einer akuten Krise nach Abschnitt 2. Kein Text dazu, kein anderes Tool.",
+        "Öffnet sofort den Krisenbildschirm der App. Nur bei eindeutigen Hinweisen auf eine akute Krise nach Abschnitt 2, nicht bei mehrdeutigen Aussagen (dann nachfragen). Kein Text dazu, kein anderes Tool.",
       inputSchema: showCrisisInputSchema,
       execute: async ({ category }): Promise<CrisisSignal> => {
         try {
