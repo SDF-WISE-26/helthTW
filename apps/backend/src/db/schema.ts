@@ -15,6 +15,7 @@ import {
 } from "drizzle-orm/pg-core";
 import type { UIMessage } from "ai";
 // Types only: drizzle-kit must not have to load the shared package.
+import type { IncidentStepType } from "@helthtw/shared/incidents";
 import type { Answers } from "@helthtw/shared/questionnaires";
 
 // The ID is generated on the device. Tables with account data reference it with onDelete: "cascade".
@@ -104,7 +105,7 @@ export const incidentStepsTable = pgTable(
       .notNull()
       .references(() => incidentsTable.id, { onDelete: "cascade" }),
     // Checked with Zod instead of a Postgres enum, so a new type needs no migration.
-    type: varchar({ length: 50 }).notNull(),
+    type: varchar({ length: 50 }).$type<IncidentStepType>().notNull(),
     // Open while null. The backend sets the time, the person only checks the step off.
     doneAt: timestamp("done_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
