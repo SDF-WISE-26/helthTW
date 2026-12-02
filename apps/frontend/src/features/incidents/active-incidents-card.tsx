@@ -18,7 +18,9 @@ export function ActiveIncidentsCard() {
   const active = data.filter(isActive);
 
   return (
-    <Card className="gap-1">
+    // shrink-0: Card clips its overflow, so in the home column it would otherwise be squeezed on
+    // small screens and cut off rows and the link, instead of the page scrolling.
+    <Card className="shrink-0 gap-1">
       <CardHeader>
         <CardTitle>
           <h2 className="text-label">{content.homeTitle}</h2>
