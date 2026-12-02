@@ -1,28 +1,34 @@
 import { describe, expect, it } from "vite-plus/test";
-import { articleSection, sectionParagraphs } from "./article-section";
+import { articleSections } from "./article-section";
 
-const markdown = ["Intro", "", "## Eins", "", "A", "", "B", "", "## Zwei", "", "C"].join("\n");
-
-describe("articleSection", () => {
-  it("returns the section with its heading, up to the next heading", () => {
-    expect(articleSection(markdown, "Eins")).toBe("## Eins\n\nA\n\nB");
+describe("articleSections", () => {
+  it("returns each section with its paragraphs, without text before the first heading", () => {
+    const markdown = [
+      "Intro",
+      "",
+      "## Eins",
+      "",
+      "A",
+      "weiter",
+      "",
+      "",
+      "B",
+      "",
+      "## Zwei",
+      "",
+      "C",
+    ];
+    expect(articleSections(markdown.join("\n"))).toEqual([
+      { heading: "Eins", paragraphs: ["A\nweiter", "B"] },
+      { heading: "Zwei", paragraphs: ["C"] },
+    ]);
   });
 
-  it("returns the last section up to the end", () => {
-    expect(articleSection(markdown, "Zwei")).toBe("## Zwei\n\nC");
+  it("keeps a paragraph that follows its heading without a blank line", () => {
+    expect(articleSections("## Eins\nA")).toEqual([{ heading: "Eins", paragraphs: ["A"] }]);
   });
 
-  it("returns undefined for an unknown heading", () => {
-    expect(articleSection(markdown, "Drei")).toBeUndefined();
-  });
-
-  it("does not match a heading that only starts the same", () => {
-    expect(articleSection("## Eins und mehr\n\nA", "Eins")).toBeUndefined();
-  });
-});
-
-describe("sectionParagraphs", () => {
-  it("splits a section into its paragraphs, without the heading", () => {
-    expect(sectionParagraphs("## Eins\n\nA\nweiter\n\n\nB")).toEqual(["A\nweiter", "B"]);
+  it("returns nothing for Markdown without sections", () => {
+    expect(articleSections("Nur Text")).toEqual([]);
   });
 });

@@ -23,7 +23,7 @@ export const incidentsContent = {
   tips: {
     saved: "Einsatz gespeichert",
     title: "Sofort-Tipps",
-    article: "Die nächsten Tage und Wochen",
+    article: "Als Artikel öffnen",
     previous: "Vorheriger Tipp",
     next: "Nächster Tipp",
     // "3 von 7"

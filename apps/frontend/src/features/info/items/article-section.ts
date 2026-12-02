@@ -1,20 +1,20 @@
-// One `## ` section of an article's Markdown, heading included, up to the next `## ` heading.
-// Lets a screen show part of an article without copying its text.
-export function articleSection(markdown: string, heading: string): string | undefined {
-  const lines = markdown.split("\n");
-  const start = lines.findIndex((line) => line.trim() === `## ${heading}`);
-  if (start === -1) return undefined;
-  const end = lines.findIndex((line, i) => i > start && line.startsWith("## "));
-  return lines
-    .slice(start, end === -1 ? undefined : end)
-    .join("\n")
-    .trim();
-}
+export type ArticleSection = { heading: string; paragraphs: string[] };
 
-// The paragraphs of a section from articleSection, without its heading, to show them one by one.
-export function sectionParagraphs(section: string): string[] {
-  return section
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter((paragraph) => paragraph !== "" && !paragraph.startsWith("## "));
+// The `## ` sections of an article's Markdown, each with its paragraphs. Lets a screen show an
+// article in parts without copying its text. Text before the first heading is left out.
+export function articleSections(markdown: string): ArticleSection[] {
+  const sections: ArticleSection[] = [];
+  let current: ArticleSection | undefined;
+  for (const block of markdown.split(/\n\s*\n/)) {
+    const [first = "", ...rest] = block.trim().split("\n");
+    if (first.startsWith("## ")) {
+      current = { heading: first.slice(3).trim(), paragraphs: [] };
+      sections.push(current);
+      const body = rest.join("\n").trim();
+      if (body) current.paragraphs.push(body);
+    } else if (current && first) {
+      current.paragraphs.push(block.trim());
+    }
+  }
+  return sections;
 }
