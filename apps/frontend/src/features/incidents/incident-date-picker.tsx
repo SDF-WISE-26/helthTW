@@ -53,6 +53,8 @@ export function IncidentDatePicker({ id, labelId, value, onChange, invalid, desc
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
         <Calendar
+          // Days 40px instead of 28px, easier to hit on a phone. Seven columns still fit 360px.
+          className="[--cell-size:--spacing(10)]"
           mode="single"
           locale={de}
           today={today}

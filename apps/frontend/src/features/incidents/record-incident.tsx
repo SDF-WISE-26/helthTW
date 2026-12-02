@@ -73,8 +73,11 @@ export function RecordIncident() {
     onChange(value);
   };
 
-  // TODO: Queue the incident on the device when offline and sync it later, instead of failing.
+  // TODO (#159): Show offline that saving does not work right now.
   const save = useMutation({
+    // Offline it fails at once instead of pausing until the network is back:
+    // the person sees the error and keeps the input, nothing is sent behind their back.
+    networkMode: "always",
     mutationFn: async (incident: CreateIncident) => {
       const res = await api.api.v1.incidents.$post({ json: incident });
       if (!res.ok) throw new Error(`Saving the incident failed: ${res.status}`);

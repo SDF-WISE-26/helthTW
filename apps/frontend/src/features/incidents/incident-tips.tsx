@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { CircleCheck } from "lucide-react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,15 @@ const content = incidentsContent.tips;
 // Placeholder until #66: links to the whole article "nach-dem-einsatz". Showing only its phase
 // "Die ersten Stunden" and checking off the tips step is #66.
 export function IncidentTips() {
+  const router = useRouter();
+  const navigate = useNavigate();
+  const canGoBack = useCanGoBack();
+
+  // Back to where the person started, the form entry was replaced on save. A link to home would
+  // add a second home entry, so the first back there would do nothing. Without history: home.
+  const done = () =>
+    canGoBack ? router.history.back() : void navigate({ to: "/", replace: true });
+
   return (
     <div className="flex flex-1 flex-col gap-3">
       {/* Confirms what "Speichern und weiter" did, the incident exists from here on. */}
@@ -30,11 +39,8 @@ export function IncidentTips() {
       <Button asChild variant="outline" size="lg">
         <Link to="/info">{content.contacts}</Link>
       </Button>
-      {/* Replace, so back from home does not return to a finished incident. */}
-      <Button asChild size="lg" className="mt-auto w-full">
-        <Link to="/" replace>
-          {content.done}
-        </Link>
+      <Button size="lg" className="mt-auto w-full" onClick={done}>
+        {content.done}
       </Button>
     </div>
   );
