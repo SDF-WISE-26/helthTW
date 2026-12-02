@@ -43,7 +43,18 @@ export const showMaterialInputSchema = z.object({
 // The ids the backend kept: only known ones, see chat.tools.ts.
 export type MaterialSelection = { itemIds: string[]; contactIds: string[] };
 
+// What the model sends when it calls show_crisis. The category is only logged, the client gets none.
+export const showCrisisInputSchema = z.object({
+  category: z
+    .enum(["suicidal_tendency", "self_harm", "danger_to_others", "acute_emergency"])
+    .describe("Die Krisenkategorie aus Abschnitt 2, die am besten passt"),
+});
+
+// The frontend opens the crisis screen when it gets this.
+export type CrisisSignal = { crisis: true };
+
 // Input and output of the chat tools, as tool parts of the messages carry them.
 export type ChatTools = {
   show_material: { input: z.output<typeof showMaterialInputSchema>; output: MaterialSelection };
+  show_crisis: { input: z.output<typeof showCrisisInputSchema>; output: CrisisSignal };
 };
