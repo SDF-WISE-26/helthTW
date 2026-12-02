@@ -1,24 +1,51 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { noteMaxLength } from "@helthtw/shared/incidents";
+import { noteMaxLength, type CreateIncident } from "@helthtw/shared/incidents";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Controller, useForm } from "react-hook-form";
+import { Lock, NotebookPen } from "lucide-react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { api } from "@/api";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "@/components/ui/field";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { incidentsContent } from "@/content/incidents";
 import { IncidentDatePicker } from "./incident-date-picker";
 import {
   localToday,
   recordIncidentSchema,
+  toIncident,
   type RecordIncidentInput,
   type RecordIncidentOutput,
 } from "./record-incident-form";
 
 const content = incidentsContent.form;
+
+// Right of a label, so a warmly worded question still reads as optional at a glance.
+function OptionalMark() {
+  return (
+    <span className="shrink-0 text-small font-normal text-muted-foreground">
+      {content.optional}
+    </span>
+  );
+}
+
+const whenOptions = [
+  { value: "now", label: content.whenNow },
+  { value: "other", label: content.whenOther },
+] as const;
 
 export function RecordIncident() {
   const navigate = useNavigate();
@@ -29,13 +56,14 @@ export function RecordIncident() {
     RecordIncidentOutput
   >({
     resolver: zodResolver(recordIncidentSchema),
-    defaultValues: { date: localToday(), time: "", note: "" },
+    defaultValues: { when: "now", date: localToday(), time: "", note: "" },
   });
   const { errors } = formState;
+  const when = useWatch({ control, name: "when" });
 
   // TODO: Queue the incident on the device when offline and sync it later, instead of failing.
   const save = useMutation({
-    mutationFn: async (incident: RecordIncidentOutput) => {
+    mutationFn: async (incident: CreateIncident) => {
       const res = await api.api.v1.incidents.$post({ json: incident });
       if (!res.ok) throw new Error(`Saving the incident failed: ${res.status}`);
       return res.json();
@@ -44,7 +72,7 @@ export function RecordIncident() {
   });
 
   const submit = handleSubmit(
-    async (incident, event) => {
+    async (values, event) => {
       // A half-typed time ("14:--") reads as "" in the browser, so ask the input itself.
       const form = event?.target as HTMLFormElement | undefined;
       const timeInput = form?.elements.namedItem("time") as HTMLInputElement | null | undefined;
@@ -55,7 +83,7 @@ export function RecordIncident() {
       }
       // Awaited, so isSubmitting holds the button disabled for the whole request: no double save.
       await save
-        .mutateAsync(incident, {
+        .mutateAsync(toIncident(values), {
           // Per call, so it is skipped when the person has left the form meanwhile.
           onSuccess: (created) =>
             // Replace, so back skips the form and cannot save the incident twice.
@@ -72,53 +100,109 @@ export function RecordIncident() {
   );
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-1 flex-col gap-6">
-      <h1 className="text-2xl font-bold">{content.title}</h1>
-      <FieldGroup>
-        <Controller
-          name="date"
-          control={control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel id="incident-date-label" htmlFor="incident-date">
-                {content.date}
-              </FieldLabel>
-              <IncidentDatePicker
-                id="incident-date"
-                labelId="incident-date-label"
-                value={field.value}
-                onChange={field.onChange}
-                invalid={fieldState.invalid}
-                describedBy={fieldState.invalid ? "incident-date-error" : undefined}
-              />
-              <FieldError id="incident-date-error" errors={[fieldState.error]} />
-            </Field>
-          )}
-        />
-        <Field data-invalid={Boolean(errors.time)}>
-          <FieldLabel htmlFor="incident-time">{content.time}</FieldLabel>
-          <Input
-            id="incident-time"
-            type="time"
-            aria-invalid={Boolean(errors.time)}
-            aria-describedby={errors.time ? "incident-time-error" : undefined}
-            {...register("time")}
+    <form onSubmit={submit} noValidate className="flex flex-1 flex-col gap-8">
+      <header className="flex flex-col items-center gap-3 pt-2 text-center">
+        <div className="flex size-16 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+          <NotebookPen aria-hidden="true" className="size-7" />
+        </div>
+        <h1 className="text-title">{content.title}</h1>
+        <p className="text-body text-balance text-muted-foreground">{content.intro}</p>
+      </header>
+
+      <FieldGroup className="gap-8">
+        <FieldSet>
+          <FieldLegend className="text-label">{content.when}</FieldLegend>
+          <Controller
+            name="when"
+            control={control}
+            render={({ field }) => (
+              <RadioGroup name={field.name} value={field.value} onValueChange={field.onChange}>
+                {whenOptions.map((option) => (
+                  <FieldLabel
+                    key={option.value}
+                    htmlFor={`incident-when-${option.value}`}
+                    className="bg-card has-[>[data-slot=field]]:rounded-xl"
+                  >
+                    <Field orientation="horizontal" className="min-h-tap-min items-center px-3">
+                      <RadioGroupItem value={option.value} id={`incident-when-${option.value}`} />
+                      <FieldContent>
+                        <FieldTitle className="text-body font-normal">{option.label}</FieldTitle>
+                      </FieldContent>
+                    </Field>
+                  </FieldLabel>
+                ))}
+              </RadioGroup>
+            )}
           />
-          <FieldError id="incident-time-error" errors={[errors.time]} />
-        </Field>
+          {when === "other" && (
+            <FieldGroup className="border-l-2 pl-4">
+              <Controller
+                name="date"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel id="incident-date-label" htmlFor="incident-date">
+                      {content.date}
+                    </FieldLabel>
+                    <IncidentDatePicker
+                      id="incident-date"
+                      labelId="incident-date-label"
+                      value={field.value}
+                      onChange={field.onChange}
+                      invalid={fieldState.invalid}
+                      describedBy={fieldState.invalid ? "incident-date-error" : undefined}
+                    />
+                    <FieldError id="incident-date-error" errors={[fieldState.error]} />
+                  </Field>
+                )}
+              />
+              <Field data-invalid={Boolean(errors.time)}>
+                <FieldLabel htmlFor="incident-time" className="w-full justify-between">
+                  {content.time}
+                  <OptionalMark />
+                </FieldLabel>
+                <Input
+                  id="incident-time"
+                  type="time"
+                  // The browser's own picker (clock icon), on phones the system's time wheel.
+                  className="h-tap-min appearance-none rounded-xl bg-card px-3 text-body md:text-body"
+                  aria-invalid={Boolean(errors.time)}
+                  aria-describedby={errors.time ? "incident-time-error" : undefined}
+                  {...register("time")}
+                />
+                <FieldError id="incident-time-error" errors={[errors.time]} />
+              </Field>
+            </FieldGroup>
+          )}
+        </FieldSet>
+
         <Field data-invalid={Boolean(errors.note)}>
-          <FieldLabel htmlFor="incident-note">{content.note}</FieldLabel>
+          <FieldLabel htmlFor="incident-note" className="w-full justify-between text-label">
+            {content.note}
+            <OptionalMark />
+          </FieldLabel>
+          <FieldDescription
+            id="incident-note-hint"
+            className="flex items-center gap-1.5 text-small"
+          >
+            <Lock aria-hidden="true" className="size-3.5 shrink-0" />
+            {content.noteHint}
+          </FieldDescription>
           <Textarea
             id="incident-note"
             placeholder={content.notePlaceholder}
+            className="min-h-28 rounded-xl bg-card px-3 text-body md:text-body"
             maxLength={noteMaxLength}
             aria-invalid={Boolean(errors.note)}
-            aria-describedby={errors.note ? "incident-note-error" : undefined}
+            aria-describedby={
+              errors.note ? "incident-note-hint incident-note-error" : "incident-note-hint"
+            }
             {...register("note")}
           />
           <FieldError id="incident-note-error" errors={[errors.note]} />
         </Field>
       </FieldGroup>
+
       {save.isError && (
         <Alert variant="destructive">
           <AlertDescription>{content.saveError}</AlertDescription>

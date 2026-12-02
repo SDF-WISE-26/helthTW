@@ -43,9 +43,9 @@ export function IncidentDatePicker({ id, labelId, value, onChange, invalid, desc
           aria-invalid={invalid}
           aria-labelledby={`${labelId} ${id}-value`}
           aria-describedby={describedBy}
-          className="justify-start font-normal"
+          className="h-tap-min justify-start rounded-xl bg-card px-3 text-body font-normal"
         >
-          <CalendarIcon />
+          <CalendarIcon className="text-muted-foreground" />
           <span id={`${id}-value`}>
             {selected ? format(selected, "PPP", { locale: dateFnsDe }) : null}
           </span>
