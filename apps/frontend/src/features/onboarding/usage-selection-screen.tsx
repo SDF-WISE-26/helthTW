@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { cn } from "cn";
 import { FieldError } from "@/components/ui/field";
@@ -12,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { onboardingContent as content } from "@/content/onboarding";
 import { accountQuery, updateAccount } from "@/features/account/account";
+import { ACCOUNT_ID_KEY } from "@/features/account/account-id";
 import { professionValues } from "@helthtw/shared/accounts";
 import { OnboardingActions, OnboardingCard, OnboardingScreen } from "./onboarding-layout";
 import { usageSelectionSchema, type UsageSelection } from "./usage-selection-form";
@@ -25,7 +27,9 @@ const selectedCardClassName =
 
 export function UsageSelectionScreen({ onContinue }: Props) {
   const queryClient = useQueryClient();
-  const account = queryClient.getQueryData(accountQuery.queryKey);
+  const [existingAccountId] = useState(() => localStorage.getItem(ACCOUNT_ID_KEY));
+  const { data } = useQuery({ ...accountQuery, enabled: Boolean(existingAccountId) });
+  const account = existingAccountId ? data : undefined;
   const saveProfile = useMutation({
     mutationFn: updateAccount,
     onSuccess: (account) => {
@@ -36,10 +40,14 @@ export function UsageSelectionScreen({ onContinue }: Props) {
     resolver: zodResolver(usageSelectionSchema),
     defaultValues: {
       profession: account?.profession ?? null,
-      usageMode: account?.profession ? "professional" : undefined,
     },
   });
-  const { control, register, handleSubmit, setValue, clearErrors, formState } = form;
+  const { control, register, handleSubmit, setValue, clearErrors, formState, getValues } = form;
+
+  useEffect(() => {
+    if (!account?.profession || getValues("profession") !== null) return;
+    setValue("profession", account.profession);
+  }, [account?.profession, getValues, setValue]);
 
   const [usageMode, profession] = useWatch({ control, name: ["usageMode", "profession"] });
   const usageModeField = register("usageMode");
@@ -72,7 +80,6 @@ export function UsageSelectionScreen({ onContinue }: Props) {
                 checked={usageMode === "explore"}
                 onChange={(event) => {
                   void usageModeField.onChange(event);
-                  setValue("profession", null);
                   clearErrors("profession");
                 }}
                 className="mt-1 size-4 shrink-0 accent-green-600 dark:accent-green-500"
