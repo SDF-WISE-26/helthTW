@@ -67,7 +67,12 @@ export function IncidentWhenFields({ form }: Props) {
                 htmlFor={`incident-when-${option.value}`}
                 className="bg-card has-[>[data-slot=field]]:rounded-xl"
               >
-                <Field orientation="horizontal" className="min-h-tap-min items-center px-3">
+                {/* Centered: shadcn aligns a horizontal field with FieldContent to the top, which
+                    a plain items-center can't override, so the has- variant is set here too. */}
+                <Field
+                  orientation="horizontal"
+                  className="min-h-tap-min items-center px-3 has-[>[data-slot=field-content]]:items-center"
+                >
                   <RadioGroupItem value={option.value} id={`incident-when-${option.value}`} />
                   <FieldContent>
                     <FieldTitle className="text-body font-normal">{option.label}</FieldTitle>
