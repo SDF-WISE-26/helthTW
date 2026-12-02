@@ -65,6 +65,12 @@ describe("countSteps", () => {
   });
 });
 
+describe("link to the list", () => {
+  it("says how many incidents there are in all", () => {
+    expect(content.list.all(6)).toBe("Alle Einsätze ansehen (6)");
+  });
+});
+
 describe("progress text", () => {
   it("uses the singular for one step and the plural otherwise", () => {
     expect(content.list.progress(1, 1)).toBe("1 von 1 Schritt");

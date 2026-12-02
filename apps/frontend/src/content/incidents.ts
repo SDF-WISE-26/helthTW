@@ -33,9 +33,11 @@ export const incidentsContent = {
     homeTitle: "Aktive Einsätze",
     active: "Aktiv",
     archive: "Archiv",
-    all: "Alle Einsätze ansehen",
+    // With the number of all incidents, so three rows above it don't read as all there is.
+    all: (count: number) => `Alle Einsätze ansehen (${count})`,
     empty: "Du hast noch keinen Einsatz festgehalten.",
     noneActive: "Gerade ist kein Einsatz offen.",
+    noneClosed: "Noch kein Einsatz abgeschlossen.",
     loadError: "Deine Einsätze konnten nicht geladen werden.",
     loadErrorHint: "Prüfe deine Verbindung und versuche es noch einmal.",
     retry: "Erneut versuchen",

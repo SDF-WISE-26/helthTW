@@ -1,14 +1,21 @@
-import { Link } from "@tanstack/react-router";
 import { AlertCircleIcon } from "lucide-react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { incidentsContent } from "@/content/incidents";
-import { IncidentsCard } from "./incidents-card";
-import { isActive, useIncidents } from "./incident-queries";
+import { IncidentRows } from "./incident-row";
+import { isActive, useIncidents, type Incident } from "./incident-queries";
+import { RecordIncidentButton } from "./record-incident-button";
 
 const content = incidentsContent.list;
 
-// All own incidents: active ones on top, closed ones folded away in the archive.
+// All own incidents in two parts to open, like the tips: active ones (open at the start) and the
+// archive of closed ones. One part open at a time.
 export function IncidentList() {
   return (
     <>
@@ -42,9 +49,7 @@ function IncidentListBody() {
     return (
       <>
         <p className="text-muted-foreground">{content.empty}</p>
-        <Button asChild size="lg">
-          <Link to="/incidents/new">{incidentsContent.recordButton}</Link>
-        </Button>
+        <RecordIncidentButton />
       </>
     );
   }
@@ -54,15 +59,53 @@ function IncidentListBody() {
   const closed = incidents.data.filter((incident) => !isActive(incident));
 
   return (
-    <>
-      {active.length > 0 ? (
-        <IncidentsCard title={content.active} incidents={active} />
-      ) : (
-        <p className="text-muted-foreground">{content.noneActive}</p>
-      )}
-      {closed.length > 0 && (
-        <IncidentsCard title={content.archive} incidents={closed} collapsible />
-      )}
-    </>
+    <Accordion type="single" collapsible defaultValue="active">
+      <IncidentGroup
+        value="active"
+        title={content.active}
+        incidents={active}
+        empty={content.noneActive}
+      />
+      <IncidentGroup
+        value="archive"
+        title={content.archive}
+        incidents={closed}
+        empty={content.noneClosed}
+      />
+    </Accordion>
+  );
+}
+
+function IncidentGroup({
+  value,
+  title,
+  incidents,
+  empty,
+}: {
+  value: string;
+  title: string;
+  incidents: Incident[];
+  empty: string;
+}) {
+  return (
+    <AccordionItem value={value}>
+      <AccordionTrigger className="min-h-tap-min items-center hover:no-underline">
+        <span className="flex flex-1 items-baseline justify-between gap-3 pr-2">
+          {/* The size sits on a span: cn would drop it next to the trigger's own text size. */}
+          <span className="text-label">{title}</span>
+          <span className="text-small font-normal text-muted-foreground tabular-nums">
+            {incidents.length}
+          </span>
+        </span>
+      </AccordionTrigger>
+      {/* The rows are links: no underline, unlike links in running text. */}
+      <AccordionContent className="pb-1 [&_a]:no-underline">
+        {incidents.length > 0 ? (
+          <IncidentRows incidents={incidents} />
+        ) : (
+          <p className="py-3 text-small text-muted-foreground">{empty}</p>
+        )}
+      </AccordionContent>
+    </AccordionItem>
   );
 }

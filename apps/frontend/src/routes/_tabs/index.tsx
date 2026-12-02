@@ -1,8 +1,8 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
-import { incidentsContent } from "@/content/incidents";
+import { createFileRoute } from "@tanstack/react-router";
 import { ActiveIncidentsCard } from "@/features/incidents/active-incidents-card";
+import { RecordIncidentButton } from "@/features/incidents/record-incident-button";
 import { beforeHomeLoad } from "@/features/onboarding/onboarding-navigation";
+import { WellbeingTile } from "@/features/wellbeing/wellbeing-tile";
 
 export const Route = createFileRoute("/_tabs/")({
   beforeLoad: beforeHomeLoad,
@@ -13,13 +13,9 @@ function Start() {
   return (
     <>
       <h1 className="text-2xl font-bold">Willkommen</h1>
-      <Button asChild variant="outline" size="lg">
-        <Link to="/wellbeing">Wellbeing Score</Link>
-      </Button>
-      <Button asChild variant="outline" size="lg">
-        <Link to="/incidents/new">{incidentsContent.recordButton}</Link>
-      </Button>
+      <WellbeingTile />
       <ActiveIncidentsCard />
+      <RecordIncidentButton />
     </>
   );
 }
