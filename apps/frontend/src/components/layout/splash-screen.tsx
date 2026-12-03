@@ -4,7 +4,7 @@ export function SplashScreen() {
       {/* TODO: Add a logo animation*/}
       {/* TODO (#171): Replace placeholder with the final app logo. */}
       <img src="/favicon.svg" alt="" className="size-24" />
-      <h1 className="text-3xl font-bold leading-tight tracking-tight">helthTW</h1>
+      <h1 className="font-heading text-3xl font-semibold">helthTW</h1>
     </div>
   );
 }

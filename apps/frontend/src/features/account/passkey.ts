@@ -13,7 +13,8 @@ const passkeys = api.api.v1.passkeys;
 type Json = { id: string; response: Record<string, unknown> };
 
 export type ConnectResult =
-  | { kind: "signed-in" }
+  // switched is false when the device already belonged to the passkey's account.
+  | { kind: "signed-in"; switched: boolean }
   // The device's current account has data: deleting it needs the person's OK.
   | { kind: "confirm"; confirm: () => Promise<ConnectResult> }
   | { kind: "no-passkey" };
@@ -41,7 +42,7 @@ export async function connectPasskey(): Promise<ConnectResult> {
     // The passkey's account was deleted, so it counts as no passkey.
     if (status === 404) return { kind: "no-passkey" };
     if (!res.ok) throw new Error(`Passkey sign-in failed: ${res.status}`);
-    return { kind: "signed-in" };
+    return { kind: "signed-in", switched: (await res.json()).switched };
   };
   return send(false);
 }

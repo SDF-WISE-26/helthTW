@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { StatusBanner } from "@/components/patterns/status-banner";
 import { Button } from "@/components/ui/button";
 import { deleteAllData } from "./account";
 import { devicesQuery } from "./passkey";
@@ -23,15 +24,17 @@ export function DeleteAllData() {
   }
 
   return (
-    <section className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2">
       <Button variant="destructive" onClick={onClick}>
         Alle Daten löschen
       </Button>
       {error && (
-        <p role="alert" className="text-sm text-destructive">
-          Löschen hat nicht geklappt. Bitte später noch einmal versuchen.
-        </p>
+        <StatusBanner
+          tone="reach"
+          title="Löschen hat nicht geklappt."
+          description="Bitte später noch einmal versuchen."
+        />
       )}
-    </section>
+    </div>
   );
 }

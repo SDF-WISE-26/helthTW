@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite-plus";
+import { configDefaults, defineConfig } from "vite-plus";
 
 // Local agent, editor and MCP settings, each person keeps their own.
 const localTools = [".claude/**", ".ai/**", ".idea/**", ".mcp.json"];
@@ -39,6 +39,8 @@ export default defineConfig({
     cache: true,
   },
   test: {
+    // Agent worktrees in .claude/ are full checkouts without node_modules, their tests would fail.
+    exclude: [...configDefaults.exclude, ...localTools],
     // Same alias as apps/frontend/vite.config.ts, tests run from the root.
     alias: { "@/": fileURLToPath(new URL("./apps/frontend/src/", import.meta.url)) },
     env: {

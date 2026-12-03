@@ -3,7 +3,7 @@ import { RouterProvider, createRouter, useRouterState } from "@tanstack/react-ro
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { SplashScreen } from "./components/layout/splash-screen";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/geist";
 import "./index.css";
 import { routeTree } from "./routeTree.gen";
 import { api } from "./api";

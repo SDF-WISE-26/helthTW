@@ -16,10 +16,12 @@ import { Route as SettingsRouteImport } from "./routes/settings"
 import { Route as TabsIndexRouteImport } from "./routes/_tabs/index"
 import { Route as TabsChatRouteImport } from "./routes/_tabs/chat"
 import { Route as TabsWellbeingRouteImport } from "./routes/_tabs/wellbeing"
+import { Route as DevPatternsRouteImport } from "./routes/dev/patterns"
 import { Route as IncidentsNewRouteImport } from "./routes/incidents/new"
 import { Route as QuestionnairesQuestionnaireIdRouteImport } from "./routes/questionnaires/$questionnaireId"
 import { Route as TabsInfoIndexRouteImport } from "./routes/_tabs/info/index"
 import { Route as TabsInfoTopicRouteImport } from "./routes/_tabs/info/$topic"
+import { Route as IncidentsIncidentIdTipsRouteImport } from "./routes/incidents/$incidentId/tips"
 import { Route as TabsInfoContactsCategoryRouteImport } from "./routes/_tabs/info/contacts/$category"
 
 const TabsRoute = TabsRouteImport.update({
@@ -56,6 +58,11 @@ const TabsWellbeingRoute = TabsWellbeingRouteImport.update({
   path: "/wellbeing",
   getParentRoute: () => TabsRoute,
 } as any)
+const DevPatternsRoute = DevPatternsRouteImport.update({
+  id: "/dev/patterns",
+  path: "/dev/patterns",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IncidentsNewRoute = IncidentsNewRouteImport.update({
   id: "/incidents/new",
   path: "/incidents/new",
@@ -77,6 +84,11 @@ const TabsInfoTopicRoute = TabsInfoTopicRouteImport.update({
   path: "/info/$topic",
   getParentRoute: () => TabsRoute,
 } as any)
+const IncidentsIncidentIdTipsRoute = IncidentsIncidentIdTipsRouteImport.update({
+  id: "/incidents/$incidentId/tips",
+  path: "/incidents/$incidentId/tips",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TabsInfoContactsCategoryRoute =
   TabsInfoContactsCategoryRouteImport.update({
     id: "/info/contacts/$category",
@@ -91,9 +103,11 @@ export interface FileRoutesByFullPath {
   "/settings": typeof SettingsRoute
   "/chat": typeof TabsChatRoute
   "/wellbeing": typeof TabsWellbeingRoute
+  "/dev/patterns": typeof DevPatternsRoute
   "/incidents/new": typeof IncidentsNewRoute
   "/questionnaires/$questionnaireId": typeof QuestionnairesQuestionnaireIdRoute
   "/info/$topic": typeof TabsInfoTopicRoute
+  "/incidents/$incidentId/tips": typeof IncidentsIncidentIdTipsRoute
   "/info/": typeof TabsInfoIndexRoute
   "/info/contacts/$category": typeof TabsInfoContactsCategoryRoute
 }
@@ -103,10 +117,12 @@ export interface FileRoutesByTo {
   "/settings": typeof SettingsRoute
   "/chat": typeof TabsChatRoute
   "/wellbeing": typeof TabsWellbeingRoute
+  "/dev/patterns": typeof DevPatternsRoute
   "/incidents/new": typeof IncidentsNewRoute
   "/questionnaires/$questionnaireId": typeof QuestionnairesQuestionnaireIdRoute
   "/": typeof TabsIndexRoute
   "/info/$topic": typeof TabsInfoTopicRoute
+  "/incidents/$incidentId/tips": typeof IncidentsIncidentIdTipsRoute
   "/info": typeof TabsInfoIndexRoute
   "/info/contacts/$category": typeof TabsInfoContactsCategoryRoute
 }
@@ -118,10 +134,12 @@ export interface FileRoutesById {
   "/settings": typeof SettingsRoute
   "/_tabs/chat": typeof TabsChatRoute
   "/_tabs/wellbeing": typeof TabsWellbeingRoute
+  "/dev/patterns": typeof DevPatternsRoute
   "/incidents/new": typeof IncidentsNewRoute
   "/questionnaires/$questionnaireId": typeof QuestionnairesQuestionnaireIdRoute
   "/_tabs/": typeof TabsIndexRoute
   "/_tabs/info/$topic": typeof TabsInfoTopicRoute
+  "/incidents/$incidentId/tips": typeof IncidentsIncidentIdTipsRoute
   "/_tabs/info/": typeof TabsInfoIndexRoute
   "/_tabs/info/contacts/$category": typeof TabsInfoContactsCategoryRoute
 }
@@ -134,9 +152,11 @@ export interface FileRouteTypes {
     | "/settings"
     | "/chat"
     | "/wellbeing"
+    | "/dev/patterns"
     | "/incidents/new"
     | "/questionnaires/$questionnaireId"
     | "/info/$topic"
+    | "/incidents/$incidentId/tips"
     | "/info/"
     | "/info/contacts/$category"
   fileRoutesByTo: FileRoutesByTo
@@ -146,10 +166,12 @@ export interface FileRouteTypes {
     | "/settings"
     | "/chat"
     | "/wellbeing"
+    | "/dev/patterns"
     | "/incidents/new"
     | "/questionnaires/$questionnaireId"
     | "/"
     | "/info/$topic"
+    | "/incidents/$incidentId/tips"
     | "/info"
     | "/info/contacts/$category"
   id:
@@ -160,10 +182,12 @@ export interface FileRouteTypes {
     | "/settings"
     | "/_tabs/chat"
     | "/_tabs/wellbeing"
+    | "/dev/patterns"
     | "/incidents/new"
     | "/questionnaires/$questionnaireId"
     | "/_tabs/"
     | "/_tabs/info/$topic"
+    | "/incidents/$incidentId/tips"
     | "/_tabs/info/"
     | "/_tabs/info/contacts/$category"
   fileRoutesById: FileRoutesById
@@ -173,8 +197,10 @@ export interface RootRouteChildren {
   InstallRoute: typeof InstallRoute
   OnboardingRoute: typeof OnboardingRoute
   SettingsRoute: typeof SettingsRoute
+  DevPatternsRoute: typeof DevPatternsRoute
   IncidentsNewRoute: typeof IncidentsNewRoute
   QuestionnairesQuestionnaireIdRoute: typeof QuestionnairesQuestionnaireIdRoute
+  IncidentsIncidentIdTipsRoute: typeof IncidentsIncidentIdTipsRoute
 }
 
 declare module "@tanstack/react-router" {
@@ -228,6 +254,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof TabsWellbeingRouteImport
       parentRoute: typeof TabsRoute
     }
+    "/dev/patterns": {
+      id: "/dev/patterns"
+      path: "/dev/patterns"
+      fullPath: "/dev/patterns"
+      preLoaderRoute: typeof DevPatternsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/incidents/new": {
       id: "/incidents/new"
       path: "/incidents/new"
@@ -255,6 +288,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/info/$topic"
       preLoaderRoute: typeof TabsInfoTopicRouteImport
       parentRoute: typeof TabsRoute
+    }
+    "/incidents/$incidentId/tips": {
+      id: "/incidents/$incidentId/tips"
+      path: "/incidents/$incidentId/tips"
+      fullPath: "/incidents/$incidentId/tips"
+      preLoaderRoute: typeof IncidentsIncidentIdTipsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     "/_tabs/info/contacts/$category": {
       id: "/_tabs/info/contacts/$category"
@@ -291,8 +331,10 @@ const rootRouteChildren: RootRouteChildren = {
   InstallRoute: InstallRoute,
   OnboardingRoute: OnboardingRoute,
   SettingsRoute: SettingsRoute,
+  DevPatternsRoute: DevPatternsRoute,
   IncidentsNewRoute: IncidentsNewRoute,
   QuestionnairesQuestionnaireIdRoute: QuestionnairesQuestionnaireIdRoute,
+  IncidentsIncidentIdTipsRoute: IncidentsIncidentIdTipsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

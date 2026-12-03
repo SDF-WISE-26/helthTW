@@ -21,7 +21,7 @@ describe("connectPasskey", () => {
         if (url.endsWith("/authentication/options")) return json({ challenge: "x" });
         const body = JSON.parse(init?.body as string);
         signIns.push(body);
-        return body.confirmDeleteCurrent ? new Response(null, { status: 204 }) : json({}, 409);
+        return body.confirmDeleteCurrent ? json({ switched: true }) : json({}, 409);
       }),
     );
   });
@@ -37,7 +37,7 @@ describe("connectPasskey", () => {
     const result = await connectPasskey();
     expect(result.kind).toBe("confirm");
     if (result.kind !== "confirm") return;
-    expect(await result.confirm()).toEqual({ kind: "signed-in" });
+    expect(await result.confirm()).toEqual({ kind: "signed-in", switched: true });
     expect(signIns).toEqual([
       { response: credential, confirmDeleteCurrent: false },
       { response: credential, confirmDeleteCurrent: true },

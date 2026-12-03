@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { KeyRound, Monitor, Smartphone } from "lucide-react";
 import { useState } from "react";
+import { ListRow, ListRowButton } from "@/components/patterns/list-row";
+import { Section } from "@/components/patterns/section";
+import { SectionCard } from "@/components/patterns/section-card";
+import { StatusBanner } from "@/components/patterns/status-banner";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,10 +16,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { ConnectPasskey } from "./connect-passkey";
 import { deviceName, devicesQuery, removeDevice } from "./passkey";
 
 const date = (iso: string) => new Date(iso).toLocaleDateString("de-DE");
+const isPhone = (userAgent: string | null) => /iPhone|iPad|Android/.test(userAgent ?? "");
 
+// Connected devices and the way to connect more, in the settings.
 export function Devices() {
   const devices = useQuery(devicesQuery);
   const queryClient = useQueryClient();
@@ -28,40 +36,53 @@ export function Devices() {
   });
 
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="font-semibold">Verbundene Geräte</h2>
+    <Section title="Deine Geräte">
       {devices.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          Geräte konnten nicht geladen werden.
-        </p>
+        <StatusBanner
+          tone="reach"
+          title="Geräte konnten nicht geladen werden."
+          action={
+            <Button variant="outline" size="sm" onClick={() => void devices.refetch()}>
+              Erneut versuchen
+            </Button>
+          }
+        />
       )}
-      <ul className="flex flex-col gap-2">
+      <SectionCard>
         {devices.data?.map((device) => (
-          <li key={device.id} className="flex items-center justify-between gap-4">
-            <div className="text-sm">
-              <p className="font-medium">
-                {deviceName(device.userAgent)}
-                {device.current && <span className="text-muted-foreground"> · Dieses Gerät</span>}
-              </p>
-              <p className="text-muted-foreground">
-                Verbunden am {date(device.createdAt)} · zuletzt aktiv {date(device.lastUsedAt)}
-              </p>
-            </div>
-            {!device.current && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  removal.reset();
-                  setToRemove({ id: device.id, name: deviceName(device.userAgent) });
-                }}
-              >
-                Entfernen
-              </Button>
-            )}
-          </li>
+          <ListRow
+            key={device.id}
+            icon={isPhone(device.userAgent) ? Smartphone : Monitor}
+            title={deviceName(device.userAgent)}
+            description={device.current ? "Dieses Gerät" : undefined}
+            meta={`Verbunden am ${date(device.createdAt)} · zuletzt aktiv ${date(device.lastUsedAt)}`}
+            trailing={
+              !device.current && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    removal.reset();
+                    setToRemove({ id: device.id, name: deviceName(device.userAgent) });
+                  }}
+                >
+                  Entfernen
+                </Button>
+              )
+            }
+          />
         ))}
-      </ul>
+        <ConnectPasskey
+          trigger={(props) => (
+            <ListRowButton
+              {...props}
+              icon={KeyRound}
+              title="Mit Passkey verbinden"
+              description="Nimm deine Daten auf ein anderes Gerät mit."
+            />
+          )}
+        />
+      </SectionCard>
 
       <AlertDialog open={!!toRemove} onOpenChange={() => setToRemove(null)}>
         <AlertDialogContent>
@@ -72,9 +93,11 @@ export function Devices() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           {removal.isError && (
-            <p role="alert" className="text-sm text-destructive">
-              Entfernen hat nicht geklappt. Bitte versuche es erneut.
-            </p>
+            <StatusBanner
+              tone="reach"
+              title="Entfernen hat nicht geklappt."
+              description="Bitte versuche es noch einmal."
+            />
           )}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={removal.isPending}>Abbrechen</AlertDialogCancel>
@@ -91,6 +114,6 @@ export function Devices() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </section>
+    </Section>
   );
 }

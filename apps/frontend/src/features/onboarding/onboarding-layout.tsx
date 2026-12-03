@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "cn";
+import { PageHeader } from "@/components/patterns/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -34,12 +35,12 @@ export function OnboardingLayout({
       >
         <div className="shrink-0 space-y-2">
           <div className="flex min-h-11 items-center justify-between gap-3">
-            <p className="text-sm leading-5 text-muted-foreground tabular-nums">{progressLabel}</p>
+            <p className="text-sm text-muted-foreground tabular-nums">{progressLabel}</p>
             {onSkip && (
               <Button
                 type="button"
                 variant="ghost"
-                className="-mr-3 h-11 px-3 text-sm font-normal text-muted-foreground"
+                className="-mr-3 px-3 text-sm font-normal text-muted-foreground"
                 onClick={onSkip}
               >
                 {content.actions.skip}
@@ -68,13 +69,8 @@ export function OnboardingScreen({
   return (
     <>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <section className="space-y-6 pb-1 text-base leading-relaxed">
-          <header className="space-y-3">
-            <h1 className="text-2xl leading-tight font-bold tracking-tight text-balance">
-              {title}
-            </h1>
-            {description && <p className="text-muted-foreground">{description}</p>}
-          </header>
+        <section className="space-y-6 pb-1">
+          <PageHeader title={title} description={description} />
           {children}
         </section>
       </div>
@@ -90,10 +86,7 @@ export function OnboardingCard({
   ...props
 }: ComponentProps<typeof Card> & { contentClassName?: string }) {
   return (
-    <Card
-      className={cn("gap-0 border border-border p-0 text-base leading-relaxed ring-0", className)}
-      {...props}
-    >
+    <Card className={cn("gap-0 border border-border p-0 ring-0", className)} {...props}>
       <CardContent className={cn("space-y-4 p-5", contentClassName)}>{children}</CardContent>
     </Card>
   );
@@ -102,7 +95,8 @@ export function OnboardingCard({
 export function OnboardingButton({ className, ...props }: ComponentProps<typeof Button>) {
   return (
     <Button
-      className={cn("h-auto min-h-12 px-4 py-3 text-base leading-6 whitespace-normal", className)}
+      size="lg"
+      className={cn("h-auto min-h-14 py-3 whitespace-normal", className)}
       {...props}
     />
   );

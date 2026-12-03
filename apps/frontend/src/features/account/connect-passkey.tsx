@@ -1,4 +1,5 @@
-import { useState, type ComponentProps } from "react";
+import { useId, useState, type ReactNode } from "react";
+import { StatusBanner } from "@/components/patterns/status-banner";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -9,24 +10,26 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { completeOnboarding } from "@/features/onboarding/onboarding-navigation";
 import { connectPasskey, createPasskey, type ConnectResult } from "./passkey";
 
 type Dialog = Exclude<ConnectResult, { kind: "signed-in" }> | null;
+type Message = { tone: "ok" | "reach"; title: string; description?: string };
 
 // Uses an existing passkey to sign in, otherwise offers to create one for this account.
+// `trigger` renders what starts it: a row in the settings, a button in the onboarding.
 export function ConnectPasskey({
-  label = "Mit Passkey verbinden",
-  variant = "outline",
+  trigger,
 }: {
-  label?: string;
-  variant?: ComponentProps<typeof Button>["variant"];
+  trigger: (props: { onClick: () => void; disabled: boolean }) => ReactNode;
 }) {
   const [dialog, setDialog] = useState<Dialog>(null);
   const [understood, setUnderstood] = useState(false);
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null);
+  const [message, setMessage] = useState<Message | null>(null);
+  const checkboxId = useId();
 
   async function run(step: () => Promise<void>) {
     setPending(true);
@@ -35,45 +38,52 @@ export function ConnectPasskey({
       await step();
     } catch {
       setDialog(null);
-      setMessage({ error: true, text: "Das hat nicht geklappt. Bitte versuche es erneut." });
+      setMessage({
+        tone: "reach",
+        title: "Verbinden hat nicht geklappt.",
+        description: "Bitte versuche es noch einmal.",
+      });
     } finally {
       setPending(false);
     }
   }
 
   async function handle(result: ConnectResult) {
-    if (result.kind !== "signed-in") {
-      setUnderstood(false);
-      setDialog(result);
+    if (result.kind === "signed-in") {
+      if (!result.switched) {
+        setDialog(null);
+        setMessage({ tone: "ok", title: "Dieses Gerät ist schon verbunden." });
+        return;
+      }
+      // The device now belongs to an account that already went through onboarding.
+      completeOnboarding();
+      location.assign("/");
       return;
     }
-    // The device now belongs to an account that already went through onboarding.
-    completeOnboarding();
-    location.assign("/");
+    setUnderstood(false);
+    setDialog(result);
   }
 
   const create = () =>
     run(async () => {
       setDialog(null);
-      if (await createPasskey()) setMessage({ error: false, text: "Passkey eingerichtet." });
+      if (await createPasskey()) {
+        setMessage({
+          tone: "ok",
+          title: "Passkey eingerichtet.",
+          description: "Damit kannst du dich auf anderen Geräten anmelden.",
+        });
+      }
     });
 
   return (
-    <section className="flex flex-col gap-2">
-      <Button
-        variant={variant}
-        disabled={pending}
-        onClick={() => run(async () => handle(await connectPasskey()))}
-      >
-        {label}
-      </Button>
+    <>
+      {trigger({
+        onClick: () => void run(async () => handle(await connectPasskey())),
+        disabled: pending,
+      })}
       {message && (
-        <p
-          role={message.error ? "alert" : "status"}
-          className={message.error ? "text-sm text-destructive" : "text-sm text-muted-foreground"}
-        >
-          {message.text}
-        </p>
+        <StatusBanner tone={message.tone} title={message.title} description={message.description} />
       )}
 
       <AlertDialog open={dialog?.kind === "no-passkey"} onOpenChange={() => setDialog(null)}>
@@ -101,15 +111,16 @@ export function ConnectPasskey({
               Chats, Fragebögen) unwiderruflich gelöscht.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <label className="flex items-start gap-3 text-sm">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-4"
+          <Field orientation="horizontal">
+            <Checkbox
+              id={checkboxId}
               checked={understood}
-              onChange={(e) => setUnderstood(e.target.checked)}
+              onCheckedChange={(checked) => setUnderstood(checked === true)}
             />
-            Ich verstehe, dass das nicht rückgängig gemacht werden kann.
-          </label>
+            <FieldLabel htmlFor={checkboxId}>
+              Ich verstehe, dass das nicht rückgängig gemacht werden kann.
+            </FieldLabel>
+          </Field>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>Abbrechen</AlertDialogCancel>
             <AlertDialogAction
@@ -129,6 +140,6 @@ export function ConnectPasskey({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </section>
+    </>
   );
 }
