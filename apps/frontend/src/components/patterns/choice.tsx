@@ -5,9 +5,17 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 const SelectedValue = createContext<string | undefined>(undefined);
 
 // One answer out of a few, as cards to tap: <ChoiceGroup value onValueChange><ChoiceCard .../></ChoiceGroup>
-export function ChoiceGroup({ value, className, ...props }: ComponentProps<typeof RadioGroup>) {
+// Always controlled: the cards read `value` to show the selected one and its follow-up.
+export function ChoiceGroup({
+  value,
+  className,
+  ...props
+}: Omit<ComponentProps<typeof RadioGroup>, "value" | "defaultValue" | "onValueChange"> & {
+  value: string;
+  onValueChange: (value: string) => void;
+}) {
   return (
-    <SelectedValue value={value ?? undefined}>
+    <SelectedValue value={value}>
       <RadioGroup value={value} className={cn("gap-2", className)} {...props} />
     </SelectedValue>
   );
