@@ -9,13 +9,13 @@ export function ChatCrisis({ autoOpen }: { autoOpen: boolean }) {
       role="alert"
       className="flex flex-col gap-2 rounded-2xl bg-destructive/10 w-4/5 p-4 text-foreground"
     >
-      <p className="text-label">{emergencyContent.chatNotice.title}</p>
-      <p className="text-small">{emergencyContent.chatNotice.text}</p>
+      <p className="text-base font-medium">{emergencyContent.chatNotice.title}</p>
+      <p className="text-sm">{emergencyContent.chatNotice.text}</p>
       <Drawer defaultOpen={autoOpen}>
         <DrawerTrigger asChild>
           <Button
             size="lg"
-            className="self-start bg-destructive font-bold text-white hover:bg-destructive/90"
+            className="self-start bg-destructive font-semibold text-white hover:bg-destructive/90"
           >
             {emergencyContent.chatNotice.button}
           </Button>
