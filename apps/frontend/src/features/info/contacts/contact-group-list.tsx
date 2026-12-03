@@ -33,7 +33,7 @@ function ContactGroupCard({ category }: { category: Category }) {
     >
       <span
         style={groupTransition(category.id, "title")}
-        className="font-heading text-lg font-medium"
+        className="font-heading text-lg font-semibold"
       >
         {category.label}
       </span>

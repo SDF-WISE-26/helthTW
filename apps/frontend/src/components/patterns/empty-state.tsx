@@ -21,7 +21,7 @@ export function EmptyState({
         <Shapes variant={shapes} className="aspect-[7/6] h-24 text-primary" />
       )}
       <div className="flex flex-col gap-1">
-        <h2 className="font-heading text-lg font-medium text-balance">{title}</h2>
+        <h2 className="font-heading text-lg font-semibold text-balance">{title}</h2>
         {description && <p className="text-balance text-muted-foreground">{description}</p>}
       </div>
       {action}

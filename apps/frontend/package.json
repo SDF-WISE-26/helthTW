@@ -14,8 +14,7 @@
   },
   "dependencies": {
     "@ai-sdk/react": "catalog:",
-    "@fontsource-variable/figtree": "catalog:",
-    "@fontsource-variable/fraunces": "catalog:",
+    "@fontsource-variable/geist": "catalog:",
     "@helthtw/shared": "workspace:*",
     "@hookform/resolvers": "catalog:",
     "@shadcn/react": "catalog:",

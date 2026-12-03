@@ -25,7 +25,7 @@ export function TopicPage({ topicId }: { topicId: string }) {
       >
         <h1
           style={topicTransition(topic.id, "title")}
-          className="font-heading text-2xl font-medium"
+          className="font-heading text-2xl font-semibold"
         >
           {topic.title}
         </h1>
