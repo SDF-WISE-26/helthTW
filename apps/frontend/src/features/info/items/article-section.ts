@@ -1,20 +1,14 @@
-export type ArticleSection = { heading: string; paragraphs: string[] };
+export type ArticleSection = { heading: string; body: string };
 
-// The `## ` sections of an article's Markdown, each with its paragraphs. Lets a screen show an
-// article in parts without copying its text. Text before the first heading is left out.
-export function articleSections(markdown: string): ArticleSection[] {
-  const sections: ArticleSection[] = [];
-  let current: ArticleSection | undefined;
-  for (const block of markdown.split(/\n\s*\n/)) {
-    const [first = "", ...rest] = block.trim().split("\n");
-    if (first.startsWith("## ")) {
-      current = { heading: first.slice(3).trim(), paragraphs: [] };
-      sections.push(current);
-      const body = rest.join("\n").trim();
-      if (body) current.paragraphs.push(body);
-    } else if (current && first) {
-      current.paragraphs.push(block.trim());
-    }
-  }
-  return sections;
+// Splits an article's Markdown at its `## ` headings into the text before them and its sections,
+// each with its Markdown body. Lets the sheet show a long article one section at a time.
+export function articleSections(markdown: string): { intro: string; sections: ArticleSection[] } {
+  const [intro = "", ...parts] = markdown.split(/^## /m);
+  return {
+    intro: intro.trim(),
+    sections: parts.map((part) => {
+      const [heading = "", ...body] = part.split("\n");
+      return { heading: heading.trim(), body: body.join("\n").trim() };
+    }),
+  };
 }

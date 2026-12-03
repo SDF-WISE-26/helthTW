@@ -2,33 +2,24 @@ import { describe, expect, it } from "vite-plus/test";
 import { articleSections } from "./article-section";
 
 describe("articleSections", () => {
-  it("returns each section with its paragraphs, without text before the first heading", () => {
-    const markdown = [
-      "Intro",
-      "",
-      "## Eins",
-      "",
-      "A",
-      "weiter",
-      "",
-      "",
-      "B",
-      "",
-      "## Zwei",
-      "",
-      "C",
-    ];
-    expect(articleSections(markdown.join("\n"))).toEqual([
-      { heading: "Eins", paragraphs: ["A\nweiter", "B"] },
-      { heading: "Zwei", paragraphs: ["C"] },
+  it("returns the text before the first heading and each section with its body", () => {
+    const markdown = ["Intro", "", "## Eins", "", "A", "weiter", "", "B", "", "## Zwei", "C"];
+    expect(articleSections(markdown.join("\n"))).toEqual({
+      intro: "Intro",
+      sections: [
+        { heading: "Eins", body: "A\nweiter\n\nB" },
+        { heading: "Zwei", body: "C" },
+      ],
+    });
+  });
+
+  it("does not split at deeper headings", () => {
+    expect(articleSections("## Eins\n### Unter\nA").sections).toEqual([
+      { heading: "Eins", body: "### Unter\nA" },
     ]);
   });
 
-  it("keeps a paragraph that follows its heading without a blank line", () => {
-    expect(articleSections("## Eins\nA")).toEqual([{ heading: "Eins", paragraphs: ["A"] }]);
-  });
-
-  it("returns nothing for Markdown without sections", () => {
-    expect(articleSections("Nur Text")).toEqual([]);
+  it("returns no sections for Markdown without headings", () => {
+    expect(articleSections("Nur Text")).toEqual({ intro: "Nur Text", sections: [] });
   });
 });
