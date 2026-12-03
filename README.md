@@ -48,6 +48,12 @@ vp run backend#db:seed
 vp run dev
 ```
 
+6. Optional: example incidents in your own account. Open the app once, then run (adds them to every local account, deletes nothing, each run adds them again):
+
+```bash
+vp run backend#db:seed-incidents
+```
+
 ## Development
 
 - Check everything before pushing (the pre-push hook runs the same):
