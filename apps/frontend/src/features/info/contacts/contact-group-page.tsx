@@ -21,7 +21,7 @@ export function ContactGroupPage({ categoryId }: { categoryId: string }) {
       >
         <h1
           style={groupTransition(category.id, "title")}
-          className="text-2xl font-semibold tracking-tight"
+          className="font-heading text-2xl font-medium"
         >
           {category.label}
         </h1>

@@ -70,7 +70,7 @@ export function OnboardingScreen({
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <section className="space-y-6 pb-1">
           <header className="space-y-3">
-            <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
+            <h1 className="font-heading text-2xl font-medium text-balance">{title}</h1>
             {description && <p className="text-muted-foreground">{description}</p>}
           </header>
           {children}

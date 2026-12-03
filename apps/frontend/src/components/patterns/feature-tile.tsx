@@ -49,7 +49,7 @@ function FeatureTileAnchor({
       {eyebrow && (
         <span className="text-xs font-semibold tracking-wide uppercase opacity-80">{eyebrow}</span>
       )}
-      <span className="text-lg font-semibold">{title}</span>
+      <span className="font-heading text-lg font-medium">{title}</span>
       {meta && <span className="text-sm opacity-85">{meta}</span>}
       {description && <span className="line-clamp-3 text-sm opacity-90">{description}</span>}
       {cta && (

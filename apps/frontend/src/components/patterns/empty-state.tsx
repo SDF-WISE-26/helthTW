@@ -19,7 +19,7 @@ export function EmptyState({
     <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-10 text-center">
       {icon && <IconBubble icon={icon} size="lg" />}
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold text-balance">{title}</h2>
+        <h2 className="font-heading text-lg font-medium text-balance">{title}</h2>
         {description && <p className="text-balance text-muted-foreground">{description}</p>}
       </div>
       {action}

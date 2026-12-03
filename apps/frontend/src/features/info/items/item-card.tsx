@@ -39,7 +39,7 @@ export function FeaturedItemCard({ item }: { item: ContentItem }) {
       <span className="text-xs font-semibold tracking-wide uppercase opacity-80">
         {kindLabel(item)}
       </span>
-      <span className="text-lg font-semibold">{item.title}</span>
+      <span className="font-heading text-lg font-medium">{item.title}</span>
       <span className="line-clamp-3 text-sm opacity-90">{item.summary}</span>
       <span className="mt-1 inline-flex items-center gap-1.5 text-base font-medium">
         Jetzt lesen

@@ -24,9 +24,10 @@ export const Route = createFileRoute("/dev/patterns")({
 
 // The text scale: Tailwind's sizes, only these six. Each line names the role it is for.
 const textStyles = [
-  ["text-3xl font-semibold tracking-tight", "3xl: splash, onboarding welcome"],
-  ["text-2xl font-semibold tracking-tight", "2xl: page title (PageHeader)"],
-  ["text-lg font-semibold", "lg semibold: section heading, tile title"],
+  ["font-heading text-3xl font-medium", "3xl heading font: splash, onboarding"],
+  ["font-heading text-2xl font-medium", "2xl heading font: page title"],
+  ["font-heading text-lg font-medium", "lg heading font: tile title, empty state"],
+  ["text-lg font-semibold", "lg semibold: section heading"],
   ["text-base", "base: running text"],
   ["text-base font-medium", "base medium: row titles, labels"],
   ["text-sm", "sm: details, descriptions"],

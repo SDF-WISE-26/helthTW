@@ -182,7 +182,10 @@ catalogs:
     '@content-collections/vite':
       specifier: ^0.3.1
       version: 0.3.1
-    '@fontsource-variable/inter':
+    '@fontsource-variable/figtree':
+      specifier: ^5.3.0
+      version: 5.3.0
+    '@fontsource-variable/fraunces':
       specifier: ^5.3.0
       version: 5.3.0
     '@hono/node-server':
@@ -413,7 +416,10 @@ importers:
       '@ai-sdk/react':
         specifier: 'catalog:'
         version: 4.0.173(react@19.3.0)(zod@4.6.7)
-      '@fontsource-variable/inter':
+      '@fontsource-variable/figtree':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource-variable/fraunces':
         specifier: 'catalog:'
         version: 5.3.0
       '@helthtw/shared':
@@ -1561,8 +1567,11 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource-variable/inter@5.3.0':
-    resolution: {integrity: sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==}
+  '@fontsource-variable/figtree@5.3.0':
+    resolution: {integrity: sha512-VRVodD7OiG7apQwE8/2fMjaqpY/a0qRJqL5HtYj8CKIVps+9amaFcdfKmDIf7iqYQx6iPLlArVXAfKeIZmVcNQ==}
+
+  '@fontsource-variable/fraunces@5.3.0':
+    resolution: {integrity: sha512-9BYGySn4AHEJdgp9Z28tQ3X+laJMEOITXkQarZXeloWQZDq5oOvXJ3kDA8c7MGIfpogIaZfjrQBqmda8POOCKA==}
 
   '@hono/node-server@2.1.4':
     resolution: {integrity: sha512-2g1qeHl4BduwDn6L8nkAvDrPUWPMlkQ//a5NhP/zIyaXKMjZNRV+cG9Csu+BiJFf6+68pqzjf4Hi5sJGKHuS1g==}
@@ -7993,7 +8002,9 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource-variable/inter@5.3.0': {}
+  '@fontsource-variable/figtree@5.3.0': {}
+
+  '@fontsource-variable/fraunces@5.3.0': {}
 
   '@hono/node-server@2.1.4(hono@4.13.13)':
     dependencies:

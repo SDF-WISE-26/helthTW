@@ -65,46 +65,10 @@
   --shadow-sm: var(--elevation-sm);
   --shadow-lg: var(--elevation-lg);
 
-  /* Fonts: Inter for everything */
-  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-sans);
-  --font-heading: var(--font-sans);
-}
-
-/* Brand text styles as extra utilities (text-display, text-body, ...). Tailwind's own steps stay as they are. */
-@theme {
-  --text-display: 34px;
-  --text-display--line-height: 40px;
-  --text-display--letter-spacing: -0.02em;
-  --text-display--font-weight: 600;
-  --text-title: 26px;
-  --text-title--line-height: 32px;
-  --text-title--letter-spacing: -0.015em;
-  --text-title--font-weight: 600;
-  --text-card-title: 20px;
-  --text-card-title--line-height: 26px;
-  --text-card-title--letter-spacing: -0.01em;
-  --text-card-title--font-weight: 600;
-  --text-heading: 20px;
-  --text-heading--line-height: 28px;
-  --text-heading--font-weight: 600;
-  --text-body-lg: 19px;
-  --text-body-lg--line-height: 31px;
-  --text-body: 17px;
-  --text-body--line-height: 27px;
-  --text-label: 17px;
-  --text-label--line-height: 22px;
-  --text-label--font-weight: 600;
-  --text-small: 15px;
-  --text-small--line-height: 23px;
-  --text-caption: 13px;
-  --text-caption--line-height: 19px;
-  --text-caption--letter-spacing: 0.01em;
-
-  /* Sizes */
-  --spacing-tap-min: 48px;
-  --spacing-tap-lg: 56px;
-  --container-content: 560px;
+  /* Fonts: Figtree for text, Fraunces (soft) for titles: page titles, tiles, empty states */
+  --font-sans: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Fraunces Variable", Georgia, serif;
+  --font-display: var(--font-heading);
 }
 
 /* Palette (theme independent). One brand colour (teal), warm neutrals (sand, ink), sun only for
@@ -249,16 +213,11 @@
     @apply font-sans;
   }
   body {
-    @apply bg-background text-body text-foreground antialiased;
+    @apply bg-background text-base text-foreground antialiased;
   }
-  h1 {
-    @apply text-display;
-  }
-  h2 {
-    @apply text-title;
-  }
-  h3 {
-    @apply text-card-title;
+  /* Fraunces with its soft axis turned up: rounder, warmer titles */
+  .font-heading {
+    font-variation-settings: "SOFT" 100;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
