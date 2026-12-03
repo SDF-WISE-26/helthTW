@@ -67,6 +67,10 @@ services:
     environment:
       DATABASE_URL: *database-url
       PORT: "3000"
+      # Outside requests (the LLM) go through HTW's proxy, HTTPS_PROXY is in backend.env.
+      # Node's fetch only reads the proxy variables with this flag. The healthcheck's localhost stays direct.
+      NODE_USE_ENV_PROXY: "1"
+      NO_PROXY: localhost,127.0.0.1
     depends_on:
       migrate:
         condition: service_completed_successfully
