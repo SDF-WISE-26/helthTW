@@ -1,7 +1,6 @@
 import { Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
-import { ChevronRight, CircleCheck } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useEffect } from "react";
-import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { incidentsContent } from "@/content/incidents";
 import { itemLink } from "@/features/info/items/item-link";
@@ -30,14 +29,6 @@ export function IncidentTips({ incidentId }: { incidentId: string }) {
 
   return (
     <div className="flex flex-1 flex-col gap-3">
-      {/* Confirms what "Speichern und weiter" did, the incident exists from here on. */}
-      <Alert
-        role="status"
-        className="items-center rounded-xl border-status-ok/20 bg-status-ok-surface px-3 py-2.5 text-status-ok *:[svg]:translate-y-0"
-      >
-        <CircleCheck aria-hidden="true" className="size-5" />
-        <AlertTitle className="text-label">{content.saved}</AlertTitle>
-      </Alert>
       <h1 className="text-title">{content.title}</h1>
       <p className="-mt-1 text-body text-muted-foreground">{content.lead}</p>
       <ul className="rounded-xl border bg-card px-4 py-1">

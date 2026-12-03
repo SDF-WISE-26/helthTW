@@ -19,9 +19,9 @@ export const incidentsContent = {
     futureTime: "Die Uhrzeit darf nicht in der Zukunft liegen.",
     invalidTime: "Bitte gib die Uhrzeit vollständig an oder lass das Feld leer.",
     saveError: "Konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    saved: "Einsatz gespeichert",
   },
   tips: {
-    saved: "Einsatz gespeichert",
     title: "Sofort-Tipps",
     lead: "Für die ersten Stunden nach dem Einsatz.",
     // A short summary of "Die ersten Stunden" in content/items/nach-dem-einsatz.md, nothing that
