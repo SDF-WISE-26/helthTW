@@ -7,7 +7,7 @@ import { FeatureTile, type FeatureTileTone } from "@/components/patterns/feature
 import { ListRow, ListRowButton, ListRowLink } from "@/components/patterns/list-row";
 import { PageHeader } from "@/components/patterns/page-header";
 import { Section } from "@/components/patterns/section";
-import { CardFooterLink, CardNote, SectionCard } from "@/components/patterns/section-card";
+import { CardFooterLink, SectionCard } from "@/components/patterns/section-card";
 import { StatusBanner } from "@/components/patterns/status-banner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -168,9 +168,7 @@ export function PatternGallery() {
           />
           <ListRow icon={Archive} title="muted" description="Archived" muted />
         </SectionCard>
-        <SectionCard title="Empty card">
-          <CardNote>Du hast noch keinen Einsatz festgehalten.</CardNote>
-        </SectionCard>
+        <SectionCard title="Empty card" empty="Du hast noch keinen Einsatz festgehalten." />
       </Demo>
 
       <Demo name="ChoiceGroup + ChoiceCard">

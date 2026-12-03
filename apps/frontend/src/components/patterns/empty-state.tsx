@@ -2,7 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 // A screen or list with nothing in it yet: what is missing and what to do. Inside a card, use
-// CardNote instead.
+// SectionCard's `empty` instead.
 export function EmptyState({
   icon: Icon,
   title,

@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { content, topicItems } from "../content";
-import { SectionCard } from "@/components/patterns/section-card";
-import { FeaturedItemCard, ItemRow } from "../items/item-card.tsx";
+import { FeaturedItemCard } from "../items/featured-item";
+import { ItemList } from "../items/item-list";
 import { summarizeKinds } from "../items/item-kind.ts";
 import { InfoNotFound } from "../not-found";
 import { Shapes } from "@/components/patterns/shapes";
@@ -54,15 +54,7 @@ export function TopicPage({ topicId }: { topicId: string }) {
           <h2 id="topic-items" className="text-lg font-semibold">
             {featured ? "Mehr zum Thema" : "Beiträge"}
           </h2>
-          {rest.length > 0 ? (
-            <SectionCard>
-              {rest.map((item) => (
-                <ItemRow key={item.id} item={item} />
-              ))}
-            </SectionCard>
-          ) : (
-            <p className="text-muted-foreground">Zu diesem Thema gibt es noch keine Beiträge.</p>
-          )}
+          <ItemList items={rest} empty="Zu diesem Thema gibt es noch keine Beiträge." />
         </section>
       )}
     </>

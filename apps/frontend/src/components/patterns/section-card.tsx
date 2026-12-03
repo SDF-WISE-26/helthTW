@@ -1,22 +1,27 @@
 import { createLink } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { Children, isValidElement, useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "cn";
 
-// A white card that holds rows (ListRow, ListRowLink, ...) with lines between them, optionally a
-// title on top and a footer link. The same surface as shadcn's Card.
+// A white card that holds rows (ListRow, ListRowLink, ...) as a list with lines between them,
+// optionally a title on top and a footer link. One row per child, each becomes a list item.
+// Without rows it shows `empty`, e.g. "Du hast noch keinen Einsatz festgehalten."
+// The same surface as shadcn's Card.
 export function SectionCard({
   title,
+  empty,
   footer,
   children,
   className,
 }: {
   title?: ReactNode;
+  empty?: ReactNode;
   footer?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
 }) {
   const id = useId();
+  const rows = Children.toArray(children);
 
   return (
     <section
@@ -31,15 +36,18 @@ export function SectionCard({
           {title}
         </h2>
       )}
-      <div className="flex flex-col divide-y divide-border/60">{children}</div>
+      {rows.length > 0 ? (
+        <ul className="flex flex-col divide-y divide-border/60">
+          {rows.map((row, index) => (
+            <li key={isValidElement(row) ? row.key : index}>{row}</li>
+          ))}
+        </ul>
+      ) : (
+        empty && <p className="px-4 py-3 text-sm text-muted-foreground">{empty}</p>
+      )}
       {footer}
     </section>
   );
-}
-
-// A sentence in place of rows, e.g. "Du hast noch keinen Einsatz festgehalten."
-export function CardNote({ children }: { children: ReactNode }) {
-  return <p className="px-4 py-3 text-sm text-muted-foreground">{children}</p>;
 }
 
 function CardFooterAnchor({ children, className, ...props }: ComponentProps<"a">) {
