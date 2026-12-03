@@ -16,8 +16,8 @@ export function ThemeSwitch() {
       role="switch"
       aria-checked={dark}
       icon={dark ? Moon : Sun}
+      // The name stays "Dunkles Design", aria-checked says whether it is on.
       title="Dunkles Design"
-      description={dark ? "An" : "Aus"}
       trailing={null}
       onClick={toggle}
     />
