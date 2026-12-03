@@ -48,9 +48,12 @@ export function getCanInstall(): boolean {
 }
 
 export function getCanShowInstallHint(): boolean {
+  const platform = getInstallPlatform();
+  if (platform === "other") return false;
+
   // On Android, an unknown installation status must not trigger a promotion.
   // Keep the offer after consuming its prompt so cancellation doesn't close the drawer.
-  return !getIsInstalled() && (getInstallPlatform() !== "android" || hasInstallOffer);
+  return !getIsInstalled() && (platform !== "android" || hasInstallOffer);
 }
 
 function notifySubscribers() {

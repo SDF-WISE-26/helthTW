@@ -33,12 +33,7 @@ export function InstallHint({ iosOnly = false, dismissible = false }: InstallHin
     }
   }
 
-  if (
-    platform === "other" ||
-    !canShowInstallHint ||
-    (iosOnly && platform !== "ios") ||
-    (dismissible && isDismissed)
-  ) {
+  if (!canShowInstallHint || (iosOnly && platform !== "ios") || (dismissible && isDismissed)) {
     return null;
   }
 
