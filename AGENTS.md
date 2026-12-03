@@ -28,12 +28,13 @@ release. Add a tool name to select part of the graph. For example, run
 
 ## Project Docs
 
-| Path                                       | Content                                                                                                                                                                                                                                                    |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`docs/workflow.md`](docs/workflow.md)     | Branches, commits, PRs, automated checks                                                                                                                                                                                                                   |
-| [`docs/decisions/`](docs/decisions/)       | Decisions with reasons, one file each, the name says the topic. Before changing an area or choosing a tool or pattern, list the folder and read only the files that fit the task. Skip them for brainstorming. If one is superseded, follow its successor. |
-| [`docs/specs/`](docs/specs/)               | What each area must do, one file per area (e.g. `frontend.md`)                                                                                                                                                                                             |
-| [`docs/deployment.md`](docs/deployment.md) | The HTW VMs: operations, rollback, setup from scratch                                                                                                                                                                                                      |
+| Path                                             | Content                                                                                                                                                                                                                                                    |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`docs/workflow.md`](docs/workflow.md)           | Branches, commits, PRs, automated checks                                                                                                                                                                                                                   |
+| [`docs/decisions/`](docs/decisions/)             | Decisions with reasons, one file each, the name says the topic. Before changing an area or choosing a tool or pattern, list the folder and read only the files that fit the task. Skip them for brainstorming. If one is superseded, follow its successor. |
+| [`docs/specs/`](docs/specs/)                     | What each area must do, one file per area (e.g. `frontend.md`)                                                                                                                                                                                             |
+| [`docs/design-system.md`](docs/design-system.md) | How screens are built: tokens, patterns, rules. Read before any frontend UI work                                                                                                                                                                           |
+| [`docs/deployment.md`](docs/deployment.md)       | The HTW VMs: operations, rollback, setup from scratch                                                                                                                                                                                                      |
 
 ## Project Rules
 
@@ -41,6 +42,7 @@ release. Add a tool name to select part of the graph. For example, run
 - Commits and PR titles follow Conventional Commits: `<type>(<scope>): <description>`. The scope is required, lowercase (e.g. `frontend`, `backend`, `db`, `repo`). Allowed types: `feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert`.
 - PRs keep their commit history and are squash-merged.
 - Frontend code is grouped by area in `apps/frontend/src/features/<area>/`, routes stay thin (decision 0013).
+- Frontend UI: build screens from `components/patterns/` and `components/ui/`, never style past them (`docs/design-system.md`). Look at the result in the browser at 390px, light and dark, before calling it done.
 
 ## Maintaining Docs
 
