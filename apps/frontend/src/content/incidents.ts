@@ -23,11 +23,18 @@ export const incidentsContent = {
   tips: {
     saved: "Einsatz gespeichert",
     title: "Sofort-Tipps",
-    article: "Als Artikel öffnen",
-    previous: "Vorheriger Tipp",
-    next: "Nächster Tipp",
-    // "3 von 7"
-    of: "von",
+    lead: "Für die ersten Stunden nach dem Einsatz.",
+    // A short summary of "Die ersten Stunden" in content/items/nach-dem-einsatz.md, nothing that
+    // is not said there. Change both together.
+    points: [
+      "Geh an einen sicheren, ruhigen Ort.",
+      "Hol eine Person dazu, der du vertraust.",
+      "Lass auch kleine Verletzungen ärztlich anschauen.",
+      "Trink etwas, iss eine Kleinigkeit, halte dich warm.",
+      "Verzichte auf Alkohol und Beruhigungsmittel.",
+      "Du musst nicht über das Erlebte sprechen.",
+    ],
+    article: "Ganzen Artikel lesen",
     done: "Fertig",
   },
 } as const;

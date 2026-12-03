@@ -10,8 +10,7 @@ const article = readFileSync(
   "utf8",
 );
 
-it("the tips article has sections, each with text", () => {
-  const sections = articleSections(article);
-  expect(sections.length).toBeGreaterThan(0);
-  for (const section of sections) expect(section.paragraphs.length).toBeGreaterThan(0);
+it("the tips article has the section the tips summarize", () => {
+  const headings = articleSections(article).sections.map((section) => section.heading);
+  expect(headings).toContain(tipsSource.section);
 });

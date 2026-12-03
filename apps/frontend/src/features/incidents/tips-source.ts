@@ -1,3 +1,3 @@
-// Where the immediate tips come from (#135): every section of the article "Nach dem Einsatz",
-// the first one opened. tips-source.test.ts fails if the article is renamed or loses its sections.
-export const tipsSource = { itemId: "nach-dem-einsatz" } as const;
+// The article behind the immediate tips (#135). The tips summarize its section "Die ersten Stunden"
+// and link the whole article. tips-source.test.ts fails if the article is renamed or loses it.
+export const tipsSource = { itemId: "nach-dem-einsatz", section: "Die ersten Stunden" } as const;
