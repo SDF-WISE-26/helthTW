@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "cn";
+import { PageHeader } from "@/components/patterns/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -69,10 +70,7 @@ export function OnboardingScreen({
     <>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <section className="space-y-6 pb-1">
-          <header className="space-y-3">
-            <h1 className="font-heading text-2xl font-semibold text-balance">{title}</h1>
-            {description && <p className="text-muted-foreground">{description}</p>}
-          </header>
+          <PageHeader title={title} description={description} />
           {children}
         </section>
       </div>
