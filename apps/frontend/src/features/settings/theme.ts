@@ -3,8 +3,8 @@
 export type Theme = "light" | "dark";
 
 const STORAGE_KEY = "theme";
-// Browser bar colour: the page background of each theme (chalk-50, night-900).
-const THEME_COLOR: Record<Theme, string> = { light: "#f3f5f1", dark: "#121713" };
+// Browser bar colour: the page background of each theme (sand-50, dusk-900).
+const THEME_COLOR: Record<Theme, string> = { light: "#f7f2ea", dark: "#191715" };
 
 export function getTheme(): Theme {
   try {

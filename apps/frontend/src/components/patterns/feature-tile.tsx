@@ -3,12 +3,9 @@ import { ArrowRight } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "cn";
 
-// Tones: the four topic surfaces (white text, same in both themes) and the soft secondary one.
+// Tones: deep (the brand colour, white text, same in both themes) and soft (a light tint).
 const tones = {
-  moss: "bg-topic-1 text-white",
-  teal: "bg-topic-2 text-white",
-  ochre: "bg-topic-3 text-white",
-  slate: "bg-topic-4 text-white",
+  deep: "bg-topic-1 text-white",
   soft: "bg-secondary text-secondary-foreground",
 } as const;
 

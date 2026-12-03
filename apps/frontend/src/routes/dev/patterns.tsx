@@ -40,6 +40,7 @@ const colours = [
   ["bg-secondary", "secondary"],
   ["bg-muted", "muted"],
   ["bg-destructive", "destructive"],
+  ["bg-sun", "sun (shapes only)"],
   ["bg-status-ok-surface", "status-ok"],
   ["bg-status-watch-surface", "status-watch"],
   ["bg-status-reach-surface", "status-reach"],
@@ -49,7 +50,7 @@ const colours = [
   ["bg-topic-4", "topic-4"],
 ] as const;
 
-const tones: FeatureTileTone[] = ["soft", "moss", "teal", "ochre", "slate"];
+const tones: FeatureTileTone[] = ["soft", "deep"];
 
 function Patterns() {
   const [choice, setChoice] = useState("now");
