@@ -82,6 +82,14 @@ describe.skipIf(!hasDb)("account in the database", () => {
       });
     expect((await remove(current.id)).status).toBe(400);
     expect((await remove(crypto.randomUUID())).status).toBe(404);
+    const stranger = (await app.request("/api/v1/accounts", { method: "POST" })).headers
+      .get("set-cookie")!
+      .split(/[=;]/)[1];
+    const foreign = await app.request(`/api/v1/accounts/me/devices/${laptop.id}`, {
+      method: "DELETE",
+      headers: withToken(stranger),
+    });
+    expect(foreign.status).toBe(404);
     expect((await remove(laptop.id)).status).toBe(204);
     expect((await me(withToken(other))).status).toBe(401);
     expect(await devices()).toHaveLength(1);

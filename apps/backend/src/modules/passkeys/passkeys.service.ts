@@ -44,9 +44,13 @@ const consumeChallenge = (accountId: string | null) => async (challenge: string)
   return used.length > 0;
 };
 
-// The library throws on any malformed or mismatching response.
+// The library throws on any malformed or mismatching response. Logged, because a failing
+// challenge lookup in the database ends up here too.
 async function verified<T extends { verified: boolean }>(verify: Promise<T>) {
-  const result = await verify.catch(() => undefined);
+  const result = await verify.catch((err: unknown) => {
+    console.error("Passkey verification failed:", err);
+    return undefined;
+  });
   if (!result?.verified) throw new ApiError(400, "passkey_invalid", "Passkey not accepted");
   return result;
 }

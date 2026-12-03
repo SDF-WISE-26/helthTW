@@ -49,6 +49,6 @@ export const passkeysRoutes = new Hono()
         c.req.header("user-agent"),
       );
       if (newToken) setCookie(c, SESSION_COOKIE, newToken, sessionCookie);
-      return c.body(null, 204);
+      return c.json({ switched: !!newToken }, 200);
     },
   );
