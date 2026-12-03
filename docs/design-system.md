@@ -21,7 +21,7 @@ All of it on one page: `/dev/patterns` (only in `vp dev`), light and dark via th
 4. Every screen that loads or lists data shows its states: loading (nothing or a skeleton, no spinner for short loads), empty (`EmptyState`, in a card `CardNote`), error (`StatusBanner tone="reach"` with a retry), success (`StatusBanner tone="ok"`).
 5. No pattern fits? Extend one or add one in `components/patterns/` and show it on `/dev/patterns`. Don't style it inside the feature.
 
-## Rules
+## Rules (checked by `vp run frontend#check:ui`, part of `vp run ready`)
 
 - Text sizes: Tailwind's, only these six. `text-3xl` splash and welcome, `text-2xl` page title, `text-lg` section heading and tile title, `text-base` running text and row titles, `text-sm` details, `text-xs` meta. Weights: `font-normal`, `font-medium`, `font-semibold`.
 - Colours only from the theme: `primary`, `secondary`, `muted`, `card`, `destructive`, `status-ok|watch|reach`, `topic-1..4`. No Tailwind palette (`green-600`, …).

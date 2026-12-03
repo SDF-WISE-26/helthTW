@@ -8,6 +8,7 @@
     "build": "content-collections build && tsc -b && vp build",
     "content": "content-collections build",
     "lint": "vp lint",
+    "check:ui": "node scripts/check-ui.ts",
     "preview": "vp preview",
     "generate-pwa-assets": "pwa-assets-generator"
   },
