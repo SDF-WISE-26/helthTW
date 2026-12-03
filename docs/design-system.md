@@ -16,7 +16,7 @@ All of it on one page: `/dev/patterns` (only in `vp dev`), light and dark via th
 ## Building a screen
 
 1. `PageHeader` with the title, left-aligned. One per screen.
-2. Content from patterns: `FeatureTile` for a highlighted way in (with `shapes`, the app's signature instead of illustrations), `SectionCard` with `ListRow`/`ListRowLink`/`ListRowButton` for lists and menus, `Section` for a titled part, `ChoiceGroup` + `ChoiceCard` for one answer out of a few, shadcn `Field` + `Input`/`Textarea` for text.
+2. Content from patterns: `FeatureTile` for a highlighted way in (with `shapes`, the app's signature instead of illustrations), `SectionCard` with `ListRow`/`ListRowLink`/`ListRowButton` for lists and menus (a plain icon or `initials` in front, no icon circles), `Section` for a titled part, `ChoiceGroup` + `ChoiceCard` for one answer out of a few, shadcn `Field` + `Input`/`Textarea` for text.
 3. The main action in `BottomActions` as `<Button size="lg">`. At most one per screen.
 4. Every screen that loads or lists data shows its states: loading (nothing or a skeleton, no spinner for short loads), empty (`EmptyState`, in a card `CardNote`), error (`StatusBanner tone="reach"` with a retry), success (`StatusBanner tone="ok"`).
 5. No pattern fits? Extend one or add one in `components/patterns/` and show it on `/dev/patterns`. Don't style it inside the feature.

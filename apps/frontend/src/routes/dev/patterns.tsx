@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { Archive, BookOpen, FileText, MessageCircle, Plus } from "lucide-react";
+import { Archive, BookOpen, MessageCircle, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { BottomActions } from "@/components/patterns/bottom-actions";
 import { ChoiceCard, ChoiceGroup } from "@/components/patterns/choice";
@@ -216,7 +216,7 @@ function Patterns() {
 
       <Demo name="EmptyState">
         <EmptyState
-          icon={FileText}
+          shapes={3}
           title="Noch keine Einträge"
           description="Was hier fehlt und was die Person tun kann."
           action={<Button variant="outline">Aktion</Button>}

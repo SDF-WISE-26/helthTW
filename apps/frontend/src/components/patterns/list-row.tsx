@@ -2,7 +2,7 @@ import { createLink } from "@tanstack/react-router";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "cn";
-import { IconBubble } from "./icon-bubble";
+import { Initials } from "./initials";
 
 type RowContent = {
   icon?: LucideIcon;
@@ -18,14 +18,20 @@ type RowContent = {
   muted?: boolean;
 };
 
-const base = "flex w-full min-h-14 items-center gap-3 px-4 py-3 text-left";
+const base = "flex w-full min-h-14 items-center gap-4 px-4 py-3 text-left";
 const interactive =
   "outline-none transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-muted";
 
-function RowBody({ icon, initials, title, description, meta, muted }: RowContent) {
+function RowBody({ icon: Icon, initials, title, description, meta, muted }: RowContent) {
   return (
     <>
-      {(icon || initials) && <IconBubble icon={icon} initials={initials} muted={muted} />}
+      {Icon && (
+        <Icon
+          aria-hidden="true"
+          className={cn("size-5 shrink-0", muted ? "text-muted-foreground" : "text-primary")}
+        />
+      )}
+      {!Icon && initials && <Initials text={initials} muted={muted} />}
       <span
         className={cn("flex min-w-0 flex-1 flex-col gap-0.5", muted && "text-muted-foreground")}
       >
