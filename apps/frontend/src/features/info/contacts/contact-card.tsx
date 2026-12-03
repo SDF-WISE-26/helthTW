@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Initials } from "@/components/patterns/initials";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -66,16 +66,7 @@ const initials = (name: string) =>
 function ContactHeader({ contact }: { contact: Contact }) {
   return (
     <header className="flex items-center gap-3">
-      <Avatar
-        aria-hidden="true"
-        className="size-12 shrink-0 after:hidden group-data-[size=sm]/card:size-10"
-      >
-        <AvatarFallback className="bg-secondary text-secondary-foreground">
-          <span className="text-base font-medium group-data-[size=sm]/card:text-sm">
-            {initials(contact.name)}
-          </span>
-        </AvatarFallback>
-      </Avatar>
+      <Initials text={initials(contact.name)} />
       <div className="flex min-w-0 flex-col">
         <h4 className="text-base font-medium text-balance group-data-[size=sm]/card:text-sm group-data-[size=sm]/card:font-semibold">
           {contact.name}
@@ -124,9 +115,7 @@ function LinkRow({ link }: { link: ContactLink }) {
         </span>
         {link.details && <span className="text-xs text-muted-foreground">{link.details}</span>}
       </span>
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground group-data-[size=sm]/card:size-8">
-        <Icon aria-hidden="true" className="size-4" />
-      </span>
+      <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
     </a>
   );
 }
