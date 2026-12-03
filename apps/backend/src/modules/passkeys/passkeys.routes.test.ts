@@ -88,7 +88,7 @@ describe.skipIf(!hasDb)("passkeys in the database", () => {
     const passkey = await addPasskey(phone);
 
     const res = await signIn(passkey);
-    expect(res.status).toBe(204);
+    expect(await res.json()).toEqual({ switched: true });
     const laptop = cookieOf(res)!;
     expect(laptop).toBeTruthy();
     expect(await accountId(laptop)).toBe(await accountId(phone));
@@ -110,7 +110,7 @@ describe.skipIf(!hasDb)("passkeys in the database", () => {
   it("keeps the session when the device already has that account", async () => {
     const token = await newAccount();
     const res = await signIn(await addPasskey(token), token);
-    expect(res.status).toBe(204);
+    expect(await res.json()).toEqual({ switched: false });
     expect(res.headers.get("set-cookie")).toBeNull();
   });
 
@@ -119,7 +119,7 @@ describe.skipIf(!hasDb)("passkeys in the database", () => {
     const device = await newAccount();
     const old = await accountId(device);
 
-    expect((await signIn(passkey, device)).status).toBe(204);
+    expect((await signIn(passkey, device)).status).toBe(200);
     expect(await db.select().from(accountsTable).where(eq(accountsTable.id, old))).toHaveLength(0);
   });
 
@@ -136,7 +136,7 @@ describe.skipIf(!hasDb)("passkeys in the database", () => {
     expect((await refused.json()).error.code).toBe("confirm_required");
     expect(await db.select().from(accountsTable).where(eq(accountsTable.id, old))).toHaveLength(1);
 
-    expect((await signIn(passkey, device, true)).status).toBe(204);
+    expect((await signIn(passkey, device, true)).status).toBe(200);
     expect(await db.select().from(accountsTable).where(eq(accountsTable.id, old))).toHaveLength(0);
   });
 });
