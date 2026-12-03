@@ -37,17 +37,6 @@ export function Devices() {
 
   return (
     <Section title="Deine Geräte">
-      {devices.isError && (
-        <StatusBanner
-          tone="reach"
-          title="Geräte konnten nicht geladen werden."
-          action={
-            <Button variant="outline" size="sm" onClick={() => void devices.refetch()}>
-              Erneut versuchen
-            </Button>
-          }
-        />
-      )}
       <SectionCard>
         {devices.data?.map((device) => (
           <ListRow

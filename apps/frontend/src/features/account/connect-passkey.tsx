@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import { StatusBanner } from "@/components/patterns/status-banner";
+import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,7 +17,8 @@ import { completeOnboarding } from "@/features/onboarding/onboarding-navigation"
 import { connectPasskey, createPasskey, type ConnectResult } from "./passkey";
 
 type Dialog = Exclude<ConnectResult, { kind: "signed-in" }> | null;
-type Message = { tone: "ok" | "reach"; title: string; description?: string };
+// `retry` repeats the step that failed.
+type Message = { tone: "ok" | "reach"; title: string; description?: string; retry?: () => void };
 
 // Uses an existing passkey to sign in, otherwise offers to create one for this account.
 // `trigger` renders what starts it: a row in the settings, a button in the onboarding.
@@ -41,7 +43,7 @@ export function ConnectPasskey({
       setMessage({
         tone: "reach",
         title: "Verbinden hat nicht geklappt.",
-        description: "Bitte versuche es noch einmal.",
+        retry: () => void run(step),
       });
     } finally {
       setPending(false);
@@ -83,7 +85,18 @@ export function ConnectPasskey({
         disabled: pending,
       })}
       {message && (
-        <StatusBanner tone={message.tone} title={message.title} description={message.description} />
+        <StatusBanner
+          tone={message.tone}
+          title={message.title}
+          description={message.description}
+          action={
+            message.retry && (
+              <Button variant="outline" size="sm" onClick={message.retry}>
+                Erneut versuchen
+              </Button>
+            )
+          }
+        />
       )}
 
       <AlertDialog open={dialog?.kind === "no-passkey"} onOpenChange={() => setDialog(null)}>
