@@ -31,7 +31,7 @@ export async function streamChatReply(accountId: string, message: UIMessage, cat
     model: chatModel,
     instructions: buildSystemPrompt(catalog),
     messages: await convertToModelMessages(messages),
-    tools: createChatTools(catalog),
+    tools: createChatTools(catalog, accountId),
     maxOutputTokens: 600,
     experimental_transform: smoothStream(),
   });
@@ -77,4 +77,9 @@ export async function saveMessage(accountId: string, message: UIMessage) {
       parts: message.parts,
     })
     .onConflictDoNothing();
+}
+
+// Removes the account's whole chat. The account itself stays.
+export async function deleteMessages(accountId: string) {
+  await db.delete(chatMessagesTable).where(eq(chatMessagesTable.accountId, accountId));
 }
