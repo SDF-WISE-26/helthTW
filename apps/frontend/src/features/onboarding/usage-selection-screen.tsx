@@ -63,7 +63,7 @@ export function UsageSelectionScreen({ form, onContinue }: Props) {
                         <SelectTrigger
                           ref={field.ref}
                           onBlur={field.onBlur}
-                          className="w-full bg-card data-[size=default]:h-12"
+                          className="w-full"
                           aria-label={content.professionPlaceholder}
                           aria-invalid={fieldState.invalid}
                           aria-describedby={hasError ? "onboarding-profession-error" : undefined}

@@ -34,7 +34,7 @@ export function SearchField({
         ref.current?.blur();
       }}
     >
-      <InputGroup className="h-12 rounded-xl bg-card">
+      <InputGroup>
         <InputGroupAddon>
           <Search aria-hidden="true" className="size-5" />
         </InputGroupAddon>
