@@ -31,7 +31,7 @@ function ContactGroupCard({ category }: { category: Category }) {
       style={groupTransition(category.id, "card")}
       className={cn(coverCard, groupSurface, "pr-5")}
     >
-      <span style={groupTransition(category.id, "title")} className="text-card-title">
+      <span style={groupTransition(category.id, "title")} className="text-lg font-semibold">
         {category.label}
       </span>
       <ContactWays contacts={contacts} style={groupTransition(category.id, "meta")} />

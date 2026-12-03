@@ -44,7 +44,7 @@ export function InfoPage() {
             <TopicList />
           </div>
           <section aria-labelledby="contact-groups" className="mt-4 flex flex-col gap-3">
-            <h2 id="contact-groups" className="text-heading">
+            <h2 id="contact-groups" className="text-lg font-semibold">
               Kontakte
             </h2>
             <ContactGroupList />

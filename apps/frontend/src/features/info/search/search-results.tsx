@@ -23,7 +23,7 @@ export function SearchSuggestions({ onPick }: { onPick: (query: string) => void 
           <button
             type="button"
             onClick={() => onPick(tag.label)}
-            className="flex min-h-tap-min w-full items-center gap-3 rounded-lg py-2 text-left text-body outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-transform active:scale-[0.98]"
+            className="flex min-h-12 w-full items-center gap-3 rounded-lg py-2 text-left text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-transform active:scale-[0.98]"
           >
             <Search aria-hidden="true" className="size-5 text-muted-foreground" />
             {tag.label}
@@ -59,7 +59,7 @@ export function SearchResults({
       <>
         {filter}
         <section aria-labelledby="results-none" className="flex flex-col gap-3">
-          <h2 id="results-none" className="text-heading">
+          <h2 id="results-none" className="text-lg font-semibold">
             Nichts gefunden zu „{query.trim()}“
           </h2>
           <p className="text-muted-foreground">
@@ -77,7 +77,7 @@ export function SearchResults({
 
       {items.length + contacts.length === 0 && type && (
         <section aria-labelledby="results-none" className="flex flex-col items-start gap-3">
-          <h2 id="results-none" className="text-heading">
+          <h2 id="results-none" className="text-lg font-semibold">
             Keine {typeLabel(type)} zu „{query.trim()}“
           </h2>
           <Button size="lg" variant="outline" onClick={() => onType(undefined)}>
@@ -88,7 +88,7 @@ export function SearchResults({
 
       {items.length > 0 && (
         <section aria-labelledby="results-items" className="flex flex-col gap-3">
-          <h2 id="results-items" className="text-heading">
+          <h2 id="results-items" className="text-lg font-semibold">
             {type ? typeLabel(type) : "Beiträge"}
           </h2>
           <ItemList items={items} />
@@ -97,7 +97,7 @@ export function SearchResults({
 
       {contacts.length > 0 && (
         <section aria-labelledby="results-contacts" className="flex flex-col gap-3">
-          <h2 id="results-contacts" className="text-heading">
+          <h2 id="results-contacts" className="text-lg font-semibold">
             Kontakte
           </h2>
           {contacts.map((contact) => (

@@ -25,9 +25,7 @@ export function ContactCard({
       <CardContent>
         <ContactHeader contact={contact} />
         {contact.description && (
-          <p className="mt-3 text-small group-data-[size=sm]/card:text-caption">
-            {contact.description}
-          </p>
+          <p className="mt-3 text-sm group-data-[size=sm]/card:text-xs">{contact.description}</p>
         )}
         <Collapsible>
           <LinkList links={links.slice(0, cut)} className="mt-2" />
@@ -39,7 +37,7 @@ export function ContactCard({
               <CollapsibleTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="group mt-1 -ml-2.5 h-tap-min text-muted-foreground group-data-[size=sm]/card:text-caption aria-expanded:bg-transparent aria-expanded:text-muted-foreground"
+                  className="group mt-1 -ml-2.5 h-12 text-muted-foreground group-data-[size=sm]/card:text-xs aria-expanded:bg-transparent aria-expanded:text-muted-foreground"
                 >
                   <span className="group-data-[state=open]:hidden">
                     {rest.length} weitere anzeigen
@@ -72,25 +70,24 @@ function ContactHeader({ contact }: { contact: Contact }) {
         aria-hidden="true"
         className="size-12 shrink-0 after:hidden group-data-[size=sm]/card:size-10"
       >
-        {/* The size sits on a span: cn reads text-label as a color and drops it next to text-secondary-foreground. */}
         <AvatarFallback className="bg-secondary text-secondary-foreground">
-          <span className="text-label group-data-[size=sm]/card:text-small">
+          <span className="text-base font-medium group-data-[size=sm]/card:text-sm">
             {initials(contact.name)}
           </span>
         </AvatarFallback>
       </Avatar>
       <div className="flex min-w-0 flex-col">
-        <h4 className="text-label text-balance group-data-[size=sm]/card:text-small group-data-[size=sm]/card:font-semibold">
+        <h4 className="text-base font-medium text-balance group-data-[size=sm]/card:text-sm group-data-[size=sm]/card:font-semibold">
           {contact.name}
         </h4>
         {/* The content writes audience to read after "Für", without repeating the name. */}
         {contact.audience && (
-          <p className="text-small text-muted-foreground group-data-[size=sm]/card:text-caption">
+          <p className="text-sm text-muted-foreground group-data-[size=sm]/card:text-xs">
             Für {contact.audience}
           </p>
         )}
         {contact.availability && (
-          <p className="text-small text-muted-foreground group-data-[size=sm]/card:text-caption">
+          <p className="text-sm text-muted-foreground group-data-[size=sm]/card:text-xs">
             {contact.availability}
           </p>
         )}
@@ -119,13 +116,13 @@ function LinkRow({ link }: { link: ContactLink }) {
     <a
       href={link.href}
       {...linkTarget(link)}
-      className="flex min-h-tap-min items-center gap-3 rounded-lg py-2 transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:opacity-60"
+      className="flex min-h-12 items-center gap-3 rounded-lg py-2 transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:opacity-60"
     >
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-body font-medium break-all text-primary tabular-nums group-data-[size=sm]/card:text-small">
+        <span className="text-base font-medium break-all text-primary tabular-nums group-data-[size=sm]/card:text-sm">
           {link.value}
         </span>
-        {link.details && <span className="text-caption text-muted-foreground">{link.details}</span>}
+        {link.details && <span className="text-xs text-muted-foreground">{link.details}</span>}
       </span>
       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground group-data-[size=sm]/card:size-8">
         <Icon aria-hidden="true" className="size-4" />

@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
+import { PageHeader } from "@/components/patterns/page-header";
 import { Button } from "@/components/ui/button";
 
 export function InfoNotFound() {
   return (
     <>
-      <h1 className="text-2xl font-bold">Nicht gefunden</h1>
-      <p>Diese Seite gibt es nicht</p>
-      <Button asChild size="lg" className="self-start">
+      <PageHeader title="Nicht gefunden" description="Diese Seite gibt es nicht." />
+      <Button asChild className="self-start">
         <Link to="/info">Zum Infomaterial</Link>
       </Button>
     </>

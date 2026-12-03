@@ -22,11 +22,14 @@ export function TopicPage({ topicId }: { topicId: string }) {
         style={topicTransition(topic.id, "card")}
         className={cn(coverHeader, topicSurface(index))}
       >
-        <h1 style={topicTransition(topic.id, "title")} className="text-title">
+        <h1
+          style={topicTransition(topic.id, "title")}
+          className="text-2xl font-semibold tracking-tight"
+        >
           {topic.title}
         </h1>
         {items.length > 0 && (
-          <p style={topicTransition(topic.id, "meta")} className="text-small text-white/85">
+          <p style={topicTransition(topic.id, "meta")} className="text-sm text-white/85">
             {summarizeKinds(items)}
           </p>
         )}
@@ -47,7 +50,7 @@ export function TopicPage({ topicId }: { topicId: string }) {
 
       {(rest.length > 0 || !featured) && (
         <section aria-labelledby="topic-items" className="mt-4 flex flex-col gap-3">
-          <h2 id="topic-items" className="text-heading">
+          <h2 id="topic-items" className="text-lg font-semibold">
             {featured ? "Mehr zum Thema" : "Beiträge"}
           </h2>
           {rest.length > 0 ? (

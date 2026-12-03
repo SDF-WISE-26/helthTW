@@ -18,14 +18,12 @@ export function ItemCard({ item }: { item: ContentItem }) {
         <Icon aria-hidden="true" className="size-5" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-caption font-semibold tracking-wide text-muted-foreground uppercase">
+        <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {kindLabel(item)}
         </span>
-        <span className="text-label">{item.title}</span>
+        <span className="text-base font-medium">{item.title}</span>
         {/* Who it is from tells at a glance whether to trust it. */}
-        {item.source && (
-          <span className="mt-1 text-caption text-muted-foreground">{item.source}</span>
-        )}
+        {item.source && <span className="mt-1 text-xs text-muted-foreground">{item.source}</span>}
       </span>
     </Link>
   );
@@ -38,12 +36,12 @@ export function FeaturedItemCard({ item }: { item: ContentItem }) {
       {...itemLink(item.id)}
       className={`flex flex-col gap-2 rounded-2xl bg-secondary p-5 text-secondary-foreground transition-transform active:scale-[0.98] ${focus}`}
     >
-      <span className="text-caption font-semibold tracking-wide uppercase opacity-80">
+      <span className="text-xs font-semibold tracking-wide uppercase opacity-80">
         {kindLabel(item)}
       </span>
-      <span className="text-card-title">{item.title}</span>
-      <span className="line-clamp-3 text-small opacity-90">{item.summary}</span>
-      <span className="mt-1 inline-flex items-center gap-1.5 text-label">
+      <span className="text-lg font-semibold">{item.title}</span>
+      <span className="line-clamp-3 text-sm opacity-90">{item.summary}</span>
+      <span className="mt-1 inline-flex items-center gap-1.5 text-base font-medium">
         Jetzt lesen
         <ArrowRight aria-hidden="true" className="size-4" />
       </span>

@@ -28,11 +28,11 @@ function TopicCard({ topic, index }: { topic: Topic; index: number }) {
       style={topicTransition(topic.id, "card")}
       className={cn(coverCard, topicSurface(index))}
     >
-      <span style={topicTransition(topic.id, "title")} className="text-card-title">
+      <span style={topicTransition(topic.id, "title")} className="text-lg font-semibold">
         {topic.title}
       </span>
       {items.length > 0 && (
-        <span style={topicTransition(topic.id, "meta")} className="text-small text-white/85">
+        <span style={topicTransition(topic.id, "meta")} className="text-sm text-white/85">
           {summarizeKinds(items)}
         </span>
       )}
