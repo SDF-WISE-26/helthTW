@@ -216,7 +216,7 @@ export function PatternGallery() {
       </Demo>
 
       <Demo name="BottomActions">
-        <p className="text-muted-foreground">Sticks to the bottom of the screen, see below.</p>
+        <p className="text-muted-foreground">The last thing on the screen, see below.</p>
       </Demo>
       <BottomActions>
         <Button size="lg">
