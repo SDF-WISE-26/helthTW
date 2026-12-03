@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Section } from "@/components/patterns/section";
 import { ContactGroupList } from "./contacts/contact-group-list";
 import { minQueryLength } from "./search/search";
 import type { SearchType } from "./search/search";
@@ -43,12 +44,9 @@ export function InfoPage() {
           <div className="mt-2">
             <TopicList />
           </div>
-          <section aria-labelledby="contact-groups" className="mt-4 flex flex-col gap-3">
-            <h2 id="contact-groups" className="text-lg font-semibold">
-              Kontakte
-            </h2>
+          <Section title="Kontakte">
             <ContactGroupList />
-          </section>
+          </Section>
         </>
       ) : typed ? (
         <SearchResults query={query} type={type} onType={setType} />

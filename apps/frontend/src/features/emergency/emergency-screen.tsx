@@ -1,6 +1,7 @@
 import { Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/patterns/page-header";
+import { Section } from "@/components/patterns/section";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { emergencyContent } from "@/content/emergency";
 
@@ -17,11 +18,7 @@ export function EmergencyScreen() {
         </CardHeader>
       </Card>
 
-      <section aria-labelledby="contacts-title" className="space-y-3">
-        <h2 id="contacts-title" className="text-lg font-semibold">
-          {emergencyContent.contactsTitle}
-        </h2>
-
+      <Section title={emergencyContent.contactsTitle}>
         {emergencyContent.contacts.map((contact) => (
           <Card key={contact.name} size="sm">
             <CardHeader className="grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2">
@@ -50,7 +47,7 @@ export function EmergencyScreen() {
             </CardHeader>
           </Card>
         ))}
-      </section>
+      </Section>
     </main>
   );
 }

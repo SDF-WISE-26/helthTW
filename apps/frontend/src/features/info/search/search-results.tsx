@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { Section } from "@/components/patterns/section";
 import { Button } from "@/components/ui/button";
 import { ContactCard } from "../contacts/contact-card";
 import { ContactGroupList } from "../contacts/contact-group-list";
@@ -57,15 +58,12 @@ export function SearchResults({
     return (
       <>
         {filter}
-        <section aria-labelledby="results-none" className="flex flex-col gap-3">
-          <h2 id="results-none" className="text-lg font-semibold">
-            Nichts gefunden zu „{query.trim()}“
-          </h2>
+        <Section title={`Nichts gefunden zu „${query.trim()}“`}>
           <p className="text-muted-foreground">
             Versuch ein anderes Wort, oder wende dich direkt an eine dieser Stellen.
           </p>
           <ContactGroupList />
-        </section>
+        </Section>
       </>
     );
   }
@@ -75,34 +73,25 @@ export function SearchResults({
       {filter}
 
       {items.length + contacts.length === 0 && type && (
-        <section aria-labelledby="results-none" className="flex flex-col items-start gap-3">
-          <h2 id="results-none" className="text-lg font-semibold">
-            Keine {typeLabel(type)} zu „{query.trim()}“
-          </h2>
-          <Button size="lg" variant="outline" onClick={() => onType(undefined)}>
+        <Section title={`Keine ${typeLabel(type)} zu „${query.trim()}“`}>
+          <Button variant="outline" className="self-start" onClick={() => onType(undefined)}>
             In allen suchen
           </Button>
-        </section>
+        </Section>
       )}
 
       {items.length > 0 && (
-        <section aria-labelledby="results-items" className="flex flex-col gap-3">
-          <h2 id="results-items" className="text-lg font-semibold">
-            {type ? typeLabel(type) : "Beiträge"}
-          </h2>
+        <Section title={type ? typeLabel(type) : "Beiträge"}>
           <ItemList items={items} />
-        </section>
+        </Section>
       )}
 
       {contacts.length > 0 && (
-        <section aria-labelledby="results-contacts" className="flex flex-col gap-3">
-          <h2 id="results-contacts" className="text-lg font-semibold">
-            Kontakte
-          </h2>
+        <Section title="Kontakte">
           {contacts.map((contact) => (
             <ContactCard key={contact.id} contact={contact} />
           ))}
-        </section>
+        </Section>
       )}
     </>
   );

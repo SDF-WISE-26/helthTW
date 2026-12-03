@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { Section } from "@/components/patterns/section";
 import { content, topicItems } from "../content";
 import { FeaturedItemCard } from "../items/featured-item";
 import { ItemList } from "../items/item-list";
@@ -50,12 +51,9 @@ export function TopicPage({ topicId }: { topicId: string }) {
       )}
 
       {(rest.length > 0 || !featured) && (
-        <section aria-labelledby="topic-items" className="mt-4 flex flex-col gap-3">
-          <h2 id="topic-items" className="text-lg font-semibold">
-            {featured ? "Mehr zum Thema" : "Beiträge"}
-          </h2>
+        <Section title={featured ? "Mehr zum Thema" : "Beiträge"}>
           <ItemList items={rest} empty="Zu diesem Thema gibt es noch keine Beiträge." />
-        </section>
+        </Section>
       )}
     </>
   );
