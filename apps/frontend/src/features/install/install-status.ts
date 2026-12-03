@@ -93,13 +93,16 @@ export async function refreshInstallStatus() {
 export function startInstallStatus() {
   const displayMode = window.matchMedia(STANDALONE_QUERY);
 
-  function onPageShow() {
+  function onResume() {
     void refreshInstallStatus();
-    notifySubscribers();
+  }
+
+  function onPageShow(event: PageTransitionEvent) {
+    if (event.persisted) onResume();
   }
 
   function onVisibilityChange() {
-    if (document.visibilityState === "visible") onPageShow();
+    if (document.visibilityState === "visible") onResume();
   }
 
   function onBeforeInstallPrompt(event: Event) {
@@ -126,7 +129,7 @@ export function startInstallStatus() {
   window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
   window.addEventListener("appinstalled", onInstalled);
   window.addEventListener("pageshow", onPageShow);
-  window.addEventListener("focus", onPageShow);
+  window.addEventListener("focus", onResume);
   document.addEventListener("visibilitychange", onVisibilityChange);
   void refreshInstallStatus();
 
@@ -136,7 +139,7 @@ export function startInstallStatus() {
     window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
     window.removeEventListener("appinstalled", onInstalled);
     window.removeEventListener("pageshow", onPageShow);
-    window.removeEventListener("focus", onPageShow);
+    window.removeEventListener("focus", onResume);
     document.removeEventListener("visibilitychange", onVisibilityChange);
   };
 }
