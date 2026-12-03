@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Phone } from "lucide-react";
+import { Activity, Phone } from "lucide-react";
 import { EmptyState } from "@/components/patterns/empty-state";
 import { ListRowLink } from "@/components/patterns/list-row";
 import { PageHeader } from "@/components/patterns/page-header";
@@ -15,7 +15,7 @@ function Wellbeing() {
     <>
       <PageHeader title="Wellbeing" />
       <EmptyState
-        shapes={0}
+        icon={Activity}
         title="Hier siehst du bald, wie es dir geht."
         description="Dein Score, eine Empfehlung und was eingeflossen ist."
       />
