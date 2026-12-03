@@ -19,6 +19,8 @@ export function AppHeader() {
         <Button
           variant="ghost"
           size="icon-lg"
+          // The arrow lines up with the content edge, the tap area reaches into the padding.
+          className="-ml-3"
           aria-label="Zurück"
           onClick={() => router.history.back()}
         >
