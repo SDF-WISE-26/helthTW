@@ -3,7 +3,7 @@ import { content, topicItems } from "../content";
 import { FeaturedItemCard, ItemCard } from "../items/item-card.tsx";
 import { summarizeKinds } from "../items/item-kind.ts";
 import { InfoNotFound } from "../not-found";
-import { TopicArt } from "./topic-art";
+import { Shapes } from "@/components/patterns/shapes";
 import { coverHeader, topicSurface, topicTransition } from "./topic-look";
 
 // A topic with all its items. The header repeats the topic card, so the tap feels continuous.
@@ -33,7 +33,7 @@ export function TopicPage({ topicId }: { topicId: string }) {
             {summarizeKinds(items)}
           </p>
         )}
-        <TopicArt
+        <Shapes
           variant={index}
           style={topicTransition(topic.id, "art")}
           className="absolute right-0 bottom-0 aspect-[7/6] h-28"

@@ -127,6 +127,7 @@ function Patterns() {
             title="Nach dem Einsatz"
             description="Was dir in den ersten Stunden, Tagen und Wochen hilft."
             cta="Jetzt lesen"
+            shapes={0}
           />
           {tones.slice(1).map((tone) => (
             <FeatureTile
@@ -135,6 +136,7 @@ function Patterns() {
               tone={tone}
               title={`tone="${tone}"`}
               meta="1 Artikel · 1 PDF"
+              shapes={2}
             />
           ))}
         </div>

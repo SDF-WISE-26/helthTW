@@ -2,6 +2,7 @@ import { createLink } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "cn";
+import { Shapes } from "./shapes";
 
 // Tones: deep (the brand colour, white text, same in both themes) and soft (a light tint).
 const tones = {
@@ -21,8 +22,8 @@ type Props = Omit<ComponentProps<"a">, "title"> & {
   description?: ReactNode;
   // Text of the call to action at the bottom, with an arrow.
   cta?: ReactNode;
-  // Illustration in the bottom right corner, the text keeps clear of it.
-  art?: ReactNode;
+  // Shapes in the bottom right corner (a variant number), the text keeps clear of them.
+  shapes?: number;
 };
 
 function FeatureTileAnchor({
@@ -32,7 +33,7 @@ function FeatureTileAnchor({
   meta,
   description,
   cta,
-  art,
+  shapes,
   className,
   ...props
 }: Props) {
@@ -42,7 +43,7 @@ function FeatureTileAnchor({
       className={cn(
         "relative flex min-h-28 flex-col justify-center gap-1 overflow-hidden rounded-2xl p-5 text-balance transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]",
         tones[tone],
-        art && "pr-32",
+        shapes !== undefined && "pr-32",
         className,
       )}
     >
@@ -58,10 +59,8 @@ function FeatureTileAnchor({
           <ArrowRight aria-hidden="true" className="size-4" />
         </span>
       )}
-      {art && (
-        <span aria-hidden="true" className="absolute right-0 bottom-0 h-28">
-          {art}
-        </span>
+      {shapes !== undefined && (
+        <Shapes variant={shapes} className="absolute right-0 bottom-0 aspect-[7/6] h-28" />
       )}
     </a>
   );

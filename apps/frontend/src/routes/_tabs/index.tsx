@@ -22,6 +22,7 @@ function Start() {
         eyebrow="Wellbeing Score"
         title="Hier siehst du bald, wie es dir geht."
         cta="Ansehen"
+        shapes={1}
       />
       <BottomActions>
         <Button asChild size="lg">
