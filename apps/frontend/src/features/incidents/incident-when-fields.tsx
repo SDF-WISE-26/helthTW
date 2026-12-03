@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
+import { ChoiceCard, ChoiceGroup } from "@/components/patterns/choice";
 import { Input } from "@/components/ui/input";
 import {
   Field,
@@ -8,9 +9,7 @@ import {
   FieldLabel,
   FieldLegend,
   FieldSet,
-  FieldTitle,
 } from "@/components/ui/field";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { incidentsContent } from "@/content/incidents";
 import { IncidentDatePicker } from "./incident-date-picker";
 import { OptionalMark } from "./optional-mark";
@@ -50,30 +49,20 @@ export function IncidentWhenFields({ form }: Props) {
 
   return (
     <FieldSet>
-      <FieldLegend className="text-label">{content.when}</FieldLegend>
+      <FieldLegend className="text-base font-medium">{content.when}</FieldLegend>
       <Controller
         name="when"
         control={control}
         render={({ field }) => (
-          <RadioGroup
+          <ChoiceGroup
             name={field.name}
             value={field.value}
             onValueChange={(value) => changeWhen(value, field.onChange)}
           >
             {whenOptions.map((option) => (
-              <FieldLabel
-                key={option.value}
-                htmlFor={`incident-when-${option.value}`}
-                className="bg-card has-[>[data-slot=field]]:rounded-xl"
-              >
-                <Field orientation="horizontal" className="min-h-tap-min items-center px-3">
-                  <RadioGroupItem value={option.value} id={`incident-when-${option.value}`} />
-                  {/* No FieldContent: with it, Field aligns to the top instead of the center. */}
-                  <FieldTitle className="text-body font-normal">{option.label}</FieldTitle>
-                </Field>
-              </FieldLabel>
+              <ChoiceCard key={option.value} value={option.value} label={option.label} />
             ))}
-          </RadioGroup>
+          </ChoiceGroup>
         )}
       />
       {when === "other" && (
@@ -113,7 +102,7 @@ export function IncidentWhenFields({ form }: Props) {
               id="incident-time"
               type="time"
               // The browser's own picker (clock icon), on phones the system's time wheel.
-              className="h-tap-min appearance-none rounded-xl bg-card px-3 text-body md:text-body"
+              className="appearance-none"
               aria-invalid={Boolean(errors.time)}
               aria-describedby={errors.time ? "incident-time-error" : undefined}
               // Enter in a time field would submit the form. Saving is only the button, never by accident.

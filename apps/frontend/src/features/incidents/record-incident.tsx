@@ -2,10 +2,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { noteMaxLength, type CreateIncident } from "@helthtw/shared/incidents";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Lock, NotebookPen } from "lucide-react";
+import { Lock } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { api } from "@/api";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { BottomActions } from "@/components/patterns/bottom-actions";
+import { PageHeader } from "@/components/patterns/page-header";
+import { StatusBanner } from "@/components/patterns/status-banner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
@@ -75,39 +77,34 @@ export function RecordIncident() {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-1 flex-col gap-8">
-      <header className="flex flex-col items-center gap-3 pt-2 text-center">
-        <div className="flex size-16 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-          <NotebookPen aria-hidden="true" className="size-7" />
-        </div>
-        <h1 className="text-title">{content.title}</h1>
-        <p className="text-body text-balance text-muted-foreground">
-          {content.intro.map((line) => (
-            <span key={line} className="block">
-              {line}
-            </span>
-          ))}
-        </p>
-      </header>
+      <PageHeader
+        title={content.title}
+        description={content.intro.map((line) => (
+          <span key={line} className="block">
+            {line}
+          </span>
+        ))}
+      />
 
       <FieldGroup className="gap-8">
         <IncidentWhenFields form={form} />
 
         <Field data-invalid={Boolean(errors.note)}>
-          <FieldLabel htmlFor="incident-note" className="w-full justify-between text-label">
+          <FieldLabel
+            htmlFor="incident-note"
+            className="w-full justify-between text-base font-medium"
+          >
             {content.note}
             <OptionalMark />
           </FieldLabel>
-          <FieldDescription
-            id="incident-note-hint"
-            className="flex items-center gap-1.5 text-small"
-          >
+          <FieldDescription id="incident-note-hint" className="flex items-center gap-1.5 text-sm">
             <Lock aria-hidden="true" className="size-3.5 shrink-0" />
             {content.noteHint}
           </FieldDescription>
           <Textarea
             id="incident-note"
             placeholder={content.notePlaceholder}
-            className="min-h-28 rounded-xl bg-card px-3 text-body md:text-body"
+            className="min-h-28"
             maxLength={noteMaxLength}
             aria-invalid={Boolean(errors.note)}
             aria-describedby={
@@ -119,20 +116,12 @@ export function RecordIncident() {
         </Field>
       </FieldGroup>
 
-      {save.isError && (
-        <Alert variant="destructive">
-          <AlertDescription>{content.saveError}</AlertDescription>
-        </Alert>
-      )}
-      {/* Pinned to the bottom, full width, like onboarding. */}
-      <Button
-        type="submit"
-        size="lg"
-        className="mt-auto w-full"
-        disabled={formState.isSubmitting || save.isSuccess}
-      >
-        {content.submit}
-      </Button>
+      {save.isError && <StatusBanner tone="reach" title={content.saveError} />}
+      <BottomActions>
+        <Button type="submit" size="lg" disabled={formState.isSubmitting || save.isSuccess}>
+          {content.submit}
+        </Button>
+      </BottomActions>
     </form>
   );
 }

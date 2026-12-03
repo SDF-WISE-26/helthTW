@@ -43,7 +43,7 @@ export function IncidentDatePicker({ id, labelId, value, onChange, invalid, desc
           aria-invalid={invalid}
           aria-labelledby={`${labelId} ${id}-value`}
           aria-describedby={describedBy}
-          className="h-tap-min justify-start rounded-xl bg-card px-3 text-body font-normal"
+          className="h-12 justify-start rounded-xl bg-card px-3 text-base font-normal"
         >
           <CalendarIcon className="text-muted-foreground" />
           <span id={`${id}-value`}>
