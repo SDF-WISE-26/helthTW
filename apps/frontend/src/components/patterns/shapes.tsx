@@ -1,8 +1,10 @@
 import type { CSSProperties } from "react";
 
 // The app's signature instead of illustrations: abstract shapes in the text colour of the surface
-// (white on deep tiles, moss on soft ones) and ochre. Use them through FeatureTile's
-// `art` or on a topic cover, never draw new ones in a feature: add a variant here.
+// (white on topic covers, moss on tiles) and ochre. Use them through FeatureTile's `shapes` or on
+// a cover, never draw new ones in a feature: add a variant here.
+// They sit in the bottom right corner of the surface, which needs `relative overflow-hidden` and
+// room on the right (pr-32).
 
 const variants = [
   // Rising sun
@@ -45,12 +47,10 @@ const variants = [
 
 export function Shapes({
   variant,
-  className,
   style,
 }: {
   // Any number, wraps around: pass a list index to vary the shapes along a list.
   variant: number;
-  className?: string;
   style?: CSSProperties;
 }) {
   return (
@@ -59,7 +59,7 @@ export function Shapes({
       fill="none"
       preserveAspectRatio="xMaxYMid slice"
       aria-hidden="true"
-      className={className}
+      className="absolute right-0 bottom-0 aspect-[7/6] h-28"
       style={style}
     >
       {variants[variant % variants.length]}

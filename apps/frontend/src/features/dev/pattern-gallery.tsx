@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { BottomActions } from "@/components/patterns/bottom-actions";
 import { ChoiceCard, ChoiceGroup } from "@/components/patterns/choice";
 import { EmptyState } from "@/components/patterns/empty-state";
-import { FeatureTile, type FeatureTileTone } from "@/components/patterns/feature-tile";
+import { FeatureTile } from "@/components/patterns/feature-tile";
 import { ListRow, ListRowButton, ListRowLink } from "@/components/patterns/list-row";
 import { PageHeader } from "@/components/patterns/page-header";
 import { Section } from "@/components/patterns/section";
@@ -40,8 +40,6 @@ const colours = [
   ["bg-topic-3", "topic-3"],
   ["bg-topic-4", "topic-4"],
 ] as const;
-
-const tones: FeatureTileTone[] = ["soft", "deep"];
 
 // The design system on one page (docs/design-system.md): every token and pattern, light and
 // dark through the settings. Only in development, see routes/dev/patterns.tsx.
@@ -83,6 +81,7 @@ export function PatternGallery() {
           <Button variant="outline">variant=&quot;outline&quot;</Button>
           <Button variant="secondary">variant=&quot;secondary&quot;</Button>
           <Button variant="destructive">variant=&quot;destructive&quot;</Button>
+          <Button variant="emergency">variant=&quot;emergency&quot;: Hilfe only</Button>
           <div className="flex gap-2">
             <Button size="sm" variant="outline">
               size=&quot;sm&quot;
@@ -121,16 +120,12 @@ export function PatternGallery() {
             cta="Jetzt lesen"
             shapes={0}
           />
-          {tones.slice(1).map((tone) => (
-            <FeatureTile
-              key={tone}
-              to="/dev/patterns"
-              tone={tone}
-              title={`tone="${tone}"`}
-              meta="1 Artikel · 1 PDF"
-              shapes={2}
-            />
-          ))}
+          <FeatureTile
+            to="/dev/patterns"
+            title="Without description"
+            meta="1 Artikel · 1 PDF"
+            shapes={2}
+          />
         </div>
       </Demo>
 

@@ -35,11 +35,7 @@ export function TopicPage({ topicId }: { topicId: string }) {
             {summarizeKinds(items)}
           </p>
         )}
-        <Shapes
-          variant={index}
-          style={topicTransition(topic.id, "art")}
-          className="absolute right-0 bottom-0 aspect-[7/6] h-28"
-        />
+        <Shapes variant={index} style={topicTransition(topic.id, "art")} />
       </header>
 
       {topic.description && <p className="mt-1">{topic.description}</p>}

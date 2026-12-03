@@ -39,11 +39,7 @@ function TopicCard({ topic, index }: { topic: Topic; index: number }) {
           {summarizeKinds(items)}
         </span>
       )}
-      <Shapes
-        variant={index}
-        style={topicTransition(topic.id, "art")}
-        className="absolute right-0 bottom-0 aspect-[7/6] h-28"
-      />
+      <Shapes variant={index} style={topicTransition(topic.id, "art")} />
     </Link>
   );
 }

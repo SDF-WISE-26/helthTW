@@ -4,16 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "cn";
 import { Shapes } from "./shapes";
 
-// Tones: deep (moss, white text, same in both themes) and soft (a light tint).
-const tones = {
-  deep: "bg-topic-1 text-white",
-  soft: "bg-secondary text-secondary-foreground",
-} as const;
-
-export type FeatureTileTone = keyof typeof tones;
-
 type Props = Omit<ComponentProps<"a">, "title"> & {
-  tone?: FeatureTileTone;
   // Small uppercase line above the title, e.g. "Artikel · 5 Min. lesen".
   eyebrow?: ReactNode;
   title: ReactNode;
@@ -27,7 +18,6 @@ type Props = Omit<ComponentProps<"a">, "title"> & {
 };
 
 function FeatureTileAnchor({
-  tone = "soft",
   eyebrow,
   title,
   meta,
@@ -41,8 +31,7 @@ function FeatureTileAnchor({
     <a
       {...props}
       className={cn(
-        "relative flex min-h-28 flex-col justify-center gap-1 overflow-hidden rounded-xl p-5 text-balance transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]",
-        tones[tone],
+        "relative flex min-h-28 flex-col justify-center gap-1 overflow-hidden rounded-xl bg-secondary p-5 text-balance text-secondary-foreground transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]",
         shapes !== undefined && "pr-32",
         className,
       )}
@@ -59,13 +48,11 @@ function FeatureTileAnchor({
           <ArrowRight aria-hidden="true" className="size-4" />
         </span>
       )}
-      {shapes !== undefined && (
-        <Shapes variant={shapes} className="absolute right-0 bottom-0 aspect-[7/6] h-28" />
-      )}
+      {shapes !== undefined && <Shapes variant={shapes} />}
     </a>
   );
 }
 
 // A highlighted way into something: a topic, the wellbeing score, a featured article.
-// A router link: <FeatureTile to="/wellbeing" tone="soft" title="..." cta="Ansehen" />
+// A router link: <FeatureTile to="/wellbeing" title="..." cta="Ansehen" />
 export const FeatureTile = createLink(FeatureTileAnchor);
