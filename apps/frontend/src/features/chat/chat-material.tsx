@@ -1,7 +1,8 @@
 import type { MaterialSelection } from "@helthtw/shared/chat";
 import { ContactCard } from "@/features/info/contacts/contact-card";
 import { content } from "@/features/info/content";
-import { ItemCard } from "@/features/info/items/item-card.tsx";
+import { SectionCard } from "@/components/patterns/section-card";
+import { ItemRow } from "@/features/info/items/item-card.tsx";
 
 const byId = <T extends { id: string }>(list: T[], ids: string[]) =>
   ids.flatMap((id) => list.find((entry) => entry.id === id) ?? []);
@@ -13,9 +14,13 @@ export function ChatMaterial({ selection }: { selection: MaterialSelection }) {
 
   return (
     <div className="flex w-4/5 flex-col gap-2">
-      {items.map((item) => (
-        <ItemCard key={item.id} item={item} />
-      ))}
+      {items.length > 0 && (
+        <SectionCard>
+          {items.map((item) => (
+            <ItemRow key={item.id} item={item} />
+          ))}
+        </SectionCard>
+      )}
       {contacts.map((contact) => (
         <ContactCard key={contact.id} contact={contact} size="sm" />
       ))}

@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { content, topicItems } from "../content";
-import { FeaturedItemCard, ItemCard } from "../items/item-card.tsx";
+import { SectionCard } from "@/components/patterns/section-card";
+import { FeaturedItemCard, ItemRow } from "../items/item-card.tsx";
 import { summarizeKinds } from "../items/item-kind.ts";
 import { InfoNotFound } from "../not-found";
 import { Shapes } from "@/components/patterns/shapes";
@@ -54,13 +55,11 @@ export function TopicPage({ topicId }: { topicId: string }) {
             {featured ? "Mehr zum Thema" : "Beiträge"}
           </h2>
           {rest.length > 0 ? (
-            <ul className="flex flex-col gap-3">
+            <SectionCard>
               {rest.map((item) => (
-                <li key={item.id}>
-                  <ItemCard item={item} />
-                </li>
+                <ItemRow key={item.id} item={item} />
               ))}
-            </ul>
+            </SectionCard>
           ) : (
             <p className="text-muted-foreground">Zu diesem Thema gibt es noch keine Beiträge.</p>
           )}

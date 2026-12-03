@@ -1,9 +1,10 @@
 import { Search } from "lucide-react";
+import { SectionCard } from "@/components/patterns/section-card";
 import { Button } from "@/components/ui/button";
 import { ContactCard } from "../contacts/contact-card";
 import { ContactGroupList } from "../contacts/contact-group-list";
 import type { ContentItem } from "../content";
-import { ItemCard } from "../items/item-card.tsx";
+import { ItemRow } from "../items/item-card.tsx";
 import { ofType, searchInfo, searchTypes, suggestedTags, typeLabel, typesIn } from "./search";
 import type { SearchType } from "./search";
 import { TypeFilter } from "./type-filter";
@@ -111,12 +112,10 @@ export function SearchResults({
 
 function ItemList({ items }: { items: ContentItem[] }) {
   return (
-    <ul className="flex flex-col gap-3">
+    <SectionCard>
       {items.map((item) => (
-        <li key={item.id}>
-          <ItemCard item={item} />
-        </li>
+        <ItemRow key={item.id} item={item} />
       ))}
-    </ul>
+    </SectionCard>
   );
 }

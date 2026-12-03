@@ -1,50 +1,31 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { FeatureTile } from "@/components/patterns/feature-tile";
+import { ListRowLink } from "@/components/patterns/list-row";
 import type { ContentItem } from "../content.ts";
 import { itemKinds, kindLabel } from "./item-kind.ts";
 import { itemLink } from "./item-link.ts";
 
-const focus = "outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
-
-export function ItemCard({ item }: { item: ContentItem }) {
-  const Icon = itemKinds[item.kind].icon;
-
+// One item as a row, inside a SectionCard. Who it is from tells at a glance whether to trust it.
+export function ItemRow({ item }: { item: ContentItem }) {
   return (
-    <Link
+    <ListRowLink
       {...itemLink(item.id)}
-      className={`flex items-center gap-3 rounded-2xl bg-card p-4 text-card-foreground ring-1 ring-foreground/5 transition-transform active:scale-[0.98] ${focus}`}
-    >
-      <span className="flex size-10 shrink-0 items-center justify-center self-start rounded-full bg-secondary text-secondary-foreground">
-        <Icon aria-hidden="true" className="size-5" />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          {kindLabel(item)}
-        </span>
-        <span className="text-base font-medium">{item.title}</span>
-        {/* Who it is from tells at a glance whether to trust it. */}
-        {item.source && <span className="mt-1 text-xs text-muted-foreground">{item.source}</span>}
-      </span>
-    </Link>
+      icon={itemKinds[item.kind].icon}
+      title={item.title}
+      description={kindLabel(item)}
+      meta={item.source}
+    />
   );
 }
 
 // The first article of a topic: readable right here, so it is the suggested start.
 export function FeaturedItemCard({ item }: { item: ContentItem }) {
   return (
-    <Link
+    <FeatureTile
       {...itemLink(item.id)}
-      className={`flex flex-col gap-2 rounded-2xl bg-secondary p-5 text-secondary-foreground transition-transform active:scale-[0.98] ${focus}`}
-    >
-      <span className="text-xs font-semibold tracking-wide uppercase opacity-80">
-        {kindLabel(item)}
-      </span>
-      <span className="font-heading text-lg font-medium">{item.title}</span>
-      <span className="line-clamp-3 text-sm opacity-90">{item.summary}</span>
-      <span className="mt-1 inline-flex items-center gap-1.5 text-base font-medium">
-        Jetzt lesen
-        <ArrowRight aria-hidden="true" className="size-4" />
-      </span>
-    </Link>
+      eyebrow={kindLabel(item)}
+      title={item.title}
+      description={item.summary}
+      cta="Jetzt lesen"
+    />
   );
 }
