@@ -18,6 +18,11 @@ const rules: { pattern: RegExp; message: string }[] = [
     message: "font weight outside the scale: font-normal, font-medium or font-semibold",
   },
   {
+    pattern: /\brounded(?:-[trblse]{1,2})?-(?:2xl|3xl|4xl)\b/,
+    message:
+      "radius outside the scale: rounded-xl for surfaces, rounded-lg for controls, rounded-full",
+  },
+  {
     pattern:
       /\b(?:bg|text|border|ring|fill|stroke|outline|decoration|divide|from|via|to|accent|caret|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/,
     message:

@@ -41,7 +41,7 @@ function FeatureTileAnchor({
     <a
       {...props}
       className={cn(
-        "relative flex min-h-28 flex-col justify-center gap-1 overflow-hidden rounded-2xl p-5 text-balance transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]",
+        "relative flex min-h-28 flex-col justify-center gap-1 overflow-hidden rounded-xl p-5 text-balance transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]",
         tones[tone],
         shapes !== undefined && "pr-32",
         className,

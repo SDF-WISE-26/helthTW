@@ -22,7 +22,7 @@ export function SectionCard({
     <section
       aria-labelledby={title ? id : undefined}
       className={cn(
-        "flex shrink-0 flex-col overflow-hidden rounded-2xl bg-card text-card-foreground ring-1 ring-foreground/10",
+        "flex shrink-0 flex-col overflow-hidden rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10",
         className,
       )}
     >
