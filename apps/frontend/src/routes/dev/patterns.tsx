@@ -41,7 +41,7 @@ const colours = [
   ["bg-secondary", "secondary"],
   ["bg-muted", "muted"],
   ["bg-destructive", "destructive"],
-  ["bg-sun", "sun (shapes only)"],
+  ["bg-ochre", "ochre (shapes only)"],
   ["bg-status-ok-surface", "status-ok"],
   ["bg-status-watch-surface", "status-watch"],
   ["bg-status-reach-surface", "status-reach"],

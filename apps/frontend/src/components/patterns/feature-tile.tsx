@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "cn";
 import { Shapes } from "./shapes";
 
-// Tones: deep (the brand colour, white text, same in both themes) and soft (a light tint).
+// Tones: deep (moss, white text, same in both themes) and soft (a light tint).
 const tones = {
   deep: "bg-topic-1 text-white",
   soft: "bg-secondary text-secondary-foreground",

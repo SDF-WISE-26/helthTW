@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 // The app's signature instead of illustrations: abstract shapes in the text colour of the surface
-// (white on deep tiles, teal on soft ones) and the sun colour. Use them through FeatureTile's
+// (white on deep tiles, moss on soft ones) and ochre. Use them through FeatureTile's
 // `art` or on a topic cover, never draw new ones in a feature: add a variant here.
 
 const variants = [
@@ -9,13 +9,13 @@ const variants = [
   <>
     <circle cx="96" cy="112" r="70" fill="currentColor" fillOpacity="0.1" />
     <circle cx="96" cy="112" r="48" fill="currentColor" fillOpacity="0.14" />
-    <circle cx="96" cy="112" r="28" fill="var(--sun)" />
+    <circle cx="96" cy="112" r="28" fill="var(--ochre)" />
     <path d="M40 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="currentColor" fillOpacity="0.8" />
   </>,
   // Two circles leaning on each other
   <>
     <circle cx="70" cy="70" r="40" fill="currentColor" fillOpacity="0.16" />
-    <circle cx="110" cy="84" r="34" fill="var(--sun)" fillOpacity="0.9" />
+    <circle cx="110" cy="84" r="34" fill="var(--ochre)" fillOpacity="0.9" />
     <circle cx="44" cy="26" r="5" fill="currentColor" fillOpacity="0.8" />
   </>,
   // Arcs reaching out
@@ -32,14 +32,14 @@ const variants = [
       strokeOpacity="0.2"
       strokeWidth="16"
     />
-    <path d="M82 120a38 38 0 0 1 76 0" stroke="var(--sun)" strokeWidth="16" />
+    <path d="M82 120a38 38 0 0 1 76 0" stroke="var(--ochre)" strokeWidth="16" />
     <circle cx="36" cy="40" r="5" fill="currentColor" fillOpacity="0.8" />
   </>,
   // Ripples
   <>
     <circle cx="110" cy="60" r="54" stroke="currentColor" strokeOpacity="0.12" strokeWidth="10" />
     <circle cx="110" cy="60" r="34" stroke="currentColor" strokeOpacity="0.2" strokeWidth="10" />
-    <circle cx="110" cy="60" r="14" fill="var(--sun)" />
+    <circle cx="110" cy="60" r="14" fill="var(--ochre)" />
   </>,
 ];
 

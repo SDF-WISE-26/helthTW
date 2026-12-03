@@ -24,7 +24,7 @@ All of it on one page: `/dev/patterns` (only in `vp dev`), light and dark via th
 ## Rules (checked by `vp run frontend#check:ui`, part of `vp run ready`)
 
 - Text sizes: Tailwind's, only these six. `text-3xl` splash and welcome, `text-2xl` page title, `text-lg` section heading and tile title, `text-base` running text and row titles, `text-sm` details, `text-xs` meta. Weights: `font-normal`, `font-medium`, `font-semibold`. Titles (page, tile, empty state) are in the heading font, `font-heading font-medium`; the patterns set it.
-- Colours only from the theme: `primary`, `secondary`, `muted`, `card`, `destructive`, `status-ok|watch|reach`, `topic-1..4`, `sun` (shapes only). No Tailwind palette (`green-600`, …).
+- Colours only from the theme: `primary`, `secondary`, `muted`, `card`, `destructive`, `status-ok|watch|reach`, `topic-1..4`, `ochre` (shapes only). No Tailwind palette (`green-600`, …).
 - No arbitrary values for colour, type, space, size or radius (`p-[13px]`, `bg-[#fff]`). Allowed: `env()`, `var()`, viewport units like `90dvh`. A real exception ends its line with `ui-check-ignore: <reason>`.
 - No overriding a primitive's look from a feature (`<Button className="h-12 text-base">`). If it is wrong everywhere, change it in `components/ui/` or the theme.
 
@@ -37,7 +37,7 @@ Not checked, but expected:
 
 Calm, warm and grounded, for adults after a hard shift. Not playful, not clinical.
 
-- One brand colour (teal) on warm sand. The sun colour only inside `Shapes`, red only for emergency and errors.
+- Moss green as the brand colour on chalk. Ochre only inside `Shapes`, red only for emergency and errors.
 - Decoration is `Shapes`, nothing else: no illustrations, emoji, gradients or icons in coloured circles. New shapes go into `components/patterns/shapes.tsx`.
 - Few elements per screen, lots of space. One main action.
 - Texts in German, informal ("du"), short. Talk like a calm colleague, not a clinic or an ad: no exclamation marks, no superlatives. Errors say what happened and what to do next.
