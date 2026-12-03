@@ -12,3 +12,8 @@ export const chatHistoryQuery = queryOptions({
     return messages as unknown as ChatUIMessage[];
   },
 });
+
+export async function deleteChatHistory() {
+  const res = await api.api.v1.chat.$delete();
+  if (!res.ok) throw new Error(`Deleting the chat failed: ${res.status}`);
+}

@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { createUIMessageStreamResponse } from "ai";
 import { chatRequestSchema } from "./chat.schemas";
-import { loadMessages, streamChatReply } from "./chat.service";
+import { deleteMessages, loadMessages, streamChatReply } from "./chat.service";
 import { validate } from "../../lib/validate";
 import { requireAccount } from "../../middleware/require-account";
 
@@ -16,4 +16,8 @@ export const chatRoutes = new Hono()
 
     const stream = await streamChatReply(c.get("accountId"), message, catalog);
     return createUIMessageStreamResponse({ stream });
+  })
+  .delete("/", requireAccount, async (c) => {
+    await deleteMessages(c.get("accountId"));
+    return c.body(null, 204);
   });

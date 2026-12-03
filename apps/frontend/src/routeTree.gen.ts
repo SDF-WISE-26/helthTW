@@ -19,6 +19,7 @@ import { Route as IncidentsNewRouteImport } from "./routes/incidents/new"
 import { Route as QuestionnairesQuestionnaireIdRouteImport } from "./routes/questionnaires/$questionnaireId"
 import { Route as TabsInfoIndexRouteImport } from "./routes/_tabs/info/index"
 import { Route as TabsInfoTopicRouteImport } from "./routes/_tabs/info/$topic"
+import { Route as IncidentsIncidentIdTipsRouteImport } from "./routes/incidents/$incidentId/tips"
 import { Route as TabsInfoContactsCategoryRouteImport } from "./routes/_tabs/info/contacts/$category"
 
 const TabsRoute = TabsRouteImport.update({
@@ -71,6 +72,11 @@ const TabsInfoTopicRoute = TabsInfoTopicRouteImport.update({
   path: "/info/$topic",
   getParentRoute: () => TabsRoute,
 } as any)
+const IncidentsIncidentIdTipsRoute = IncidentsIncidentIdTipsRouteImport.update({
+  id: "/incidents/$incidentId/tips",
+  path: "/incidents/$incidentId/tips",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TabsInfoContactsCategoryRoute =
   TabsInfoContactsCategoryRouteImport.update({
     id: "/info/contacts/$category",
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   "/incidents/new": typeof IncidentsNewRoute
   "/questionnaires/$questionnaireId": typeof QuestionnairesQuestionnaireIdRoute
   "/info/$topic": typeof TabsInfoTopicRoute
+  "/incidents/$incidentId/tips": typeof IncidentsIncidentIdTipsRoute
   "/info/": typeof TabsInfoIndexRoute
   "/info/contacts/$category": typeof TabsInfoContactsCategoryRoute
 }
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   "/questionnaires/$questionnaireId": typeof QuestionnairesQuestionnaireIdRoute
   "/": typeof TabsIndexRoute
   "/info/$topic": typeof TabsInfoTopicRoute
+  "/incidents/$incidentId/tips": typeof IncidentsIncidentIdTipsRoute
   "/info": typeof TabsInfoIndexRoute
   "/info/contacts/$category": typeof TabsInfoContactsCategoryRoute
 }
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   "/questionnaires/$questionnaireId": typeof QuestionnairesQuestionnaireIdRoute
   "/_tabs/": typeof TabsIndexRoute
   "/_tabs/info/$topic": typeof TabsInfoTopicRoute
+  "/incidents/$incidentId/tips": typeof IncidentsIncidentIdTipsRoute
   "/_tabs/info/": typeof TabsInfoIndexRoute
   "/_tabs/info/contacts/$category": typeof TabsInfoContactsCategoryRoute
 }
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | "/incidents/new"
     | "/questionnaires/$questionnaireId"
     | "/info/$topic"
+    | "/incidents/$incidentId/tips"
     | "/info/"
     | "/info/contacts/$category"
   fileRoutesByTo: FileRoutesByTo
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | "/questionnaires/$questionnaireId"
     | "/"
     | "/info/$topic"
+    | "/incidents/$incidentId/tips"
     | "/info"
     | "/info/contacts/$category"
   id:
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | "/questionnaires/$questionnaireId"
     | "/_tabs/"
     | "/_tabs/info/$topic"
+    | "/incidents/$incidentId/tips"
     | "/_tabs/info/"
     | "/_tabs/info/contacts/$category"
   fileRoutesById: FileRoutesById
@@ -162,6 +174,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   IncidentsNewRoute: typeof IncidentsNewRoute
   QuestionnairesQuestionnaireIdRoute: typeof QuestionnairesQuestionnaireIdRoute
+  IncidentsIncidentIdTipsRoute: typeof IncidentsIncidentIdTipsRoute
 }
 
 declare module "@tanstack/react-router" {
@@ -236,6 +249,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof TabsInfoTopicRouteImport
       parentRoute: typeof TabsRoute
     }
+    "/incidents/$incidentId/tips": {
+      id: "/incidents/$incidentId/tips"
+      path: "/incidents/$incidentId/tips"
+      fullPath: "/incidents/$incidentId/tips"
+      preLoaderRoute: typeof IncidentsIncidentIdTipsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/_tabs/info/contacts/$category": {
       id: "/_tabs/info/contacts/$category"
       path: "/info/contacts/$category"
@@ -272,6 +292,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   IncidentsNewRoute: IncidentsNewRoute,
   QuestionnairesQuestionnaireIdRoute: QuestionnairesQuestionnaireIdRoute,
+  IncidentsIncidentIdTipsRoute: IncidentsIncidentIdTipsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -3,6 +3,8 @@ import { errorHandler, notFoundHandler } from "./lib/errors";
 import { accountsRoutes } from "./modules/accounts/accounts.routes";
 import { exampleRoutes } from "./modules/example/example.routes";
 import { chatRoutes } from "./modules/ai-chat/chat.routes";
+import { incidentsRoutes } from "./modules/incidents/incidents.routes";
+import { questionnairesRoutes } from "./modules/questionnaires/questionnaires.routes";
 
 // Routes must be chained so their types accumulate into AppType for the RPC client.
 const app = new Hono()
@@ -12,7 +14,9 @@ const app = new Hono()
   .get("/alive_ping", (c) => c.json({ message: "pong" }, 200))
   .route("/v1/accounts", accountsRoutes)
   .route("/v1/example", exampleRoutes)
-  .route("/v1/chat", chatRoutes);
+  .route("/v1/chat", chatRoutes)
+  .route("/v1/questionnaires", questionnairesRoutes)
+  .route("/v1/incidents", incidentsRoutes);
 
 app.onError(errorHandler);
 app.notFound(notFoundHandler);
