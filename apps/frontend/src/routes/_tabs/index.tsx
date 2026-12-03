@@ -1,4 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
+import { BottomActions } from "@/components/patterns/bottom-actions";
+import { FeatureTile } from "@/components/patterns/feature-tile";
+import { PageHeader } from "@/components/patterns/page-header";
 import { Button } from "@/components/ui/button";
 import { incidentsContent } from "@/content/incidents";
 import { beforeHomeLoad } from "@/features/onboarding/onboarding-navigation";
@@ -11,13 +15,22 @@ export const Route = createFileRoute("/_tabs/")({
 function Start() {
   return (
     <>
-      <h1 className="text-2xl font-bold">Willkommen</h1>
-      <Button asChild variant="outline" size="lg">
-        <Link to="/wellbeing">Wellbeing Score</Link>
-      </Button>
-      <Button asChild variant="outline" size="lg">
-        <Link to="/incidents/new">{incidentsContent.recordButton}</Link>
-      </Button>
+      <PageHeader title="Willkommen" />
+      {/* Placeholder for the wellbeing score (#73). */}
+      <FeatureTile
+        to="/wellbeing"
+        eyebrow="Wellbeing Score"
+        title="Hier siehst du bald, wie es dir geht."
+        cta="Ansehen"
+      />
+      <BottomActions>
+        <Button asChild size="lg">
+          <Link to="/incidents/new">
+            <Plus aria-hidden="true" />
+            {incidentsContent.recordButton}
+          </Link>
+        </Button>
+      </BottomActions>
     </>
   );
 }
