@@ -1,6 +1,5 @@
-import { AlertCircleIcon, AudioLinesIcon, PhoneOffIcon } from "lucide-react";
+import { AudioLinesIcon, PhoneOffIcon } from "lucide-react";
 import { cn } from "cn";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { VoiceState } from "./chat-voice-session";
 
@@ -34,19 +33,5 @@ export function ChatVoiceBar({
         Beenden
       </Button>
     </div>
-  );
-}
-
-export function ChatVoiceError({ message, onDismiss }: { message: string; onDismiss: () => void }) {
-  return (
-    <Alert variant="destructive" className="mb-3">
-      <AlertCircleIcon />
-      <AlertDescription className="flex items-center justify-between gap-2">
-        {message}
-        <Button variant="ghost" size="sm" onClick={onDismiss}>
-          OK
-        </Button>
-      </AlertDescription>
-    </Alert>
   );
 }

@@ -1,23 +1,40 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Room, RoomEvent, Track } from "livekit-client";
-import type { ConversationMessage } from "@helthtw/shared/chat";
+import {
+  type ConversationMessage,
+  VOICE_HISTORY_MAX_CHARS,
+  VOICE_HISTORY_MAX_MESSAGES,
+} from "@helthtw/shared/chat";
 import { api } from "@/api";
+import type { ChatUIMessage } from "./chat-thread";
+import { textOf } from "./chat-text";
 
 export type VoiceState = "idle" | "connecting" | "listening" | "thinking" | "speaking";
 
-export type VoiceTranscript = { id: string; role: "user" | "assistant"; text: string };
+type SetMessages = (update: (messages: ChatUIMessage[]) => ChatUIMessage[]) => void;
 
 const AGENT_STATES = new Set<VoiceState>(["listening", "thinking", "speaking"]);
 
-export function useVoiceSession(onTranscript: (transcript: VoiceTranscript) => void) {
+// The last turns of the chat, which the agent continues from.
+function voiceHistory(messages: ChatUIMessage[]): ConversationMessage[] {
+  return messages
+    .flatMap((m) => {
+      const text = textOf(m).trim().slice(0, VOICE_HISTORY_MAX_CHARS);
+      return (m.role === "user" || m.role === "assistant") && text ? [{ role: m.role, text }] : [];
+    })
+    .slice(-VOICE_HISTORY_MAX_MESSAGES);
+}
+
+// Spoken turns of both sides are written into the chat as text messages via setMessages.
+export function useVoiceSession(setMessages: SetMessages) {
   const [state, setState] = useState<VoiceState>("idle");
   const [error, setError] = useState<string | null>(null);
   const roomRef = useRef<Room | null>(null);
-  const onTranscriptRef = useRef(onTranscript);
+  const setMessagesRef = useRef(setMessages);
 
   useEffect(() => {
-    onTranscriptRef.current = onTranscript;
-  }, [onTranscript]);
+    setMessagesRef.current = setMessages;
+  }, [setMessages]);
 
   useEffect(() => () => void roomRef.current?.disconnect(), []);
 
@@ -28,7 +45,7 @@ export function useVoiceSession(onTranscript: (transcript: VoiceTranscript) => v
     void room?.disconnect();
   }, []);
 
-  const start = useCallback(async (history: ConversationMessage[]) => {
+  const start = useCallback(async (messages: ChatUIMessage[]) => {
     setError(null);
     setState("connecting");
     const room = new Room();
@@ -56,7 +73,12 @@ export function useVoiceSession(onTranscript: (transcript: VoiceTranscript) => v
       let text = "";
       for await (const chunk of reader) {
         text += chunk;
-        if (text.trim()) onTranscriptRef.current({ id, role, text });
+        if (!text.trim()) continue;
+        const message: ChatUIMessage = { id: `voice-${id}`, role, parts: [{ type: "text", text }] };
+        setMessagesRef.current((prev) => {
+          const index = prev.findIndex((m) => m.id === message.id);
+          return index === -1 ? [...prev, message] : prev.with(index, message);
+        });
       }
     });
 
@@ -69,7 +91,9 @@ export function useVoiceSession(onTranscript: (transcript: VoiceTranscript) => v
     };
 
     try {
-      const res = await api.api.v1.voice.sessions.$post({ json: { messages: history } });
+      const res = await api.api.v1.voice.sessions.$post({
+        json: { messages: voiceHistory(messages) },
+      });
       if (!res.ok) {
         fail(
           (res.status as number) === 503

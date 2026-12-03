@@ -1,18 +1,12 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DefaultChatTransport } from "ai";
-import {
-  type ConversationMessage,
-  VOICE_HISTORY_MAX_CHARS,
-  VOICE_HISTORY_MAX_MESSAGES,
-} from "@helthtw/shared/chat";
 import { ChatEmpty } from "./chat-empty";
 import { ChatThread, type ChatUIMessage } from "./chat-thread";
-import { textOf } from "./chat-text";
 import { ChatInput } from "./chat-input";
-import { ChatVoiceBar, ChatVoiceError } from "./chat-voice";
-import { useVoiceSession, type VoiceTranscript } from "./chat-voice-session";
+import { ChatVoiceBar } from "./chat-voice";
+import { useVoiceSession } from "./chat-voice-session";
 import { ChatError } from "@/features/chat/chat-error.tsx";
 import { ChatAiNotice } from "@/features/chat/chat-ai-notice.tsx";
 import { api } from "@/api";
@@ -28,15 +22,6 @@ const transport = new DefaultChatTransport<ChatUIMessage>({
     body: { message: messages.at(-1), catalog: chatCatalog },
   }),
 });
-
-function voiceHistory(messages: ChatUIMessage[]): ConversationMessage[] {
-  return messages
-    .flatMap((m) => {
-      const text = textOf(m).trim().slice(0, VOICE_HISTORY_MAX_CHARS);
-      return (m.role === "user" || m.role === "assistant") && text ? [{ role: m.role, text }] : [];
-    })
-    .slice(-VOICE_HISTORY_MAX_MESSAGES);
-}
 
 export function ChatMain() {
   const history = useQuery(chatHistoryQuery);
@@ -81,16 +66,7 @@ function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) 
     });
   const busy = status === "submitted" || status === "streaming";
 
-  const showTranscript = useCallback(
-    ({ id, role, text }: VoiceTranscript) =>
-      setMessages((prev) => {
-        const message: ChatUIMessage = { id: `voice-${id}`, role, parts: [{ type: "text", text }] };
-        const index = prev.findIndex((m) => m.id === message.id);
-        return index === -1 ? [...prev, message] : prev.with(index, message);
-      }),
-    [setMessages],
-  );
-  const voice = useVoiceSession(showTranscript);
+  const voice = useVoiceSession(setMessages);
 
   async function deleteHistory() {
     await deleteChatHistory();
@@ -123,12 +99,18 @@ function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) 
             onDismiss={clearError}
           />
         )}
-        {voice.error && <ChatVoiceError message={voice.error} onDismiss={voice.clearError} />}
+        {voice.error && (
+          <ChatError
+            error={voice.error}
+            onRetry={() => void voice.start(messages)}
+            onDismiss={voice.clearError}
+          />
+        )}
         {voice.state === "idle" ? (
           <ChatInput
             disabled={busy}
             onSend={(text) => sendMessage({ text })}
-            onVoice={() => void voice.start(voiceHistory(messages))}
+            onVoice={() => void voice.start(messages)}
             onDeleteHistory={deleteHistory}
             hasHistory={messages.length > 0}
           />

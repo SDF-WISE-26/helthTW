@@ -1,12 +1,9 @@
-import {
-  DEFAULT_API_CONNECT_OPTIONS,
-  llm,
-  shortuuid,
-  type APIConnectOptions,
-} from "@livekit/agents";
+import { DEFAULT_API_CONNECT_OPTIONS, llm, shortuuid } from "@livekit/agents";
 import { streamText, type ModelMessage } from "ai";
 import { chatModel } from "../../../lib/llm";
-import { VOICE_LLM_TIMEOUT_MS } from "../voice.constants";
+
+// Covers the whole reply. Gemini sometimes needs 7 s before the first word.
+const VOICE_LLM_TIMEOUT_MS = 20_000;
 
 type ModelInput = { instructions?: string; messages: ModelMessage[] };
 
@@ -35,17 +32,6 @@ class VoiceLlm extends llm.LLM {
 }
 
 class VoiceLlmStream extends llm.LLMStream {
-  constructor(
-    owner: VoiceLlm,
-    options: {
-      chatCtx: llm.ChatContext;
-      toolCtx?: llm.ToolContextLike;
-      connOptions: APIConnectOptions;
-    },
-  ) {
-    super(owner, options);
-  }
-
   protected async run(): Promise<void> {
     const id = shortuuid("voice_");
     const signal = this.abortController.signal;

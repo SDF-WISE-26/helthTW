@@ -3,7 +3,9 @@ import type { ConversationMessage } from "@helthtw/shared/chat";
 import { AccessToken, RoomAgentDispatch, RoomConfiguration } from "livekit-server-sdk";
 import { env } from "../../lib/env";
 import { ApiError } from "../../lib/errors";
-import { VOICE_AGENT_NAME, VOICE_TOKEN_TTL } from "./voice.constants";
+import { VOICE_AGENT_NAME } from "./voice.constants";
+
+const VOICE_TOKEN_TTL = "10m";
 
 // Field names match LiveKit's client TokenSource, so the frontend can pass the result on as-is.
 export async function createVoiceSession({ messages }: { messages: ConversationMessage[] }) {
