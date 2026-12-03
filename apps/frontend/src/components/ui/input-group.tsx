@@ -67,7 +67,8 @@ const inputGroupButtonVariants = cva("flex items-center gap-2 text-sm shadow-non
   variants: {
     size: {
       xs: "h-6 gap-1 rounded-[calc(var(--radius)-3px)] px-1.5 [&>svg:not([class*='size-'])]:size-3.5",
-      sm: "",
+      // Was "" (the Button default), which is h-12 since the default grew to 48px.
+      sm: "h-8 gap-1.5 px-2.5",
       "icon-xs": "size-6 rounded-[calc(var(--radius)-3px)] p-0 has-[>svg]:p-0",
       "icon-sm": "size-8 p-0 has-[>svg]:p-0",
     },
