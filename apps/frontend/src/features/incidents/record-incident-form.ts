@@ -1,5 +1,6 @@
 import { createIncidentSchema, type CreateIncident } from "@helthtw/shared/incidents";
 import { format } from "date-fns";
+import type { BaseSyntheticEvent } from "react";
 import { z } from "zod";
 import { incidentsContent as content } from "@/content/incidents";
 
@@ -54,4 +55,12 @@ export function toIncident(values: RecordIncidentOutput): CreateIncident {
   if (values.when === "other") return { date: values.date, time: values.time, note: values.note };
   const now = new Date();
   return { date: isoDate(now), time: isoTime(now), note: values.note };
+}
+
+// A half-typed time ("14:--") reads as "" in the browser and passes the schema, so ask the input
+// itself. Takes the submit event of the form.
+export function timeInputIncomplete(event?: BaseSyntheticEvent) {
+  const form = event?.target as HTMLFormElement | undefined;
+  const timeInput = form?.elements.namedItem("time") as HTMLInputElement | null | undefined;
+  return Boolean(timeInput?.validity.badInput);
 }
