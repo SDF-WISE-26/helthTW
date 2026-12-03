@@ -3,28 +3,31 @@
 // A line that really needs an exception ends with the comment `ui-check-ignore: <reason>`.
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("../src/", import.meta.url).pathname;
+const root = fileURLToPath(new URL("../src/", import.meta.url));
 const skip = ["components/ui/", "routeTree.gen.ts", "sw.ts"];
 
+// Every pattern starts with (?<![\w-]): a class follows a quote, space or variant colon, never a
+// word or a hyphen, so an id like "search-text-title" is no text size.
 const rules: { pattern: RegExp; message: string }[] = [
   {
     pattern:
-      /\btext-(?:xl|[4-9]xl|display|title|card-title|heading|body-lg|body|label|small|caption)\b/,
+      /(?<![\w-])text-(?:xl|[4-9]xl|display|title|card-title|heading|body-lg|body|label|small|caption)\b/,
     message: "text size outside the scale: text-xs, -sm, -base, -lg, -2xl or -3xl",
   },
   {
-    pattern: /\bfont-(?:thin|extralight|light|bold|extrabold|black)\b/,
+    pattern: /(?<![\w-])font-(?:thin|extralight|light|bold|extrabold|black)\b/,
     message: "font weight outside the scale: font-normal, font-medium or font-semibold",
   },
   {
-    pattern: /\brounded(?:-[trblse]{1,2})?-(?:2xl|3xl|4xl)\b/,
+    pattern: /(?<![\w-])rounded(?:-[trblse]{1,2})?-(?:2xl|3xl|4xl)\b/,
     message:
       "radius outside the scale: rounded-xl for surfaces, rounded-lg for controls, rounded-full",
   },
   {
     pattern:
-      /\b(?:bg|text|border|ring|fill|stroke|outline|decoration|divide|from|via|to|accent|caret|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/,
+      /(?<![\w-])(?:bg|text|border|ring|fill|stroke|outline|decoration|divide|from|via|to|accent|caret|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/,
     message:
       "Tailwind palette colour: use a theme colour (primary, secondary, muted, status-ok, ...)",
   },
