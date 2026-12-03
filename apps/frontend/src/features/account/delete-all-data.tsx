@@ -1,12 +1,19 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { deleteAllData } from "./account";
+import { devicesQuery } from "./passkey";
 
 export function DeleteAllData() {
   const [error, setError] = useState(false);
+  const others = (useQuery(devicesQuery).data?.length ?? 1) - 1;
 
   async function onClick() {
-    if (!confirm("Alle deine Daten werden endgültig gelöscht. Fortfahren?")) return;
+    const warning =
+      others > 0
+        ? `Alle deine Daten werden endgültig gelöscht, auch auf ${others === 1 ? "deinem anderen Gerät" : `deinen ${others} anderen Geräten`}. Fortfahren?`
+        : "Alle deine Daten werden endgültig gelöscht. Fortfahren?";
+    if (!confirm(warning)) return;
     setError(false);
     try {
       await deleteAllData();

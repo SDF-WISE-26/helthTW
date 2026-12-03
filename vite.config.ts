@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 
 // Local agent, editor and MCP settings, each person keeps their own.
@@ -38,6 +39,8 @@ export default defineConfig({
     cache: true,
   },
   test: {
+    // Same alias as apps/frontend/vite.config.ts, tests run from the root.
+    alias: { "@/": fileURLToPath(new URL("./apps/frontend/src/", import.meta.url)) },
     env: {
       LLM_BASE_URL: "http://localhost:9999/v1",
       LLM_API_KEY: "test-key",
