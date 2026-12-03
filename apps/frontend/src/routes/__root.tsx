@@ -6,6 +6,7 @@ import { lazy, Suspense } from "react";
 import { z } from "zod";
 import { AppHeader } from "@/components/layout/app-header";
 import { TabBar } from "@/components/layout/tab-bar";
+import { Toaster } from "@/components/ui/sonner";
 
 const ItemSheet = lazy(() =>
   import("@/features/info/items/item-sheet.tsx").then((module) => ({ default: module.ItemSheet })),
@@ -31,6 +32,8 @@ function RootLayout() {
       </main>
       {tabs && <TabBar />}
       <Suspense fallback={null}>{item && <ItemSheet key={item} itemId={item} />}</Suspense>
+      {/* Top, so a toast never covers the buttons pinned to the bottom of a screen. */}
+      <Toaster position="top-center" />
       <ReactQueryDevtools buttonPosition="top-right" />
       <TanStackRouterDevtools position="bottom-right" />
     </div>

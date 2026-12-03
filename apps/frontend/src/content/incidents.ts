@@ -19,13 +19,22 @@ export const incidentsContent = {
     futureTime: "Die Uhrzeit darf nicht in der Zukunft liegen.",
     invalidTime: "Bitte gib die Uhrzeit vollständig an oder lass das Feld leer.",
     saveError: "Konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    saved: "Einsatz gespeichert",
   },
   tips: {
-    saved: "Einsatz gespeichert",
     title: "Sofort-Tipps",
-    article: "Was jetzt wichtig ist",
-    chat: "Chat",
-    contacts: "Kontakte",
+    lead: "Für die ersten Stunden nach dem Einsatz.",
+    // A short summary of "Die ersten Stunden" in content/items/nach-dem-einsatz.md, nothing that
+    // is not said there. Change both together.
+    points: [
+      "Geh an einen sicheren, ruhigen Ort.",
+      "Hol eine Person dazu, der du vertraust.",
+      "Lass auch kleine Verletzungen ärztlich anschauen.",
+      "Trink etwas, iss eine Kleinigkeit, halte dich warm.",
+      "Verzichte auf Alkohol und Beruhigungsmittel.",
+      "Du musst nicht über das Erlebte sprechen.",
+    ],
+    article: "Ganzen Artikel lesen",
     done: "Fertig",
   },
   list: {
