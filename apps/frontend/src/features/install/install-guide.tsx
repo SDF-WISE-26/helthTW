@@ -8,8 +8,7 @@ import { useInstallStatus } from "./use-install-status";
 export function InstallGuide() {
   const { platform, isInstalled, canInstall } = useInstallStatus();
   const [isInstalling, setIsInstalling] = useState(false);
-  const [outcome, setOutcome] = useState<InstallOutcome | null>(null);
-  const [hasError, setHasError] = useState(false);
+  const [outcome, setOutcome] = useState<InstallOutcome | "error" | null>(null);
 
   useEffect(() => {
     void refreshInstallStatus();
@@ -17,13 +16,12 @@ export function InstallGuide() {
 
   async function installApp() {
     setIsInstalling(true);
-    setHasError(false);
     setOutcome(null);
 
     try {
       setOutcome(await requestInstallation());
     } catch {
-      setHasError(true);
+      setOutcome("error");
     } finally {
       setIsInstalling(false);
     }
@@ -51,7 +49,7 @@ export function InstallGuide() {
           )}
           {outcome === "accepted" && <p role="status">{content.android.accepted}</p>}
           {outcome === "dismissed" && <p role="status">{content.android.dismissed}</p>}
-          {hasError && <p role="alert">{content.android.error}</p>}
+          {outcome === "error" && <p role="alert">{content.android.error}</p>}
         </>
       )}
 
