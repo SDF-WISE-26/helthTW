@@ -37,7 +37,7 @@ export function ContactCard({
               <CollapsibleTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="group mt-1 -ml-2.5 h-12 text-muted-foreground group-data-[size=sm]/card:text-xs aria-expanded:bg-transparent aria-expanded:text-muted-foreground"
+                  className="group mt-1 -ml-2.5 text-muted-foreground group-data-[size=sm]/card:text-xs aria-expanded:bg-transparent aria-expanded:text-muted-foreground"
                 >
                   <span className="group-data-[state=open]:hidden">
                     {rest.length} weitere anzeigen

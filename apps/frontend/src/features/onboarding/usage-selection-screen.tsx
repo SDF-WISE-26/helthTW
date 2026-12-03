@@ -72,7 +72,7 @@ export function UsageSelectionScreen({ form, onContinue }: Props) {
                         </SelectTrigger>
                         <SelectContent>
                           {professionValues.map((role) => (
-                            <SelectItem key={role} value={role} className="min-h-11 py-2">
+                            <SelectItem key={role} value={role}>
                               {content.professions[role]}
                             </SelectItem>
                           ))}

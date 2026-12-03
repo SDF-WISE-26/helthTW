@@ -13,10 +13,7 @@ export function ChatCrisis({ autoOpen }: { autoOpen: boolean }) {
       <p className="text-sm">{emergencyContent.chatNotice.text}</p>
       <Drawer defaultOpen={autoOpen}>
         <DrawerTrigger asChild>
-          <Button
-            size="lg"
-            className="self-start bg-destructive font-semibold text-white hover:bg-destructive/90"
-          >
+          <Button size="lg" variant="emergency" className="self-start">
             {emergencyContent.chatNotice.button}
           </Button>
         </DrawerTrigger>

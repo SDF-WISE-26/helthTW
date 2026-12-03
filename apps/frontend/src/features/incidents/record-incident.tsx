@@ -90,14 +90,11 @@ export function RecordIncident() {
         <IncidentWhenFields form={form} />
 
         <Field data-invalid={Boolean(errors.note)}>
-          <FieldLabel
-            htmlFor="incident-note"
-            className="w-full justify-between text-base font-medium"
-          >
+          <FieldLabel htmlFor="incident-note" className="w-full justify-between">
             {content.note}
             <OptionalMark />
           </FieldLabel>
-          <FieldDescription id="incident-note-hint" className="flex items-center gap-1.5 text-sm">
+          <FieldDescription id="incident-note-hint" className="flex items-center gap-1.5">
             <Lock aria-hidden="true" className="size-3.5 shrink-0" />
             {content.noteHint}
           </FieldDescription>

@@ -43,6 +43,7 @@ export function IncidentDatePicker({ id, labelId, value, onChange, invalid, desc
           aria-invalid={invalid}
           aria-labelledby={`${labelId} ${id}-value`}
           aria-describedby={describedBy}
+          // A field, not an action: looks like the Input below it (left-aligned, card, regular).
           className="justify-start bg-card px-4 font-normal"
         >
           <CalendarIcon className="text-muted-foreground" />

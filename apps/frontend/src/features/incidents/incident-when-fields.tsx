@@ -49,7 +49,7 @@ export function IncidentWhenFields({ form }: Props) {
 
   return (
     <FieldSet>
-      <FieldLegend className="text-base font-medium">{content.when}</FieldLegend>
+      <FieldLegend>{content.when}</FieldLegend>
       <Controller
         name="when"
         control={control}
