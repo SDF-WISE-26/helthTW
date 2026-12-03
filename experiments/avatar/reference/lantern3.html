@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>Avatar – Laterne, Runde 3</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 32px;
+        background: #f6f2ea;
+        color: #2a2340;
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 22px;
+      }
+      h2 {
+        margin: 28px 0 12px;
+        font-size: 18px;
+      }
+      .intro {
+        color: #6d6780;
+        margin: 0 0 20px;
+        max-width: 75ch;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .panel {
+        border-radius: 20px;
+        padding: 18px;
+      }
+      .light {
+        background: #f3f5f1;
+        color: #1d261f;
+      }
+      .dark {
+        background: #121713;
+        color: #e7ebe4;
+      }
+      .panel h3 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        opacity: 0.7;
+      }
+      .hero {
+        display: block;
+        width: 280px;
+        height: 280px;
+        margin: 0 auto;
+      }
+      .states {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .states figure {
+        margin: 0;
+        text-align: center;
+      }
+      .states svg {
+        width: 100%;
+        height: auto;
+      }
+      .states figcaption {
+        font-size: 11px;
+        opacity: 0.65;
+      }
+
+      /* chat mock in the app's colours */
+      .chat {
+        display: grid;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .msg {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        max-width: 85%;
+      }
+      .msg.user {
+        margin-left: auto;
+        flex-direction: row-reverse;
+      }
+      .msg .b {
+        padding: 9px 13px;
+        border-radius: 16px;
+        font-size: 14px;
+      }
+      .light .bot .b {
+        background: #fff;
+      }
+      .dark .bot .b {
+        background: #1a211b;
+      }
+      .light .user .b {
+        background: #2c4a38;
+        color: #fff;
+      }
+      .dark .user .b {
+        background: #a6c8a8;
+        color: #13221a;
+      }
+      .msg svg {
+        flex: none;
+      }
+
+      .breathe {
+        transform-box: view-box;
+        transform-origin: 100px 176px;
+        animation: breathe 3.6s ease-in-out infinite;
+      }
+      @keyframes breathe {
+        50% {
+          transform: scale(0.985, 1.022);
+        }
+      }
+      .hero .eyes > * {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: blink 4.8s infinite;
+      }
+      @keyframes blink {
+        0%,
+        93%,
+        100% {
+          transform: scaleY(1);
+        }
+        95.5% {
+          transform: scaleY(0.1);
+        }
+      }
+      .glow {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .hero .glow {
+        opacity: 0.66;
+        transition: opacity 0.12s ease-out;
+        animation: glowBreath 3.6s ease-in-out infinite;
+      }
+      .hero[data-m="talk"] .glow {
+        opacity: 1;
+      }
+      .hero[data-m="o"] .glow {
+        opacity: 0.9;
+      }
+      @keyframes glowBreath {
+        50% {
+          transform: scale(1.05);
+        }
+      }
+      .think-pulse {
+        animation: think 1.4s ease-in-out infinite;
+      }
+      @keyframes think {
+        50% {
+          opacity: 0.12;
+        }
+      }
+      .hero .m {
+        display: none;
+      }
+      .hero[data-m="rest"] .m-rest,
+      .hero[data-m="talk"] .m-talk,
+      .hero[data-m="o"] .m-o {
+        display: inline;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Laterne: A1 mit den vier Punkten</h1>
+    <p class="intro">
+      Farbe von A1 (Aubergine), die vier Nieten von A2 am Fuss, in hellem Lila. Links auf dem hellen
+      App-Hintergrund, rechts im Dunkelmodus. Maus über die grosse Laterne: spricht, ohne Ton.
+    </p>
+    <div class="pair" id="pair"></div>
+
+    <script src="lantern.js"></script>
+    <script>
+      const states = [
+        ["rest", "Ruhe"],
+        ["listen", "Zuhören"],
+        ["think", "Denkt"],
+        ["talk", "Spricht „a“"],
+        ["o", "Spricht „o“"],
+        ["concern", "Besorgt"],
+      ];
+      const pair = document.getElementById("pair");
+      for (const mode of ["light", "dark"]) {
+        const p = document.createElement("section");
+        p.className = "panel " + mode;
+        p.innerHTML = `<h3>${mode === "light" ? "Hell" : "Dunkel"}</h3>
+    ${lanternSvg("rest", { hero: true })}
+    <div class="states">${states.map(([s, l]) => `<figure>${lanternSvg(s)}<figcaption>${l}</figcaption></figure>`).join("")}</div>
+    <div class="chat">
+      <div class="msg bot">${lanternSvg("rest", { size: 36 })}<div class="b">Hallo, wie geht es dir?</div></div>
+      <div class="msg user"><div class="b">Hatte gestern einen schweren Einsatz.</div></div>
+      <div class="msg bot">${lanternSvg("concern", { size: 36 })}<div class="b">Das klingt, als würde dich das noch begleiten. Magst du erzählen, wie es dir damit geht?</div></div>
+    </div>`;
+        pair.append(p);
+        makeTalk(p.querySelector(".hero"), p.querySelector(".hero"));
+      }
+    </script>
+  </body>
+</html>
