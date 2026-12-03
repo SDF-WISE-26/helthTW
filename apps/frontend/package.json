@@ -17,6 +17,7 @@
     "@helthtw/shared": "workspace:*",
     "@hookform/resolvers": "catalog:",
     "@shadcn/react": "catalog:",
+    "@simplewebauthn/browser": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-query-devtools": "catalog:",
     "@tanstack/react-router": "catalog:",

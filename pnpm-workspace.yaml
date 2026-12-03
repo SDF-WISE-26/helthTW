@@ -61,6 +61,8 @@ catalog:
   react-markdown: ^10.1.0
   remark-gfm: ^4.0.1
   minisearch: ^7.2.0
+  "@simplewebauthn/server": ^14.1.0
+  "@simplewebauthn/browser": ^14.0.0
 overrides:
   vite@*: "catalog:"
 peerDependencyRules:
