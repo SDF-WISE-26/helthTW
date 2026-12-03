@@ -1,5 +1,5 @@
 import type { AccountProfile } from "@helthtw/shared/accounts";
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api";
 
 export async function getAccount() {
@@ -18,6 +18,17 @@ export async function updateAccount(profile: AccountProfile) {
   const res = await api.api.v1.accounts.me.$patch({ json: profile });
   if (!res.ok) throw new Error(`Saving account failed: ${res.status}`);
   return res.json();
+}
+
+export function useUpdateAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateAccount,
+    onMutate: () => queryClient.cancelQueries({ queryKey: accountQuery.queryKey }),
+    onSuccess: (account) => {
+      queryClient.setQueryData(accountQuery.queryKey, account);
+    },
+  });
 }
 
 // Server first, so a failed request keeps the device ID and the user can retry.

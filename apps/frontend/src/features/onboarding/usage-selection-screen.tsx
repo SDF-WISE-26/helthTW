@@ -1,20 +1,13 @@
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { cn } from "cn";
 import { FieldError } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { onboardingContent as content } from "@/content/onboarding";
-import { accountQuery, updateAccount } from "@/features/account/account";
+import { accountQuery, useUpdateAccount } from "@/features/account/account";
 import { ACCOUNT_ID_KEY } from "@/features/account/account-id";
-import { professionValues } from "@helthtw/shared/accounts";
+import { ProfessionSelect } from "@/features/account/profession-select";
 import { OnboardingActions, OnboardingCard, OnboardingScreen } from "./onboarding-layout";
 import { usageSelectionSchema, type UsageSelection } from "./usage-selection-form";
 
@@ -26,16 +19,10 @@ const selectedCardClassName =
   "border-green-600 bg-green-50 dark:border-green-500 dark:bg-green-950/40";
 
 export function UsageSelectionScreen({ onContinue }: Props) {
-  const queryClient = useQueryClient();
   const [existingAccountId] = useState(() => localStorage.getItem(ACCOUNT_ID_KEY));
   const { data } = useQuery({ ...accountQuery, enabled: Boolean(existingAccountId) });
   const account = existingAccountId ? data : undefined;
-  const saveProfile = useMutation({
-    mutationFn: updateAccount,
-    onSuccess: (account) => {
-      queryClient.setQueryData(accountQuery.queryKey, account);
-    },
-  });
+  const saveProfile = useUpdateAccount();
   const form = useForm<UsageSelection>({
     resolver: zodResolver(usageSelectionSchema),
     defaultValues: {
@@ -112,29 +99,14 @@ export function UsageSelectionScreen({ onContinue }: Props) {
                   name="profession"
                   control={control}
                   render={({ field, fieldState }) => (
-                    <Select value={field.value ?? ""} onValueChange={field.onChange}>
-                      <SelectTrigger
-                        ref={field.ref}
-                        onBlur={field.onBlur}
-                        className="w-full text-base data-[size=default]:h-12"
-                        aria-label={content.professionPlaceholder}
-                        aria-invalid={fieldState.invalid}
-                        aria-describedby={hasError ? "onboarding-profession-error" : undefined}
-                      >
-                        <SelectValue placeholder={content.professionPlaceholder} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {professionValues.map((role) => (
-                          <SelectItem
-                            key={role}
-                            value={role}
-                            className="min-h-11 py-2 text-base leading-6"
-                          >
-                            {content.professions[role]}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <ProfessionSelect
+                      ref={field.ref}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      aria-invalid={fieldState.invalid}
+                      aria-describedby={hasError ? "onboarding-profession-error" : undefined}
+                    />
                   )}
                 />
                 {hasError && (
