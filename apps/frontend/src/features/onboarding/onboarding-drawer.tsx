@@ -1,5 +1,6 @@
+import { RotateCcw } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { ListRowButton } from "@/components/patterns/list-row";
 import {
   Drawer,
   DrawerContent,
@@ -16,7 +17,7 @@ export function OnboardingDrawer() {
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
-        <Button variant="outline">{content.actions.restart}</Button>
+        <ListRowButton icon={RotateCcw} title={content.actions.restart} />
       </DrawerTrigger>
       <DrawerContent className="h-[90dvh] bg-background data-[vaul-drawer-direction=bottom]:max-h-[90dvh]">
         <DrawerTitle className="sr-only">{content.welcome.title}</DrawerTitle>
