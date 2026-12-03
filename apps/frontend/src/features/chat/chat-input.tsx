@@ -14,9 +14,18 @@ type ChatInputProps = {
   onDeleteHistory: () => Promise<void>;
   hasHistory: boolean;
   disabled?: boolean;
+  onTypingChange?: (typing: boolean) => void;
+  onMicClick?: () => void;
 };
 
-export function ChatInput({ onSend, onDeleteHistory, hasHistory, disabled }: ChatInputProps) {
+export function ChatInput({
+  onSend,
+  onDeleteHistory,
+  hasHistory,
+  disabled,
+  onTypingChange,
+  onMicClick,
+}: ChatInputProps) {
   const [text, setText] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -24,15 +33,20 @@ export function ChatInput({ onSend, onDeleteHistory, hasHistory, disabled }: Cha
   const canSend = hasText && !disabled;
   const canDictate = !hasText && !disabled;
 
+  function updateText(next: string) {
+    setText(next);
+    onTypingChange?.(next.trim().length > 0);
+  }
+
   function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!canSend) return;
     onSend(text.trim());
-    setText("");
+    updateText("");
   }
 
   function handleMic() {
-    // TODO: speech to text
+    onMicClick?.();
   }
 
   return (
@@ -40,7 +54,7 @@ export function ChatInput({ onSend, onDeleteHistory, hasHistory, disabled }: Cha
       <InputGroup>
         <InputGroupTextarea
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => updateText(e.target.value)}
           placeholder="Tippe etwas..."
           className="p-3"
           onKeyDown={(e) => {

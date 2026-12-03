@@ -1,0 +1,89 @@
+/* Theme-aware Headspace editorial palette for Lio, harmonious with helthTW moss/chalk/ochre */
+:root {
+  --lio-stage-surface: #fafbf8;
+  --lio-stage-border: var(--border);
+  --lio-halo-outer: rgba(166, 200, 168, 0.34);
+  --lio-halo-stroke: rgba(140, 178, 144, 0.52);
+  --lio-halo-inner: rgba(166, 200, 168, 0.28);
+  --lio-shadow: rgba(27, 35, 29, 0.085);
+
+  --lio-body: #e3a23c;
+  --lio-shade: #c76f2d;
+  --lio-arm-crease: #b86426;
+  --lio-band-sage: #9fc1a4;
+  --lio-band-deep: #254030;
+  --lio-cheek: #d37352;
+  --lio-ink: #1d261f;
+  --lio-tongue: #d97a5b;
+}
+
+.dark {
+  --lio-stage-surface: #182019;
+  --lio-stage-border: var(--border);
+  --lio-halo-outer: rgba(166, 200, 168, 0.14);
+  --lio-halo-stroke: rgba(166, 200, 168, 0.28);
+  --lio-halo-inner: rgba(166, 200, 168, 0.12);
+  --lio-shadow: rgba(0, 0, 0, 0.36);
+
+  --lio-body: #d6963a;
+  --lio-shade: #b46125;
+  --lio-arm-crease: #9f5420;
+  --lio-band-sage: #6d9274;
+  --lio-band-deep: #1b3124;
+  --lio-cheek: #cc6d4e;
+  --lio-ink: #161e18;
+  --lio-tongue: #cc7254;
+}
+
+.lio-stage-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--lio-stage-border);
+  background: var(--lio-stage-surface);
+  box-shadow: var(--elevation-sm);
+}
+
+.lio-dock-surface {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--lio-stage-border);
+  background: var(--lio-stage-surface);
+}
+
+/* Soft voice / mic energy bars */
+.lio-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 14px;
+}
+
+.lio-meter span {
+  width: 3px;
+  border-radius: 999px;
+  background: currentColor;
+  height: 4px;
+  transition: height 90ms ease-out;
+}
+
+.lio-meter[data-active="true"] span:nth-child(1) {
+  height: calc(4px + var(--lio-level, 0) * 8px);
+}
+
+.lio-meter[data-active="true"] span:nth-child(2) {
+  height: calc(5px + var(--lio-level, 0) * 11px);
+}
+
+.lio-meter[data-active="true"] span:nth-child(3) {
+  height: calc(4px + var(--lio-level, 0) * 9px);
+}
+
+.lio-meter[data-active="true"] span:nth-child(4) {
+  height: calc(3px + var(--lio-level, 0) * 6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lio-meter span {
+    transition: none;
+  }
+}
