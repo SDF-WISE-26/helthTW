@@ -98,11 +98,11 @@ export function startInstallStatus() {
   }
 
   function onPageShow(event: PageTransitionEvent) {
-    if (event.persisted) onResume();
+    if (event.persisted) void refreshInstallStatus();
   }
 
   function onVisibilityChange() {
-    if (document.visibilityState === "visible") onResume();
+    if (document.visibilityState === "visible") void refreshInstallStatus();
   }
 
   function onBeforeInstallPrompt(event: Event) {
