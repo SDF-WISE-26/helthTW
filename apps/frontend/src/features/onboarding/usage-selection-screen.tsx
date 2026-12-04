@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -7,7 +7,6 @@ import { FieldError } from "@/components/ui/field";
 import { accountContent } from "@/content/account";
 import { onboardingContent as content } from "@/content/onboarding";
 import { accountQuery, useUpdateAccount } from "@/features/account/account";
-import { ACCOUNT_ID_KEY } from "@/features/account/account-id";
 import { ProfessionSelect } from "@/features/account/profession-select";
 import { OnboardingActions, OnboardingCard, OnboardingScreen } from "./onboarding-layout";
 import { usageSelectionSchema, type UsageSelection } from "./usage-selection-form";
@@ -20,9 +19,7 @@ const selectedCardClassName =
   "border-green-600 bg-green-50 dark:border-green-500 dark:bg-green-950/40";
 
 export function UsageSelectionScreen({ onContinue }: Props) {
-  const [existingAccountId] = useState(() => localStorage.getItem(ACCOUNT_ID_KEY));
-  const { data } = useQuery({ ...accountQuery, enabled: Boolean(existingAccountId) });
-  const account = existingAccountId ? data : undefined;
+  const { data: account } = useQuery(accountQuery);
   const saveProfile = useUpdateAccount();
   const form = useForm<UsageSelection>({
     resolver: zodResolver(usageSelectionSchema),
