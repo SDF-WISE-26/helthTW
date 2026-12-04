@@ -39,7 +39,7 @@ export function ProfessionSelect({ value, onValueChange, disabled, className, ..
           className="min-h-11 py-2 text-base leading-6"
           aria-label={content.emptyLabel}
         >
-          &nbsp;
+          {content.emptyLabel}
         </SelectItem>
         {professionValues.map((profession) => (
           <SelectItem
