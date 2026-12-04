@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>Laterne – Rive-Check</title>
+    <!-- Example: rive-check.html?state=thinking&mood=warm&mouthE=100&mouthX=0&voice=50&bg=dark. No audio. -->
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #f3f5f1;
+        color: #1d261f;
+        font:
+          13px/1.4 system-ui,
+          sans-serif;
+      }
+      body.dark {
+        background: #121713;
+        color: #e7ebe4;
+      }
+      canvas {
+        display: block;
+        width: 400px;
+        height: 400px;
+      }
+      #status {
+        opacity: 0.7;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="lantern" width="400" height="400"></canvas>
+    <p id="status">lädt …</p>
+    <script src="/vendor/rive.js"></script>
+    <script>
+      const params = new URLSearchParams(location.search);
+      if (params.get("bg") === "dark") document.body.classList.add("dark");
+
+      const ENUMS = ["state", "mood"];
+      const NUMBERS = [
+        "mouthA",
+        "mouthB",
+        "mouthC",
+        "mouthD",
+        "mouthE",
+        "mouthF",
+        "mouthG",
+        "mouthH",
+        "mouthX",
+        "voice",
+      ];
+      const status = document.getElementById("status");
+
+      const r = new rive.Rive({
+        src: "lantern.riv",
+        artboard: "Lantern",
+        stateMachines: "Lantern",
+        autoplay: true,
+        autoBind: true,
+        canvas: document.getElementById("lantern"),
+        onLoad() {
+          r.resizeDrawingSurfaceToCanvas();
+          const vm = r.viewModelInstance;
+          const applied = [];
+          for (const name of ENUMS) {
+            if (params.has(name)) {
+              vm.enum(name).value = params.get(name);
+              applied.push(`${name}=${vm.enum(name).value}`);
+            }
+          }
+          for (const name of NUMBERS) {
+            if (params.has(name)) {
+              vm.number(name).value = Number(params.get(name));
+              applied.push(`${name}=${vm.number(name).value}`);
+            }
+          }
+          status.textContent = applied.length ? applied.join(" · ") : "Standardwerte";
+          document.body.dataset.ready = "1";
+        },
+        onLoadError(e) {
+          status.textContent = "Fehler beim Laden: " + e;
+          document.body.dataset.ready = "error";
+        },
+      });
+    </script>
+  </body>
+</html>

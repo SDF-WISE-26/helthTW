@@ -1,0 +1,1170 @@
+<Rive version="1" kind="fragment">
+    <!--
+        The lantern: helthTW's chat avatar, drawn by hand from reference/lantern.js at 2x
+        (its 200 viewBox becomes this 400 artboard). Contract: view model "Lantern" below,
+        see experiments/avatar/DESIGN.md "The lantern's input contract".
+    -->
+
+    <DataEnumCustom name="LanternState" id="0:70">
+        <DataEnumValue key="idle" value="idle" id="0:71"/>
+        <DataEnumValue key="listening" value="listening" id="0:72"/>
+        <DataEnumValue key="thinking" value="thinking" id="0:73"/>
+        <DataEnumValue key="speaking" value="speaking" id="0:74"/>
+    </DataEnumCustom>
+
+    <DataEnumCustom name="LanternMood" id="0:75">
+        <DataEnumValue key="neutral" value="neutral" id="0:76"/>
+        <DataEnumValue key="warm" value="warm" id="0:77"/>
+        <DataEnumValue key="concerned" value="concerned" id="0:78"/>
+    </DataEnumCustom>
+
+    <ViewModel defaultInstanceId="0:41" name="Lantern" id="0:40">
+        <ViewModelPropertyEnumCustom enumId="0:70" name="state" id="0:42"/>
+        <ViewModelPropertyEnumCustom enumId="0:75" name="mood" id="0:43"/>
+        <ViewModelPropertyNumber name="mouthA" id="0:44"/>
+        <ViewModelPropertyNumber name="mouthB" id="0:45"/>
+        <ViewModelPropertyNumber name="mouthC" id="0:46"/>
+        <ViewModelPropertyNumber name="mouthD" id="0:47"/>
+        <ViewModelPropertyNumber name="mouthE" id="0:48"/>
+        <ViewModelPropertyNumber name="mouthF" id="0:49"/>
+        <ViewModelPropertyNumber name="mouthG" id="0:50"/>
+        <ViewModelPropertyNumber name="mouthH" id="0:51"/>
+        <ViewModelPropertyNumber name="mouthX" id="0:52"/>
+        <ViewModelPropertyNumber name="voice" id="0:53"/>
+        <ViewModelInstance exports="true" name="Default" id="0:41">
+            <ViewModelInstanceEnum propertyValue="0:71" viewModelPropertyId="0:42"/>
+            <ViewModelInstanceEnum propertyValue="0:76" viewModelPropertyId="0:43"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:44"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:45"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:46"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:47"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:48"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:49"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:50"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:51"/>
+            <ViewModelInstanceNumber propertyValue="100" viewModelPropertyId="0:52"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:53"/>
+        </ViewModelInstance>
+    </ViewModel>
+
+    <!-- Speaking mouth opacity: min(1, (A + B + ... + H) / 100). Input is mouthA. -->
+    <DataConverterFormula name="Speak opacity" id="0:60">
+        <FormulaTokenFunction functionType="min"/>
+        <FormulaTokenValue operationValue="1"/>
+        <FormulaTokenArgumentSeparator/>
+        <FormulaTokenParenthesisOpen/>
+        <FormulaTokenInput/>
+        <FormulaTokenOperation operationType="add"/>
+        <FormulaTokenValue><DataBindContext sourcePathIds="0:40-0:45" propertyKey="777"/></FormulaTokenValue>
+        <FormulaTokenOperation operationType="add"/>
+        <FormulaTokenValue><DataBindContext sourcePathIds="0:40-0:46" propertyKey="777"/></FormulaTokenValue>
+        <FormulaTokenOperation operationType="add"/>
+        <FormulaTokenValue><DataBindContext sourcePathIds="0:40-0:47" propertyKey="777"/></FormulaTokenValue>
+        <FormulaTokenOperation operationType="add"/>
+        <FormulaTokenValue><DataBindContext sourcePathIds="0:40-0:48" propertyKey="777"/></FormulaTokenValue>
+        <FormulaTokenOperation operationType="add"/>
+        <FormulaTokenValue><DataBindContext sourcePathIds="0:40-0:49" propertyKey="777"/></FormulaTokenValue>
+        <FormulaTokenOperation operationType="add"/>
+        <FormulaTokenValue><DataBindContext sourcePathIds="0:40-0:50" propertyKey="777"/></FormulaTokenValue>
+        <FormulaTokenOperation operationType="add"/>
+        <FormulaTokenValue><DataBindContext sourcePathIds="0:40-0:51" propertyKey="777"/></FormulaTokenValue>
+        <FormulaTokenParenthesisClose/>
+        <FormulaTokenOperation operationType="divide"/>
+        <FormulaTokenValue operationValue="100"/>
+        <FormulaTokenParenthesisClose/>
+    </DataConverterFormula>
+
+    <!-- Resting mouth opacity: max(X, 100 - (A + ... + H)) / 100, so all-zero weights still show the rest. Input is mouthX. -->
+    <DataConverterFormula name="Rest opacity" id="0:61">
+        <FormulaTokenFunction functionType="max"/>
+        <FormulaTokenInput/>
+        <FormulaTokenArgumentSeparator/>
+        <FormulaTokenValue operationValue="100"/>
+        <FormulaTokenOperation operationType="subtract"/>
+        <FormulaTokenParenthesisOpen/>
+        <FormulaTokenValue><DataBindContext sourcePathIds="0:40-0:44" propertyKey="777"/></FormulaTokenValue>
+        <FormulaTokenOperation operationType="add"/>
+        <FormulaTokenValue><DataBindContext sourcePathIds="0:40-0:45" propertyKey="777"/></FormulaTokenValue>
+        <FormulaTokenOperation operationType="add"/>
+        <FormulaTokenValue><DataBindContext sourcePathIds="0:40-0:46" propertyKey="777"/></FormulaTokenValue>
+        <FormulaTokenOperation operationType="add"/>
+        <FormulaTokenValue><DataBindContext sourcePathIds="0:40-0:47" propertyKey="777"/></FormulaTokenValue>
+        <FormulaTokenOperation operationType="add"/>
+        <FormulaTokenValue><DataBindContext sourcePathIds="0:40-0:48" propertyKey="777"/></FormulaTokenValue>
+        <FormulaTokenOperation operationType="add"/>
+        <FormulaTokenValue><DataBindContext sourcePathIds="0:40-0:49" propertyKey="777"/></FormulaTokenValue>
+        <FormulaTokenOperation operationType="add"/>
+        <FormulaTokenValue><DataBindContext sourcePathIds="0:40-0:50" propertyKey="777"/></FormulaTokenValue>
+        <FormulaTokenOperation operationType="add"/>
+        <FormulaTokenValue><DataBindContext sourcePathIds="0:40-0:51" propertyKey="777"/></FormulaTokenValue>
+        <FormulaTokenParenthesisClose/>
+        <FormulaTokenParenthesisClose/>
+        <FormulaTokenOperation operationType="divide"/>
+        <FormulaTokenValue operationValue="100"/>
+    </DataConverterFormula>
+
+    <!-- No artboard fill: the page provides the background. -->
+    <Artboard defaultStateMachineId="0:7" viewModelId="0:40" viewModelInstanceId="0:41" styleId="0:5" width="400" height="400" name="Lantern" id="0:2">
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+
+        <!-- Draw order: the first declared paints on top. -->
+        <!-- Breathe pivots at the base point (200, 352); Tilt (listening) pivots there too. -->
+        <Node x="200" y="352" name="Breathe" id="0:100">
+            <Node name="Tilt" id="0:101">
+                <!-- Content is back in artboard coordinates. -->
+                <Node x="-200" y="-352" name="Content" id="0:102">
+
+                    <Node x="200" y="228" name="Face" id="0:103">
+                        <Node x="0" y="28" name="Mouth" id="0:104">
+                            <!-- Speaking mouth (A-H): one filled outline, posed by the Mouth layer's blend. -->
+                            <Node opacity="0" name="Speak" id="0:105">
+                                <DataBindContext sourcePathIds="0:40-0:44" propertyKey="18" converterId="0:60"/>
+                                <Node name="MouthInner">
+                                    <ClippingShape sourceId="0:109" name="Clip to mouth"/>
+                                    <Shape x="0" y="-8" opacity="0" name="Teeth" id="0:114">
+                                        <Rectangle width="44" height="10" cornerRadiusTL="3" name="Path"/>
+                                        <Fill name="Fill"><SolidColor colorValue="FFFFF8EC" name="Color"/></Fill>
+                                    </Shape>
+                                    <Shape x="0" y="23" opacity="0" name="Tongue" id="0:115">
+                                        <Ellipse width="22" height="12" name="Path"/>
+                                        <Fill name="Fill"><SolidColor colorValue="FFF28C9C" name="Color"/></Fill>
+                                    </Shape>
+                                </Node>
+                                <Shape name="MouthFill" id="0:109">
+                                    <PointsPath isClosed="true" isClockwise="true" name="Path">
+                                        <CubicDetachedVertex x="-16" y="1" inRotation="1.5707964" inDistance="1.66" outRotation="-1.5707964" outDistance="1.66" name="L" id="0:110"/>
+                                        <CubicMirroredVertex x="0" y="-2" rotation="0" distance="9" name="T" id="0:111"/>
+                                        <CubicDetachedVertex x="16" y="1" inRotation="-1.5707964" inDistance="1.66" outRotation="1.5707964" outDistance="1.66" name="R" id="0:112"/>
+                                        <CubicMirroredVertex x="0" y="4" rotation="3.1415927" distance="9" name="B" id="0:113"/>
+                                    </PointsPath>
+                                    <Fill name="Fill"><SolidColor colorValue="FF5A2E10" name="Color"/></Fill>
+                                </Shape>
+                            </Node>
+                            <!-- Resting mouth (X): a stroke whose curve the Mood layer sets. -->
+                            <Node name="Rest" id="0:106">
+                                <DataBindContext sourcePathIds="0:40-0:52" propertyKey="18" converterId="0:61"/>
+                                <Shape name="RestStroke">
+                                    <PointsPath isClosed="false" name="Path">
+                                        <CubicDetachedVertex x="-18" y="0" inRotation="0" inDistance="0" outRotation="0.6255" outDistance="14.8024" name="L" id="0:107"/>
+                                        <CubicDetachedVertex x="18" y="0" inRotation="2.5161" inDistance="14.8024" outRotation="0" outDistance="0" name="R" id="0:108"/>
+                                    </PointsPath>
+                                    <Stroke thickness="7.2" cap="round" join="round" name="Stroke">
+                                        <SolidColor colorValue="FF5A2E10" name="Color"/>
+                                    </Stroke>
+                                </Shape>
+                            </Node>
+                        </Node>
+
+                        <!-- Brows: the State layer moves the node, the Mood layer bends the curve. -->
+                        <Node x="44" y="-50" name="BrowR" id="0:117">
+                            <Shape name="BrowRShape">
+                                <PointsPath isClosed="false" name="Path">
+                                    <CubicDetachedVertex x="14" y="0" inRotation="0" inDistance="0" outRotation="-2.7986" outDistance="9.9107" name="Outer" id="0:120"/>
+                                    <CubicDetachedVertex x="-14" y="0" inRotation="-0.343" inDistance="9.9107" outRotation="0" outDistance="0" name="Inner" id="0:121"/>
+                                </PointsPath>
+                                <Stroke thickness="7.2" cap="round" join="round" name="Stroke">
+                                    <SolidColor colorValue="FF5A2E10" name="Color"/>
+                                </Stroke>
+                            </Shape>
+                        </Node>
+                        <Node x="-44" y="-50" name="BrowL" id="0:116">
+                            <Shape name="BrowLShape">
+                                <PointsPath isClosed="false" name="Path">
+                                    <CubicDetachedVertex x="-14" y="0" inRotation="0" inDistance="0" outRotation="-0.343" outDistance="9.9107" name="Outer" id="0:118"/>
+                                    <CubicDetachedVertex x="14" y="0" inRotation="-2.7986" inDistance="9.9107" outRotation="0" outDistance="0" name="Inner" id="0:119"/>
+                                </PointsPath>
+                                <Stroke thickness="7.2" cap="round" join="round" name="Stroke">
+                                    <SolidColor colorValue="FF5A2E10" name="Color"/>
+                                </Stroke>
+                            </Shape>
+                        </Node>
+
+                        <!-- Eyes. Look (State) > Blink1 > Blink2 > highlights + EyeState (State) > EyeMood (Mood) > pupil. -->
+                        <Node name="Look" id="0:122">
+                            <Node x="44" y="-16" name="EyeR">
+                                <Node name="BlinkR1" id="0:127">
+                                    <Node name="BlinkR2" id="0:128">
+                                        <Shape x="4.6" y="-6.4" name="HighlightR1">
+                                            <Ellipse width="9.2" height="9.2" name="Path"/>
+                                            <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
+                                        </Shape>
+                                        <Shape x="-4" y="6.8" name="HighlightR2">
+                                            <Ellipse width="4" height="4" name="Path"/>
+                                            <Fill name="Fill"><SolidColor colorValue="CCFFFFFF" name="Color"/></Fill>
+                                        </Shape>
+                                        <Node name="EyeStateR" id="0:129">
+                                            <Node name="EyeMoodR" id="0:130">
+                                                <Shape name="PupilR">
+                                                    <Ellipse width="26.4" height="34.4" name="Path"/>
+                                                    <Fill name="Fill"><SolidColor colorValue="FF5A2E10" name="Color"/></Fill>
+                                                </Shape>
+                                            </Node>
+                                        </Node>
+                                    </Node>
+                                </Node>
+                            </Node>
+                            <Node x="-44" y="-16" name="EyeL">
+                                <Node name="BlinkL1" id="0:123">
+                                    <Node name="BlinkL2" id="0:124">
+                                        <Shape x="4.6" y="-6.4" name="HighlightL1">
+                                            <Ellipse width="9.2" height="9.2" name="Path"/>
+                                            <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
+                                        </Shape>
+                                        <Shape x="-4" y="6.8" name="HighlightL2">
+                                            <Ellipse width="4" height="4" name="Path"/>
+                                            <Fill name="Fill"><SolidColor colorValue="CCFFFFFF" name="Color"/></Fill>
+                                        </Shape>
+                                        <Node name="EyeStateL" id="0:125">
+                                            <Node name="EyeMoodL" id="0:126">
+                                                <Shape name="PupilL">
+                                                    <Ellipse width="26.4" height="34.4" name="Path"/>
+                                                    <Fill name="Fill"><SolidColor colorValue="FF5A2E10" name="Color"/></Fill>
+                                                </Shape>
+                                            </Node>
+                                        </Node>
+                                    </Node>
+                                </Node>
+                            </Node>
+                        </Node>
+
+                        <Node opacity="0.42" name="Cheeks" id="0:131">
+                            <Shape x="68" y="16" name="CheekR">
+                                <Ellipse width="34" height="20" name="Path"/>
+                                <Fill name="Fill"><SolidColor colorValue="FFFF8A5C" name="Color"/></Fill>
+                            </Shape>
+                            <Shape x="-68" y="16" name="CheekL">
+                                <Ellipse width="34" height="20" name="Path"/>
+                                <Fill name="Fill"><SolidColor colorValue="FFFF8A5C" name="Color"/></Fill>
+                            </Shape>
+                        </Node>
+                    </Node>
+
+                    <!-- Glass highlights -->
+                    <Shape x="146" y="212" name="HighlightDot">
+                        <Ellipse width="12" height="12" name="Path"/>
+                        <Fill name="Fill"><SolidColor colorValue="8CFFFFFF" name="Color"/></Fill>
+                    </Shape>
+                    <Shape x="146" y="172" name="HighlightStreak">
+                        <Ellipse width="24" height="48" name="Path"/>
+                        <Fill name="Fill"><SolidColor colorValue="A6FFFFFF" name="Color"/></Fill>
+                    </Shape>
+
+                    <!-- The four light lilac dots on the stand -->
+                    <Node name="Rivets">
+                        <Shape x="144" y="320" name="Rivet1">
+                            <Ellipse width="10.4" height="10.4" name="Path"/>
+                            <Fill name="Fill"><SolidColor colorValue="FF9A89C0" name="Color"/></Fill>
+                        </Shape>
+                        <Shape x="172" y="320" name="Rivet2">
+                            <Ellipse width="10.4" height="10.4" name="Path"/>
+                            <Fill name="Fill"><SolidColor colorValue="FF9A89C0" name="Color"/></Fill>
+                        </Shape>
+                        <Shape x="228" y="320" name="Rivet3">
+                            <Ellipse width="10.4" height="10.4" name="Path"/>
+                            <Fill name="Fill"><SolidColor colorValue="FF9A89C0" name="Color"/></Fill>
+                        </Shape>
+                        <Shape x="256" y="320" name="Rivet4">
+                            <Ellipse width="10.4" height="10.4" name="Path"/>
+                            <Fill name="Fill"><SolidColor colorValue="FF9A89C0" name="Color"/></Fill>
+                        </Shape>
+                    </Node>
+
+                    <Shape x="200" y="334" name="BaseUnderside">
+                        <Rectangle width="160" height="20" cornerRadiusTL="10" name="Path"/>
+                        <Fill name="Fill"><SolidColor colorValue="FF2A2140" name="Color"/></Fill>
+                    </Shape>
+                    <Shape x="200" y="322" name="Base">
+                        <Rectangle width="160" height="44" cornerRadiusTL="22" name="Path"/>
+                        <Fill name="Fill"><SolidColor colorValue="FF3A2F4F" name="Color"/></Fill>
+                    </Shape>
+
+                    <Shape name="Cap">
+                        <PointsPath isClosed="true" isClockwise="true" name="Path">
+                            <CubicDetachedVertex x="128" y="134" inRotation="0" inDistance="0" outRotation="-1.5707964" outDistance="21.3333" name="BL"/>
+                            <CubicDetachedVertex x="156" y="98" inRotation="2.9997" inDistance="18.8562" outRotation="0" outDistance="0" name="TL"/>
+                            <CubicDetachedVertex x="244" y="98" inRotation="0" inDistance="0" outRotation="0.1419" outDistance="18.8562" name="TR"/>
+                            <CubicDetachedVertex x="272" y="134" inRotation="-1.5707964" inDistance="21.3333" outRotation="0" outDistance="0" name="BR"/>
+                        </PointsPath>
+                        <Fill name="Fill"><SolidColor colorValue="FF3A2F4F" name="Color"/></Fill>
+                    </Shape>
+
+                    <Shape x="200" y="220" name="GlassFrame">
+                        <Rectangle width="176" height="184" cornerRadiusTL="60" name="Path"/>
+                        <Stroke thickness="14" name="Stroke">
+                            <SolidColor colorValue="FF3A2F4F" name="Color"/>
+                        </Stroke>
+                    </Shape>
+
+                    <!-- Light shadow on the right and along the bottom, clipped to the glass -->
+                    <Node name="GlassShade">
+                        <ClippingShape sourceId="0:135" name="Clip to glass"/>
+                        <Shape x="200" y="300" name="ShadeBottom">
+                            <Rectangle width="176" height="24" name="Path"/>
+                            <Fill name="Fill"><SolidColor colorValue="2EE0741F" name="Color"/></Fill>
+                        </Shape>
+                        <Shape x="330.24" y="220" name="ShadeRight">
+                            <Rectangle width="176" height="184" name="Path"/>
+                            <Fill name="Fill"><SolidColor colorValue="38E0741F" name="Color"/></Fill>
+                        </Shape>
+                    </Node>
+                    <Shape x="200" y="220" name="GlassClip" id="0:135">
+                        <Rectangle width="176" height="184" cornerRadiusTL="60" name="Path"/>
+                    </Shape>
+
+                    <Shape x="200" y="220" name="Glass">
+                        <Rectangle width="176" height="184" cornerRadiusTL="60" name="Path"/>
+                        <Fill name="Fill">
+                            <RadialGradient startX="0" startY="9.2" endX="112" endY="9.2" name="Gradient">
+                                <GradientStop colorValue="FFFFF5CF" position="0"/>
+                                <GradientStop colorValue="FFFFBB52" position="1"/>
+                            </RadialGradient>
+                        </Fill>
+                    </Shape>
+
+                    <Shape x="200" y="94" name="Knob">
+                        <Ellipse width="24" height="24" name="Path"/>
+                        <Fill name="Fill"><SolidColor colorValue="FF3A2F4F" name="Color"/></Fill>
+                    </Shape>
+                    <Shape name="Handle">
+                        <PointsPath isClosed="false" name="Path">
+                            <CubicDetachedVertex x="164" y="100" inRotation="0" inDistance="0" outRotation="-0.9653" outDistance="42.1637" name="L"/>
+                            <CubicDetachedVertex x="236" y="100" inRotation="-2.1763" inDistance="42.1637" outRotation="0" outDistance="0" name="R"/>
+                        </PointsPath>
+                        <Stroke thickness="14" cap="round" join="round" name="Stroke">
+                            <SolidColor colorValue="FF3A2F4F" name="Color"/>
+                        </Stroke>
+                    </Shape>
+
+                    <!-- Halo: Mood dims it, State sets its level, Breathe swells it a little. -->
+                    <Node x="200" y="220" name="GlowMood" id="0:132">
+                        <Node opacity="0.66" name="GlowState" id="0:133">
+                            <Node name="GlowBreath" id="0:134">
+                                <Shape name="Glow">
+                                    <Ellipse width="344" height="344" name="Path"/>
+                                    <Fill name="Fill">
+                                        <RadialGradient startX="0" startY="0" endX="172" endY="0" name="Gradient">
+                                            <GradientStop colorValue="E6FFD27A" position="0"/>
+                                            <GradientStop colorValue="E6FFD27A" position="0.35"/>
+                                            <GradientStop colorValue="00FFD27A" position="1"/>
+                                        </RadialGradient>
+                                    </Fill>
+                                </Shape>
+                            </Node>
+                        </Node>
+                    </Node>
+                </Node>
+            </Node>
+        </Node>
+
+        <Shape x="200" y="358" name="Shadow">
+            <Ellipse width="200" height="28" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="14000000" name="Color"/></Fill>
+        </Shape>
+
+        <StateMachine name="Lantern" id="0:7">
+            <StateMachineLayer name="Breathe" id="0:300">
+                <AnyState x="400" y="-120"/>
+                <ExitState x="600" y="-120"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="0:310"/></EntryState>
+                <AnimationState x="200" y="0" animationId="0:400" id="0:310"/>
+            </StateMachineLayer>
+
+            <StateMachineLayer name="Blink" id="0:301">
+                <AnyState x="400" y="-120"/>
+                <ExitState x="600" y="-120"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="0:311"/></EntryState>
+                <AnimationState x="200" y="0" animationId="0:401" id="0:311"/>
+            </StateMachineLayer>
+
+            <!-- A second, slower blink loop on its own nodes, so the rhythm is not regular. -->
+            <StateMachineLayer name="Blink2" id="0:302">
+                <AnyState x="400" y="-120"/>
+                <ExitState x="600" y="-120"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="0:312"/></EntryState>
+                <AnimationState x="200" y="0" animationId="0:402" id="0:312"/>
+            </StateMachineLayer>
+
+            <!-- State: pairwise transitions on `state`, 300 ms ease in-out. -->
+            <StateMachineLayer name="State" id="0:303">
+                <AnyState x="800" y="-200"/>
+                <ExitState x="1000" y="-200"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="0:320"/></EntryState>
+
+                <!-- idle -->
+                <AnimationState x="200" y="0" animationId="0:410" id="0:320">
+                    <StateTransition stateToId="0:321" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:42" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:72"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:322" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:42" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:73"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:323" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:42" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:74"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+
+                <!-- listening -->
+                <AnimationState x="450" y="-150" animationId="0:411" id="0:321">
+                    <StateTransition stateToId="0:320" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:42" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:71"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:322" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:42" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:73"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:323" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:42" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:74"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+
+                <!-- thinking -->
+                <AnimationState x="450" y="150" animationId="0:412" id="0:322">
+                    <StateTransition stateToId="0:320" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:42" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:71"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:321" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:42" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:72"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:323" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:42" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:74"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+
+                <!-- speaking: steady pose, the glow brightens with `voice` (0.66 + voice x 0.34 / 100). -->
+                <BlendStateDirect x="700" y="0" id="0:323">
+                    <BlendAnimationDirect animationId="0:413" blendSource="1" mixValue="100"/>
+                    <BlendAnimationDirect animationId="0:414" blendSource="2">
+                        <BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:53" propertyKey="636"/></BindablePropertyNumber>
+                    </BlendAnimationDirect>
+                    <BlendStateTransition stateToId="0:320" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:42" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:71"/>
+                        </TransitionViewModelCondition>
+                    </BlendStateTransition>
+                    <BlendStateTransition stateToId="0:321" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:42" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:72"/>
+                        </TransitionViewModelCondition>
+                    </BlendStateTransition>
+                    <BlendStateTransition stateToId="0:322" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:42" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:73"/>
+                        </TransitionViewModelCondition>
+                    </BlendStateTransition>
+                </BlendStateDirect>
+            </StateMachineLayer>
+
+            <!-- Mood: pairwise transitions on `mood`, 300 ms ease in-out. -->
+            <StateMachineLayer name="Mood" id="0:304">
+                <AnyState x="600" y="-200"/>
+                <ExitState x="800" y="-200"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="0:330"/></EntryState>
+
+                <!-- neutral -->
+                <AnimationState x="200" y="0" animationId="0:420" id="0:330">
+                    <StateTransition stateToId="0:331" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:43" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:77"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:332" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:43" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:78"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+
+                <!-- warm -->
+                <AnimationState x="450" y="-150" animationId="0:421" id="0:331">
+                    <StateTransition stateToId="0:330" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:43" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:76"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:332" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:43" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:78"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+
+                <!-- concerned -->
+                <AnimationState x="450" y="150" animationId="0:422" id="0:332">
+                    <StateTransition stateToId="0:330" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:43" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:76"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:331" duration="300" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:43" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:77"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+
+            <!-- Mouth: the speaking outline mixes one pose per shape by its weight (0-100).
+                 Opacity of the two mouth drawings comes from binds, not from this layer. -->
+            <StateMachineLayer name="Mouth" id="0:305">
+                <AnyState x="400" y="-120"/>
+                <ExitState x="600" y="-120"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="0:340"/></EntryState>
+                <BlendStateDirect x="200" y="0" id="0:340">
+                    <BlendAnimationDirect animationId="0:430" blendSource="1" mixValue="100"/>
+                    <BlendAnimationDirect animationId="0:431" blendSource="2">
+                        <BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:44" propertyKey="636"/></BindablePropertyNumber>
+                    </BlendAnimationDirect>
+                    <BlendAnimationDirect animationId="0:432" blendSource="2">
+                        <BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/></BindablePropertyNumber>
+                    </BlendAnimationDirect>
+                    <BlendAnimationDirect animationId="0:433" blendSource="2">
+                        <BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:46" propertyKey="636"/></BindablePropertyNumber>
+                    </BlendAnimationDirect>
+                    <BlendAnimationDirect animationId="0:434" blendSource="2">
+                        <BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:47" propertyKey="636"/></BindablePropertyNumber>
+                    </BlendAnimationDirect>
+                    <BlendAnimationDirect animationId="0:435" blendSource="2">
+                        <BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:48" propertyKey="636"/></BindablePropertyNumber>
+                    </BlendAnimationDirect>
+                    <BlendAnimationDirect animationId="0:436" blendSource="2">
+                        <BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:49" propertyKey="636"/></BindablePropertyNumber>
+                    </BlendAnimationDirect>
+                    <BlendAnimationDirect animationId="0:437" blendSource="2">
+                        <BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:50" propertyKey="636"/></BindablePropertyNumber>
+                    </BlendAnimationDirect>
+                    <BlendAnimationDirect animationId="0:438" blendSource="2">
+                        <BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:51" propertyKey="636"/></BindablePropertyNumber>
+                    </BlendAnimationDirect>
+                </BlendStateDirect>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <!-- Breathing: scale (0.985, 1.022) around (200, 352), 3.6 s round trip, sine ease; the halo swells 5%. -->
+        <LinearAnimation loopValue="pingPong" duration="108" name="Breathe" id="0:400">
+            <KeyedObject objectId="0:100">
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.985" frame="108"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1.022" frame="108"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:134">
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1.05" frame="108"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1.05" frame="108"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- Blink every 4.8 s: close in ~120 ms to scaleY 0.1, open again. -->
+        <LinearAnimation loopValue="loop" duration="288" name="Blink" id="0:401">
+            <KeyedObject objectId="0:123">
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="260" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="1" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.1" frame="267" interpolationType="cubic"><CubicEaseInterpolator x1="0" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="280"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:127">
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="260" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="1" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.1" frame="267" interpolationType="cubic"><CubicEaseInterpolator x1="0" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="280"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- Second blink, 11.1 s loop, offset against the first. -->
+        <LinearAnimation loopValue="loop" duration="666" name="Blink 2" id="0:402">
+            <KeyedObject objectId="0:124">
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="400" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="1" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.1" frame="407" interpolationType="cubic"><CubicEaseInterpolator x1="0" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="420"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:128">
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="400" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="1" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.1" frame="407" interpolationType="cubic"><CubicEaseInterpolator x1="0" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="420"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- State poses. Every pose keys: Tilt rotation, Look x/y, EyeState scaleY, Brow y, GlowState opacity. -->
+        <LinearAnimation duration="1" name="State Idle" id="0:410">
+            <KeyedObject objectId="0:101"><KeyedProperty property="rotation"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:122">
+                <KeyedProperty property="x"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:125"><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:129"><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:116"><KeyedProperty property="y"><KeyFrameDouble value="-50"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:117"><KeyedProperty property="y"><KeyFrameDouble value="-50"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:133"><KeyedProperty property="opacity"><KeyFrameDouble value="0.66"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <!-- Listening: tilt -5 deg, eyes 1.06x taller, brows up 6, glow 0.84. -->
+        <LinearAnimation duration="1" name="State Listening" id="0:411">
+            <KeyedObject objectId="0:101"><KeyedProperty property="rotation"><KeyFrameDouble value="-0.0872665"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:122">
+                <KeyedProperty property="x"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:125"><KeyedProperty property="scaleY"><KeyFrameDouble value="1.06"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:129"><KeyedProperty property="scaleY"><KeyFrameDouble value="1.06"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:116"><KeyedProperty property="y"><KeyFrameDouble value="-56"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:117"><KeyedProperty property="y"><KeyFrameDouble value="-56"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:133"><KeyedProperty property="opacity"><KeyFrameDouble value="0.84"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <!-- Thinking: eyes look up-right (+5, -6), right brow up 9, glow pulses 0.66 to 0.12 and back over 1.4 s. -->
+        <LinearAnimation loopValue="pingPong" duration="42" name="State Thinking" id="0:412">
+            <KeyedObject objectId="0:101"><KeyedProperty property="rotation"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:122">
+                <KeyedProperty property="x"><KeyFrameDouble value="5"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-6"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:125"><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:129"><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:116"><KeyedProperty property="y"><KeyFrameDouble value="-50"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:117"><KeyedProperty property="y"><KeyFrameDouble value="-59"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:133">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.66" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.12" frame="42"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- Speaking base pose: like idle, glow 0.66. -->
+        <LinearAnimation duration="1" name="State Speaking" id="0:413">
+            <KeyedObject objectId="0:101"><KeyedProperty property="rotation"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:122">
+                <KeyedProperty property="x"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:125"><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:129"><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:116"><KeyedProperty property="y"><KeyFrameDouble value="-50"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:117"><KeyedProperty property="y"><KeyFrameDouble value="-50"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:133"><KeyedProperty property="opacity"><KeyFrameDouble value="0.66"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <!-- Mixed in by `voice`: at 100 the glow is full. -->
+        <LinearAnimation duration="1" name="Speaking Voice" id="0:414">
+            <KeyedObject objectId="0:133"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <!-- Mood poses. Every pose keys: Cheeks opacity, EyeMood scaleY, GlowMood opacity, brow curves, resting mouth curve. -->
+        <LinearAnimation duration="1" name="Mood Neutral" id="0:420">
+            <KeyedObject objectId="0:131"><KeyedProperty property="opacity"><KeyFrameDouble value="0.42"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:126"><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:130"><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:132"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:118">
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-0.343"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="9.9107"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:119">
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-2.7986"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="9.9107"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:120">
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-2.7986"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="9.9107"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:121">
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-0.343"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="9.9107"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:107">
+                <KeyedProperty property="x"><KeyFrameDouble value="-18"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="0.6255"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="14.8024"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:108">
+                <KeyedProperty property="x"><KeyFrameDouble value="18"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="2.5161"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="14.8024"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- Warm: a soft smile. Cheeks 0.55, eyes 0.96x, mouth a little wider and rounder. -->
+        <LinearAnimation duration="1" name="Mood Warm" id="0:421">
+            <KeyedObject objectId="0:131"><KeyedProperty property="opacity"><KeyFrameDouble value="0.55"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:126"><KeyedProperty property="scaleY"><KeyFrameDouble value="0.96"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:130"><KeyedProperty property="scaleY"><KeyFrameDouble value="0.96"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:132"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:118">
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-0.343"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="9.9107"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:119">
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-2.7986"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="9.9107"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:120">
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-2.7986"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="9.9107"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:121">
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-0.343"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="9.9107"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:107">
+                <KeyedProperty property="x"><KeyFrameDouble value="-21"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-1"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="0.6805"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="18.0123"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:108">
+                <KeyedProperty property="x"><KeyFrameDouble value="21"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-1"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="2.4611"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="18.0123"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- Concerned: reference `concern`. Brows inner up 8, outer down 4; eyes 0.88x; cheeks 0.12; glow down to 0.35; mouth curves down. -->
+        <LinearAnimation duration="1" name="Mood Concerned" id="0:422">
+            <KeyedObject objectId="0:131"><KeyedProperty property="opacity"><KeyFrameDouble value="0.12"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:126"><KeyedProperty property="scaleY"><KeyFrameDouble value="0.88"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:130"><KeyedProperty property="scaleY"><KeyFrameDouble value="0.88"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:132"><KeyedProperty property="opacity"><KeyFrameDouble value="0.53"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:118">
+                <KeyedProperty property="y"><KeyFrameDouble value="4"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-0.8819"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="14.6818"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:119">
+                <KeyedProperty property="y"><KeyFrameDouble value="-8"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-2.7986"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="9.9107"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:120">
+                <KeyedProperty property="y"><KeyFrameDouble value="4"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-2.2597"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="14.6818"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:121">
+                <KeyedProperty property="y"><KeyFrameDouble value="-8"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-0.343"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="9.9107"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:107">
+                <KeyedProperty property="x"><KeyFrameDouble value="-16"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="7"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-0.5124"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="12.2384"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:108">
+                <KeyedProperty property="x"><KeyFrameDouble value="16"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="7"/></KeyedProperty>
+                <!-- 3.654 = -2.6292 + 2 pi, so the handle turns the short way from the other moods. -->
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="3.654"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="12.2384"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- Speaking mouth poses. Each keys the outline (L, T, R, B), the teeth and the tongue. Base = closed (like A). -->
+        <LinearAnimation duration="1" name="Mouth Base" id="0:430">
+            <KeyedObject objectId="0:110">
+                <KeyedProperty property="x"><KeyFrameDouble value="-16"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="1"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="1.5708"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="1.66"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-1.5708"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="1.66"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:111">
+                <KeyedProperty property="y"><KeyFrameDouble value="-2"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="9"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:112">
+                <KeyedProperty property="x"><KeyFrameDouble value="16"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="1"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-1.5708"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="1.66"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="1.5708"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="1.66"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:113">
+                <KeyedProperty property="y"><KeyFrameDouble value="4"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="9"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:114">
+                <KeyedProperty property="y"><KeyFrameDouble value="-8"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:115">
+                <KeyedProperty property="y"><KeyFrameDouble value="23"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- A: lips pressed together (m, b, p). A flat closed line, 32 wide. -->
+        <LinearAnimation duration="1" name="Mouth A" id="0:431">
+            <KeyedObject objectId="0:110">
+                <KeyedProperty property="x"><KeyFrameDouble value="-16"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="1"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="1.5708"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="1.66"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-1.5708"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="1.66"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:111">
+                <KeyedProperty property="y"><KeyFrameDouble value="-2"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="9"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:112">
+                <KeyedProperty property="x"><KeyFrameDouble value="16"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="1"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-1.5708"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="1.66"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="1.5708"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="1.66"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:113">
+                <KeyedProperty property="y"><KeyFrameDouble value="4"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="9"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:114">
+                <KeyedProperty property="y"><KeyFrameDouble value="-8"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:115">
+                <KeyedProperty property="y"><KeyFrameDouble value="23"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- B: slightly open, teeth (most consonants). 36 x 12.5 with a teeth strip along the top. -->
+        <LinearAnimation duration="1" name="Mouth B" id="0:432">
+            <KeyedObject objectId="0:110">
+                <KeyedProperty property="x"><KeyFrameDouble value="-18"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="1.2545"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="7.0146"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-0.1651"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="6.0828"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:111">
+                <KeyedProperty property="y"><KeyFrameDouble value="-1.5"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="6"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:112">
+                <KeyedProperty property="x"><KeyFrameDouble value="18"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-2.9764"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="6.0828"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="1.8871"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="7.0146"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:113">
+                <KeyedProperty property="y"><KeyFrameDouble value="11"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="9.8408"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:114">
+                <KeyedProperty property="y"><KeyFrameDouble value="-1.5"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:115">
+                <KeyedProperty property="y"><KeyFrameDouble value="23"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- C: open, wide (e, ae, i). 44 x 19, a hint of tongue at the bottom. -->
+        <LinearAnimation duration="1" name="Mouth C" id="0:433">
+            <KeyedObject objectId="0:110">
+                <KeyedProperty property="x"><KeyFrameDouble value="-22"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-2"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="1.3258"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="10.9949"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-0.1799"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="7.4536"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:111">
+                <KeyedProperty property="y"><KeyFrameDouble value="-4"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="7.3333"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:112">
+                <KeyedProperty property="x"><KeyFrameDouble value="22"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-2"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-2.9617"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="7.4536"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="1.8158"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="10.9949"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:113">
+                <KeyedProperty property="y"><KeyFrameDouble value="15"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="12.0185"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:114">
+                <KeyedProperty property="y"><KeyFrameDouble value="-9"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:115">
+                <KeyedProperty property="y"><KeyFrameDouble value="15"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- D: wide open (a). Reference `talk`, 44 x 35.5, tongue at the bottom. -->
+        <LinearAnimation duration="1" name="Mouth D" id="0:434">
+            <KeyedObject objectId="0:110">
+                <KeyedProperty property="x"><KeyFrameDouble value="-22"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-4"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="1.4464"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="21.4994"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-0.2235"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="7.5203"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:111">
+                <KeyedProperty property="y"><KeyFrameDouble value="-6.5"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="7.3333"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:112">
+                <KeyedProperty property="x"><KeyFrameDouble value="22"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-4"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-2.9181"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="7.5203"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="1.6952"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="21.4994"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:113">
+                <KeyedProperty property="y"><KeyFrameDouble value="29"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="12.0185"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:114">
+                <KeyedProperty property="y"><KeyFrameDouble value="-12"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:115">
+                <KeyedProperty property="y"><KeyFrameDouble value="23"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- E: rounded open (o, oe, au). Reference `o`, an oval 26 x 30. -->
+        <LinearAnimation duration="1" name="Mouth E" id="0:435">
+            <KeyedObject objectId="0:110">
+                <KeyedProperty property="x"><KeyFrameDouble value="-13"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="8"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="1.5708"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="8.2845"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-1.5708"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="8.2845"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:111">
+                <KeyedProperty property="y"><KeyFrameDouble value="-7"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="7.1799"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:112">
+                <KeyedProperty property="x"><KeyFrameDouble value="13"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="8"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-1.5708"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="8.2845"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="1.5708"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="8.2845"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:113">
+                <KeyedProperty property="y"><KeyFrameDouble value="23"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="7.1799"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:114">
+                <KeyedProperty property="y"><KeyFrameDouble value="-12"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:115">
+                <KeyedProperty property="y"><KeyFrameDouble value="28"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- F: small, pursed (u, ue, sch, w). A circle 18 x 18. -->
+        <LinearAnimation duration="1" name="Mouth F" id="0:436">
+            <KeyedObject objectId="0:110">
+                <KeyedProperty property="x"><KeyFrameDouble value="-9"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="7"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="1.5708"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="4.9707"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-1.5708"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="4.9707"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:111">
+                <KeyedProperty property="y"><KeyFrameDouble value="-2"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="4.9707"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:112">
+                <KeyedProperty property="x"><KeyFrameDouble value="9"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="7"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-1.5708"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="4.9707"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="1.5708"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="4.9707"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:113">
+                <KeyedProperty property="y"><KeyFrameDouble value="16"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="4.9707"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:114">
+                <KeyedProperty property="y"><KeyFrameDouble value="-8"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:115">
+                <KeyedProperty property="y"><KeyFrameDouble value="23"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- G: top teeth on the lower lip (f, v). 36 x 14.5, teeth cover most of it. -->
+        <LinearAnimation duration="1" name="Mouth G" id="0:437">
+            <KeyedObject objectId="0:110">
+                <KeyedProperty property="x"><KeyFrameDouble value="-18"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="1.3045"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="8.2922"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-0.1651"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="6.0828"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:111">
+                <KeyedProperty property="y"><KeyFrameDouble value="-1.5"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="6"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:112">
+                <KeyedProperty property="x"><KeyFrameDouble value="18"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-2.9764"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="6.0828"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="1.837"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="8.2922"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:113">
+                <KeyedProperty property="y"><KeyFrameDouble value="13"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="9.8408"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:114">
+                <KeyedProperty property="y"><KeyFrameDouble value="3.5"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:115">
+                <KeyedProperty property="y"><KeyFrameDouble value="23"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- H: open, tongue up (l). 36 x 24, tongue raised behind the top. -->
+        <LinearAnimation duration="1" name="Mouth H" id="0:438">
+            <KeyedObject objectId="0:110">
+                <KeyedProperty property="x"><KeyFrameDouble value="-18"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-2"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="1.4162"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="14.169"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-0.2187"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="6.1464"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:111">
+                <KeyedProperty property="y"><KeyFrameDouble value="-4"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="6"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:112">
+                <KeyedProperty property="x"><KeyFrameDouble value="18"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-2"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-2.9229"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="6.1464"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="1.7254"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="14.169"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:113">
+                <KeyedProperty property="y"><KeyFrameDouble value="20"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="9.8408"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:114">
+                <KeyedProperty property="y"><KeyFrameDouble value="-10"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:115">
+                <KeyedProperty property="y"><KeyFrameDouble value="3"/></KeyedProperty>
+                <KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>
