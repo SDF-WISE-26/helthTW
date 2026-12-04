@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { configDefaults, defineConfig } from "vite-plus";
 
 // Local agent, editor and MCP settings, each person keeps their own.
@@ -40,10 +41,13 @@ export default defineConfig({
   test: {
     // Agent worktrees in .claude/ are full checkouts without node_modules, their tests would fail.
     exclude: [...configDefaults.exclude, ...localTools],
+    // Same alias as apps/frontend/vite.config.ts, tests run from the root.
+    alias: { "@/": fileURLToPath(new URL("./apps/frontend/src/", import.meta.url)) },
     env: {
       LLM_BASE_URL: "http://localhost:9999/v1",
       LLM_API_KEY: "test-key",
       LLM_MODEL: "test-model",
+      WEBAUTHN_ORIGIN: "http://localhost:5173",
     },
   },
 });

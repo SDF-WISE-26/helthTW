@@ -1,6 +1,10 @@
-import { Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
-import { CircleCheck } from "lucide-react";
-import { Alert, AlertTitle } from "@/components/ui/alert";
+import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
+import { BookOpen, MessageCircle, Phone } from "lucide-react";
+import { BottomActions } from "@/components/patterns/bottom-actions";
+import { ListRowLink } from "@/components/patterns/list-row";
+import { PageHeader } from "@/components/patterns/page-header";
+import { SectionCard } from "@/components/patterns/section-card";
+import { StatusBanner } from "@/components/patterns/status-banner";
 import { Button } from "@/components/ui/button";
 import { incidentsContent } from "@/content/incidents";
 import { itemLink } from "@/features/info/items/item-link";
@@ -20,28 +24,20 @@ export function IncidentTips() {
     canGoBack ? router.history.back() : void navigate({ to: "/", replace: true });
 
   return (
-    <div className="flex flex-1 flex-col gap-3">
+    <>
       {/* Confirms what "Speichern und weiter" did, the incident exists from here on. */}
-      <Alert
-        role="status"
-        className="items-center rounded-xl border-status-ok/20 bg-status-ok-surface px-3 py-2.5 text-status-ok *:[svg]:translate-y-0"
-      >
-        <CircleCheck aria-hidden="true" className="size-5" />
-        <AlertTitle className="text-label">{content.saved}</AlertTitle>
-      </Alert>
-      <h1 className="text-title">{content.title}</h1>
-      <Button asChild variant="outline" size="lg">
-        <Link {...itemLink("nach-dem-einsatz")}>{content.article}</Link>
-      </Button>
-      <Button asChild variant="outline" size="lg">
-        <Link to="/chat">{content.chat}</Link>
-      </Button>
-      <Button asChild variant="outline" size="lg">
-        <Link to="/info">{content.contacts}</Link>
-      </Button>
-      <Button size="lg" className="mt-auto w-full" onClick={done}>
-        {content.done}
-      </Button>
-    </div>
+      <StatusBanner tone="ok" title={content.saved} />
+      <PageHeader title={content.title} />
+      <SectionCard>
+        <ListRowLink {...itemLink("nach-dem-einsatz")} icon={BookOpen} title={content.article} />
+        <ListRowLink to="/chat" icon={MessageCircle} title={content.chat} />
+        <ListRowLink to="/info" icon={Phone} title={content.contacts} />
+      </SectionCard>
+      <BottomActions>
+        <Button size="lg" onClick={done}>
+          {content.done}
+        </Button>
+      </BottomActions>
+    </>
   );
 }

@@ -1,9 +1,9 @@
 import { Search } from "lucide-react";
+import { Section } from "@/components/patterns/section";
 import { Button } from "@/components/ui/button";
 import { ContactCard } from "../contacts/contact-card";
 import { ContactGroupList } from "../contacts/contact-group-list";
-import type { ContentItem } from "../content";
-import { ItemCard } from "../items/item-card.tsx";
+import { ItemList } from "../items/item-list";
 import { ofType, searchInfo, searchTypes, suggestedTags, typeLabel, typesIn } from "./search";
 import type { SearchType } from "./search";
 import { TypeFilter } from "./type-filter";
@@ -23,7 +23,7 @@ export function SearchSuggestions({ onPick }: { onPick: (query: string) => void 
           <button
             type="button"
             onClick={() => onPick(tag.label)}
-            className="flex min-h-tap-min w-full items-center gap-3 rounded-lg py-2 text-left text-body outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-transform active:scale-[0.98]"
+            className="flex min-h-12 w-full items-center gap-3 rounded-lg py-2 text-left text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-transform active:scale-[0.98]"
           >
             <Search aria-hidden="true" className="size-5 text-muted-foreground" />
             {tag.label}
@@ -58,15 +58,12 @@ export function SearchResults({
     return (
       <>
         {filter}
-        <section aria-labelledby="results-none" className="flex flex-col gap-3">
-          <h2 id="results-none" className="text-heading">
-            Nichts gefunden zu „{query.trim()}“
-          </h2>
+        <Section title={`Nichts gefunden zu „${query.trim()}“`}>
           <p className="text-muted-foreground">
             Versuch ein anderes Wort, oder wende dich direkt an eine dieser Stellen.
           </p>
           <ContactGroupList />
-        </section>
+        </Section>
       </>
     );
   }
@@ -76,47 +73,26 @@ export function SearchResults({
       {filter}
 
       {items.length + contacts.length === 0 && type && (
-        <section aria-labelledby="results-none" className="flex flex-col items-start gap-3">
-          <h2 id="results-none" className="text-heading">
-            Keine {typeLabel(type)} zu „{query.trim()}“
-          </h2>
-          <Button size="lg" variant="outline" onClick={() => onType(undefined)}>
+        <Section title={`Keine ${typeLabel(type)} zu „${query.trim()}“`}>
+          <Button variant="outline" className="self-start" onClick={() => onType(undefined)}>
             In allen suchen
           </Button>
-        </section>
+        </Section>
       )}
 
       {items.length > 0 && (
-        <section aria-labelledby="results-items" className="flex flex-col gap-3">
-          <h2 id="results-items" className="text-heading">
-            {type ? typeLabel(type) : "Beiträge"}
-          </h2>
+        <Section title={type ? typeLabel(type) : "Beiträge"}>
           <ItemList items={items} />
-        </section>
+        </Section>
       )}
 
       {contacts.length > 0 && (
-        <section aria-labelledby="results-contacts" className="flex flex-col gap-3">
-          <h2 id="results-contacts" className="text-heading">
-            Kontakte
-          </h2>
+        <Section title="Kontakte">
           {contacts.map((contact) => (
             <ContactCard key={contact.id} contact={contact} />
           ))}
-        </section>
+        </Section>
       )}
     </>
-  );
-}
-
-function ItemList({ items }: { items: ContentItem[] }) {
-  return (
-    <ul className="flex flex-col gap-3">
-      {items.map((item) => (
-        <li key={item.id}>
-          <ItemCard item={item} />
-        </li>
-      ))}
-    </ul>
   );
 }
