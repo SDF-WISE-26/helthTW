@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Lock, NotebookPen } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { api } from "@/api";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -59,13 +60,16 @@ export function RecordIncident() {
       await save
         .mutateAsync(toIncident(values), {
           // Per call, so it is skipped when the person has left the form meanwhile.
-          onSuccess: (created) =>
+          onSuccess: (created) => {
+            // Confirms the save, the incident exists from here on.
+            toast.success(content.saved);
             // Replace, so back skips the form and cannot save the incident twice.
             void navigate({
               to: "/incidents/$incidentId/tips",
               params: { incidentId: String(created.id) },
               replace: true,
-            }),
+            });
+          },
         })
         .catch(() => {}); // Shown through save.isError.
     },
