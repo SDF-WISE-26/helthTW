@@ -55,6 +55,16 @@ describe.skipIf(!hasDb)("account in the database", () => {
     expect(id).toMatch(/^[0-9a-f-]{36}$/);
   });
 
+  it("keeps the account when called again with a live session", async () => {
+    const res = await app.request("/api/v1/accounts", {
+      method: "POST",
+      headers: withToken(token),
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("set-cookie")).toBeNull();
+    expect((await (await me(withToken(token))).json()).id).toBe(id);
+  });
+
   it("stores only the hash of the token", async () => {
     const rows = await db.select().from(sessionsTable).where(eq(sessionsTable.accountId, id));
     expect(rows).toHaveLength(1);
