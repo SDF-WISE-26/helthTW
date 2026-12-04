@@ -31,7 +31,7 @@ export function useUpdateAccount() {
   });
 }
 
-// Server first, so a failed request keeps the device ID and the user can retry.
+// Server first, so a failed request keeps the session and the user can retry.
 export async function deleteAllData() {
   const res = await api.api.v1.accounts.me.$delete();
   if (!res.ok) throw new Error(`Delete failed: ${res.status}`);

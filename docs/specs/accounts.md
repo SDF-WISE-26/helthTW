@@ -1,16 +1,16 @@
 # Accounts
 
-Anonymous account without registration, see decision 0020. Insecure proof of concept, test data only.
+Anonymous account without registration, see decision `2026-12-01-session-cookie-auth.md`.
 
-- The first request from a device creates its account, without name, email or phone.
-- Every request carries the device's account ID. Without a valid ID the backend answers 401.
+- Opening the app creates an account for the device, without name, email or phone.
+- Every request carries the device's session cookie. Without a valid session the backend answers 401.
+- The device cannot read the session, and the server stores only its hash.
+- An account can have several sessions, one per device, so a passkey (#94) can add devices.
 - The same device always keeps the same account, until its data is deleted.
-- An account can store one profession, which its owner can read, change or clear.
-- "Delete all data" in the settings deletes the account and every record that belongs to it, on the server and on the device.
+- "Delete all data" in the settings deletes the account, its sessions and every record that belongs to it, on the server and on the device.
 
-## Known weaknesses
+## Accepted limits
 
-- The ID is also the password. It is stored in the database and may end up in logs.
-- XSS can read `localStorage`.
-- If the browser blocks `localStorage`, the app does not work.
-- Safari deletes `localStorage` after 7 days without use, unless the app is installed on the home screen.
+- An installed iOS PWA has its own cookies: installing the app starts a new account until passkeys (#94) link devices.
+- Without a passkey, a lost cookie means a lost account.
+- Creating accounts has no rate limit.
