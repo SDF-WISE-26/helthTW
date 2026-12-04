@@ -31,7 +31,7 @@ export async function streamChatReply(accountId: string, message: UIMessage, cat
     model: chatModel,
     instructions: buildSystemPrompt(catalog),
     messages: await convertToModelMessages(messages),
-    tools: createChatTools(catalog),
+    tools: createChatTools(catalog, accountId),
     maxOutputTokens: 600,
     experimental_transform: smoothStream(),
   });

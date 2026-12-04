@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DefaultChatTransport } from "ai";
@@ -50,6 +51,7 @@ export function ChatMain() {
 
 function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) {
   const queryClient = useQueryClient();
+  const [historyIds] = useState(() => new Set(initialMessages.map((m) => m.id)));
   const { messages, setMessages, sendMessage, status, error, regenerate, clearError } =
     useChat<ChatUIMessage>({
       transport,
@@ -73,7 +75,12 @@ function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) 
       {messages.length === 0 ? (
         <ChatEmpty />
       ) : (
-        <ChatThread messages={messages} status={status} onRetry={() => regenerate()} />
+        <ChatThread
+          messages={messages}
+          historyIds={historyIds}
+          status={status}
+          onRetry={() => regenerate()}
+        />
       )}
 
       <div className="p-4">

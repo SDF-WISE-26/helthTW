@@ -1,4 +1,4 @@
-import { defineConfig } from "vite-plus";
+import { configDefaults, defineConfig } from "vite-plus";
 
 // Local agent, editor and MCP settings, each person keeps their own.
 const localTools = [".claude/**", ".ai/**", ".idea/**", ".mcp.json"];
@@ -38,6 +38,8 @@ export default defineConfig({
     cache: true,
   },
   test: {
+    // Agent worktrees in .claude/ are full checkouts without node_modules, their tests would fail.
+    exclude: [...configDefaults.exclude, ...localTools],
     env: {
       LLM_BASE_URL: "http://localhost:9999/v1",
       LLM_API_KEY: "test-key",
