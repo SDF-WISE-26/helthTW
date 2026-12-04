@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { deleteCookie, setCookie } from "hono/cookie";
+import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { z } from "zod";
 import { ApiError } from "../../lib/errors";
 import { validate } from "../../lib/validate";
@@ -7,6 +7,7 @@ import { requireAccount, SESSION_COOKIE, sessionCookie } from "../../middleware/
 import {
   createAccount,
   deleteAccount,
+  findSession,
   getAccount,
   listDevices,
   removeDevice,
@@ -14,6 +15,9 @@ import {
 
 export const accountsRoutes = new Hono()
   .post("/", async (c) => {
+    // A second call must not swap a live session for a new, empty account.
+    const token = getCookie(c, SESSION_COOKIE, "host");
+    if (token && (await findSession(token))) return c.body(null, 200);
     setCookie(c, SESSION_COOKIE, await createAccount(c.req.header("user-agent")), sessionCookie);
     return c.body(null, 201);
   })
