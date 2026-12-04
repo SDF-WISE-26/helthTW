@@ -72,7 +72,9 @@ function IncidentHeading({ incident }: { incident: Incident }) {
 // The steps of the aftercare: progress, then each step with its state, leading to where it is done.
 function IncidentSteps({ incident }: { incident: Incident }) {
   return (
-    <Card className="gap-2">
+    // shrink-0, like the home card: Card clips its overflow, so in the page's column it would
+    // otherwise be squeezed on a long page and cut off, instead of the page scrolling.
+    <Card className="shrink-0 gap-2">
       <CardHeader>
         <CardTitle>
           <h2 className="text-label">{content.steps.title}</h2>
@@ -113,7 +115,8 @@ function IncidentSteps({ incident }: { incident: Incident }) {
 // The note is health data: it is shown here only, never in the list or on the home card.
 function IncidentNote({ note }: { note: string }) {
   return (
-    <Card className="gap-2">
+    // shrink-0: see IncidentSteps.
+    <Card className="shrink-0 gap-2">
       <CardHeader>
         <CardTitle>
           <h2 className="text-label">{content.note}</h2>

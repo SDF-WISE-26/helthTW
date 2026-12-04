@@ -27,7 +27,9 @@ export function IncidentClosedSwitch({
   const closed = update.isPending ? update.variables.closed === true : !isActive(incident);
 
   return (
-    <Card>
+    // shrink-0, like the home card: Card clips its overflow, so in the page's column it would
+    // otherwise be squeezed on a long page and cut off, instead of the page scrolling.
+    <Card className="shrink-0">
       <CardContent>
         <Field orientation="horizontal" className="items-center">
           <FieldContent>
