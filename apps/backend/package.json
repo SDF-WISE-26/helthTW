@@ -23,6 +23,7 @@
     "@helthtw/shared": "workspace:*",
     "@hono/node-server": "catalog:",
     "@hono/zod-validator": "catalog:",
+    "@simplewebauthn/server": "catalog:",
     "ai": "catalog:",
     "dotenv": "catalog:",
     "drizzle-orm": "catalog:",

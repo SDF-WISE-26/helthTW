@@ -63,6 +63,8 @@ catalog:
   minisearch: ^7.2.0
   date-fns: ^4.4.0
   react-day-picker: ^10.0.2
+  "@simplewebauthn/server": ^14.1.0
+  "@simplewebauthn/browser": ^14.0.0
 overrides:
   vite@*: "catalog:"
 peerDependencyRules:
