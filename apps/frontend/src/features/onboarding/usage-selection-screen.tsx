@@ -41,9 +41,7 @@ export function UsageSelectionScreen({ onContinue }: Props) {
   const hasError = Boolean(formState.errors.profession);
 
   const handleContinue = handleSubmit((selection) => {
-    if (selection.usageMode === "professional") {
-      saveProfile.mutate({ profession: selection.profession });
-    }
+    saveProfile.mutate({ profession: selection.profession });
     onContinue();
   });
 
