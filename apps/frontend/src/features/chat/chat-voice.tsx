@@ -18,7 +18,7 @@ export function ChatVoiceBar({
   onStop: () => void;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-input bg-background p-3">
+    <div className="flex items-center gap-3 rounded-xl border border-input bg-card p-3">
       <AudioLinesIcon
         className={cn(
           "size-5 text-blue-600 dark:text-blue-400",
