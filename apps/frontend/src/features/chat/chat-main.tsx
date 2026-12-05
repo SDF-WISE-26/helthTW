@@ -66,7 +66,10 @@ function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) 
     });
   const busy = status === "submitted" || status === "streaming";
 
-  const voice = useVoiceSession(setMessages);
+  const voice = useVoiceSession((update) => {
+    setMessages(update);
+    queryClient.setQueryData(chatHistoryQuery.queryKey, (prev) => update(prev ?? []));
+  });
 
   async function deleteHistory() {
     await deleteChatHistory();
@@ -102,7 +105,7 @@ function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) 
         {voice.error && (
           <ChatError
             error={voice.error}
-            onRetry={() => void voice.start(messages)}
+            onRetry={() => void voice.start()}
             onDismiss={voice.clearError}
           />
         )}
@@ -110,7 +113,7 @@ function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) 
           <ChatInput
             disabled={busy}
             onSend={(text) => sendMessage({ text })}
-            onVoice={() => void voice.start(messages)}
+            onVoice={() => void voice.start()}
             onDeleteHistory={deleteHistory}
             hasHistory={messages.length > 0}
           />
