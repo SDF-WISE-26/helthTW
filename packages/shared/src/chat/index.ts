@@ -54,6 +54,10 @@ export const showCrisisInputSchema = z.object({
 // The frontend opens the crisis screen when it gets this.
 export type CrisisSignal = { crisis: true };
 
+// Questions about the person's own case that the chat must not answer.
+export const boundaryCategories = ["diagnosis", "medication", "therapy"] as const;
+export type BoundaryCategory = (typeof boundaryCategories)[number];
+
 // Input and output of the chat tools, as tool parts of the messages carry them.
 export type ChatTools = {
   show_material: { input: z.output<typeof showMaterialInputSchema>; output: MaterialSelection };
