@@ -1,29 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Room, RoomEvent, Track } from "livekit-client";
-import {
-  type ConversationMessage,
-  VOICE_HISTORY_MAX_CHARS,
-  VOICE_HISTORY_MAX_MESSAGES,
-} from "@helthtw/shared/chat";
+import { DataStreamError, DataStreamErrorReason, Room, RoomEvent, Track } from "livekit-client";
 import { api } from "@/api";
 import type { ChatUIMessage } from "./chat-thread";
-import { textOf } from "./chat-text";
 
 export type VoiceState = "idle" | "connecting" | "listening" | "thinking" | "speaking";
 
 type SetMessages = (update: (messages: ChatUIMessage[]) => ChatUIMessage[]) => void;
 
 const AGENT_STATES = new Set<VoiceState>(["listening", "thinking", "speaking"]);
-
-// The last turns of the chat, which the agent continues from.
-function voiceHistory(messages: ChatUIMessage[]): ConversationMessage[] {
-  return messages
-    .flatMap((m) => {
-      const text = textOf(m).trim().slice(0, VOICE_HISTORY_MAX_CHARS);
-      return (m.role === "user" || m.role === "assistant") && text ? [{ role: m.role, text }] : [];
-    })
-    .slice(-VOICE_HISTORY_MAX_MESSAGES);
-}
 
 // Spoken turns of both sides are written into the chat as text messages via setMessages.
 export function useVoiceSession(setMessages: SetMessages) {
@@ -45,7 +29,7 @@ export function useVoiceSession(setMessages: SetMessages) {
     void room?.disconnect();
   }, []);
 
-  const start = useCallback(async (messages: ChatUIMessage[]) => {
+  const start = useCallback(async () => {
     setError(null);
     setState("connecting");
     const room = new Room();
@@ -71,14 +55,25 @@ export function useVoiceSession(setMessages: SetMessages) {
       const id = reader.info.attributes?.["lk.segment_id"] ?? reader.info.id;
       const role = identity === room.localParticipant.identity ? "user" : "assistant";
       let text = "";
-      for await (const chunk of reader) {
-        text += chunk;
-        if (!text.trim()) continue;
-        const message: ChatUIMessage = { id: `voice-${id}`, role, parts: [{ type: "text", text }] };
-        setMessagesRef.current((prev) => {
-          const index = prev.findIndex((m) => m.id === message.id);
-          return index === -1 ? [...prev, message] : prev.with(index, message);
-        });
+      try {
+        for await (const chunk of reader) {
+          text += chunk;
+          if (!text.trim()) continue;
+          const message: ChatUIMessage = {
+            id: `voice-${id}`,
+            role,
+            parts: [{ type: "text", text }],
+          };
+          setMessagesRef.current((prev) => {
+            const index = prev.findIndex((m) => m.id === message.id);
+            return index === -1 ? [...prev, message] : prev.with(index, message);
+          });
+        }
+      } catch (e) {
+        // Ending the session cuts off a transcript still arriving; the text so far stays.
+        const cutOff =
+          e instanceof DataStreamError && e.reason === DataStreamErrorReason.AbnormalEnd;
+        if (!cutOff) throw e;
       }
     });
 
@@ -91,9 +86,7 @@ export function useVoiceSession(setMessages: SetMessages) {
     };
 
     try {
-      const res = await api.api.v1.voice.sessions.$post({
-        json: { messages: voiceHistory(messages) },
-      });
+      const res = await api.api.v1.voice.sessions.$post();
       if (!res.ok) {
         fail(
           (res.status as number) === 503
