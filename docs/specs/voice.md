@@ -12,4 +12,4 @@ Spoken conversation with the assistant in the chat, see decision `2026-11-13-voi
 ## Known weaknesses
 
 - Nothing checks the replies yet, so no real health data (also see the decision's Caution).
-- The session route has no auth or rate limit, and every session costs LiveKit, ElevenLabs and LLM usage.
+- The session route requires an account (`X-Account-Id`), but the device ID is no real auth and there is no rate limit, so every session costs LiveKit, ElevenLabs and LLM usage.

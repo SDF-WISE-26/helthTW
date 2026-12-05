@@ -1,24 +1,41 @@
+import "dotenv/config";
+import { randomUUID } from "node:crypto";
 import { TokenVerifier } from "livekit-server-sdk";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { VOICE_HISTORY_MAX_MESSAGES } from "@helthtw/shared/chat";
 import { VOICE_AGENT_NAME } from "./voice.constants";
 
+const hasDb = !!process.env.DATABASE_URL;
 process.env.DATABASE_URL ??= "postgres://unused@localhost/unused";
 const { default: app } = await import("../../app");
 const { env } = await import("../../lib/env");
 const { createVoiceSession } = await import("./voice.service");
 const { parseJobMetadata } = await import("./voice.agent");
 
-const post = (body: unknown) =>
+const post = (body: unknown, accountId?: string) =>
   app.request("/api/v1/voice/sessions", {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      ...(accountId && { "X-Account-Id": accountId }),
+    },
     body: JSON.stringify(body),
   });
 
 describe("POST /api/v1/voice/sessions", () => {
-  it("creates a session", async () => {
+  it("rejects requests without an account", async () => {
     const res = await post({});
+    expect(res.status).toBe(401);
+    expect((await res.json()).error.code).toBe("account_required");
+  });
+});
+
+// requireAccount writes the account to the database.
+describe.skipIf(!hasDb)("POST /api/v1/voice/sessions with an account", () => {
+  const accountId = randomUUID();
+
+  it("creates a session", async () => {
+    const res = await post({}, accountId);
     expect(res.status).toBe(201);
     expect(await res.json()).toMatchObject({
       serverUrl: env.LIVEKIT_URL,
@@ -31,7 +48,7 @@ describe("POST /api/v1/voice/sessions", () => {
       role: "user",
       text: "Hallo",
     }));
-    expect((await post({ messages })).status).toBe(400);
+    expect((await post({ messages }, accountId)).status).toBe(400);
   });
 });
 
