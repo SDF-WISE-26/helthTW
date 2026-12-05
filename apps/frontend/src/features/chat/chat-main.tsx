@@ -5,6 +5,8 @@ import { DefaultChatTransport } from "ai";
 import { ChatEmpty } from "./chat-empty";
 import { ChatThread, type ChatUIMessage } from "./chat-thread";
 import { ChatInput } from "./chat-input";
+import { ChatVoiceBar } from "./chat-voice";
+import { useVoiceSession } from "./chat-voice-session";
 import { ChatError } from "@/features/chat/chat-error.tsx";
 import { ChatAiNotice } from "@/features/chat/chat-ai-notice.tsx";
 import { api } from "@/api";
@@ -39,6 +41,7 @@ export function ChatMain() {
             <ChatInput
               disabled
               onSend={() => {}}
+              onVoice={() => {}}
               onDeleteHistory={async () => {}}
               hasHistory={false}
             />
@@ -62,6 +65,8 @@ function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) 
       },
     });
   const busy = status === "submitted" || status === "streaming";
+
+  const voice = useVoiceSession(setMessages);
 
   async function deleteHistory() {
     await deleteChatHistory();
@@ -94,12 +99,24 @@ function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) 
             onDismiss={clearError}
           />
         )}
-        <ChatInput
-          disabled={busy}
-          onSend={(text) => sendMessage({ text })}
-          onDeleteHistory={deleteHistory}
-          hasHistory={messages.length > 0}
-        />
+        {voice.error && (
+          <ChatError
+            error={voice.error}
+            onRetry={() => void voice.start(messages)}
+            onDismiss={voice.clearError}
+          />
+        )}
+        {voice.state === "idle" ? (
+          <ChatInput
+            disabled={busy}
+            onSend={(text) => sendMessage({ text })}
+            onVoice={() => void voice.start(messages)}
+            onDeleteHistory={deleteHistory}
+            hasHistory={messages.length > 0}
+          />
+        ) : (
+          <ChatVoiceBar state={voice.state} onStop={voice.stop} />
+        )}
       </div>
     </>
   );
