@@ -87,6 +87,7 @@ function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) 
           messages={messages}
           historyIds={historyIds}
           status={status}
+          voiceActive={voice.state !== "idle"}
           onRetry={() => regenerate()}
         />
       )}

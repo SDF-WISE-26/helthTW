@@ -88,11 +88,13 @@ export function ChatThread({
   messages,
   historyIds,
   status,
+  voiceActive,
   onRetry,
 }: {
   messages: ChatUIMessage[];
   historyIds: Set<string>;
   status: ChatStatus;
+  voiceActive: boolean;
   onRetry: () => void;
 }) {
   const last = messages.at(-1);
@@ -102,7 +104,7 @@ export function ChatThread({
     status === "submitted" ||
     (status === "streaming" && last?.role === "assistant" && !lastHasContent);
 
-  const noReply = status === "ready" && last?.role === "user";
+  const noReply = status === "ready" && !voiceActive && last?.role === "user";
 
   return (
     <MessageScrollerProvider autoScroll>
