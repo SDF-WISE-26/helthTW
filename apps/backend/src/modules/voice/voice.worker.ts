@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { z } from "zod";
 import {
   cli,
   defineAgent,
@@ -19,7 +20,6 @@ import { HelthAgent } from "./voice.agent";
 import { VOICE_AGENT_NAME } from "./voice.constants";
 import { requireVoiceEnv } from "./voice.env";
 import { GREETING } from "./voice.prompts";
-import { findVoiceRoomAccount } from "./voice.service";
 
 const env = requireVoiceEnv();
 
@@ -29,8 +29,7 @@ export default defineAgent({
   },
 
   entry: async (ctx: JobContext) => {
-    const accountId = await findVoiceRoomAccount(ctx.job.room?.name ?? "");
-    if (!accountId) throw new Error("Voice room has no account");
+    const { accountId } = z.object({ accountId: z.uuid() }).parse(JSON.parse(ctx.job.metadata));
     const history = await loadMessages(accountId, CONTEXT_MESSAGES);
 
     const session = new voice.AgentSession({

@@ -147,16 +147,6 @@ export const chatMessagesTable = pgTable(
   ],
 );
 
-// Links a voice room to its account, so the voice worker can save the spoken turns into the
-// account's chat while LiveKit only ever sees the random room name.
-export const voiceRoomsTable = pgTable("voice_rooms", {
-  name: varchar({ length: 64 }).primaryKey(),
-  accountId: uuid("account_id")
-    .notNull()
-    .references(() => accountsTable.id, { onDelete: "cascade" }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
-
 // Records safety rule activations without storing chat content.
 export const safetyEventsTable = pgTable(
   "safety_events",
