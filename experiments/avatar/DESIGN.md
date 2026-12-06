@@ -217,3 +217,25 @@ experiments/avatar/
 - **The server stack:** plain `node:http` or a tiny framework. The Azure SDK is the only dependency the design needs.
 - **The audio format.**
 - **The exact layout of the control panel.**
+
+## Findings (2026-12-06)
+
+Measured with the real services: Azure Speech (F0, `germanywestcentral`, voice SeraphinaMultilingual) and Gemini through its OpenAI-compatible endpoint.
+
+- **Speed:** 1.8–3.2 s from sending to speech (3 messages, median 2.8 s). LLM 0.7–1.1 s, Azure 1.2–2.1 s. Azure now takes the larger share and grows with the reply length, so streaming sentence by sentence is the lever if it has to get faster.
+- **Model:** `gemini-3.5-flash-lite`. `gemini-2.5-flash` is no longer offered to new keys, and `gemini-3.5-flash` took 7–34 s per reply because it thinks first.
+- **ü and ö:** Azure's German voices send ö as ID 1 and long ü as ID 4, both unrounded. Only short ü (München) arrives as 7. Visemes carry no text, so the server also returns Azure's word timings (`words: [{text, ms, endMs}]` in `/api/say`). In a word with ü or ö, the matching vowel viseme becomes F (ü) or E (ö).
+- **Tuned by eye** (the user compared them side by side):
+  - B is now a neutral, slightly open mouth. The old wide grin with teeth made talking look like grinning.
+  - "i" (ID 6) stays on C. The narrow B looked worse.
+  - Consonants keep their own shape. Taking over the rounding of a neighbouring vowel, both after and before it, made the mouth look worse and was removed.
+  - `thinking` shows only once the wait passes 0.4 s, so short waits don't twitch.
+- **Azure blend shapes** (`FacialExpression`, 55 values at 60 fps) work for German, but barely change over a sentence. They would not fix ü/ö.
+- **Mood:** a hard call gave `concerned` and a thank-you gave `warm`. A plain question ("Was hilft gegen Grübeln nach der Schicht?") also gave `concerned`.
+- **Verdict:**
+  - Speed ✓.
+  - Lip sync ✓ after tuning.
+  - States ✓.
+  - Mood ✓.
+  - The user found it "looks good".
+  - The contract is unchanged, apart from `words` in the server response.
