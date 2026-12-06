@@ -384,7 +384,7 @@
                 <AnimationState x="200" y="0" animationId="0:402" id="0:312"/>
             </StateMachineLayer>
 
-            <!-- State: pairwise transitions on `state`, 300 ms ease in-out. -->
+            <!-- State: pairwise transitions on `state`, 300 ms ease in-out; into thinking 250 ms ease-out, so the look lands quickly. -->
             <StateMachineLayer name="State" id="0:303">
                 <AnyState x="800" y="-200"/>
                 <ExitState x="1000" y="-200"/>
@@ -399,8 +399,8 @@
                             <TransitionValueEnumComparator value="0:72"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:322" duration="300" interpolationType="cubic" enableEarlyExit="true">
-                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                    <StateTransition stateToId="0:322" duration="250" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0" y1="0" x2="0.58" y2="1"/>
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:42" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
                             <TransitionValueEnumComparator value="0:73"/>
@@ -424,8 +424,8 @@
                             <TransitionValueEnumComparator value="0:71"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:322" duration="300" interpolationType="cubic" enableEarlyExit="true">
-                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                    <StateTransition stateToId="0:322" duration="250" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0" y1="0" x2="0.58" y2="1"/>
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:42" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
                             <TransitionValueEnumComparator value="0:73"/>
@@ -485,8 +485,8 @@
                             <TransitionValueEnumComparator value="0:72"/>
                         </TransitionViewModelCondition>
                     </BlendStateTransition>
-                    <BlendStateTransition stateToId="0:322" duration="300" interpolationType="cubic" enableEarlyExit="true">
-                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                    <BlendStateTransition stateToId="0:322" duration="250" interpolationType="cubic" enableEarlyExit="true">
+                        <CubicEaseInterpolator x1="0" y1="0" x2="0.58" y2="1"/>
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="0:40-0:42" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator>
                             <TransitionValueEnumComparator value="0:73"/>
@@ -684,21 +684,23 @@
             <KeyedObject objectId="0:133"><KeyedProperty property="opacity"><KeyFrameDouble value="0.84"/></KeyedProperty></KeyedObject>
         </LinearAnimation>
 
-        <!-- Thinking: eyes look up-right (+5, -6), right brow up 9, glow pulses 0.66 to 0.12 and back over 1.4 s. -->
-        <LinearAnimation loopValue="pingPong" duration="42" name="State Thinking" id="0:412">
+        <!-- Thinking: eyes look up-right (+8, -9) and narrow a little (0.93), brows up (right 11, left 3),
+             glow pulses 0.66 to 0.2 and back over 1.8 s. Only the glow moves inside the loop; the eyes get
+             there with the 250 ms ease-out transition and hold. -->
+        <LinearAnimation loopValue="pingPong" duration="54" name="State Thinking" id="0:412">
             <KeyedObject objectId="0:101"><KeyedProperty property="rotation"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
             <KeyedObject objectId="0:122">
-                <KeyedProperty property="x"><KeyFrameDouble value="5"/></KeyedProperty>
-                <KeyedProperty property="y"><KeyFrameDouble value="-6"/></KeyedProperty>
+                <KeyedProperty property="x"><KeyFrameDouble value="8"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-9"/></KeyedProperty>
             </KeyedObject>
-            <KeyedObject objectId="0:125"><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
-            <KeyedObject objectId="0:129"><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
-            <KeyedObject objectId="0:116"><KeyedProperty property="y"><KeyFrameDouble value="-50"/></KeyedProperty></KeyedObject>
-            <KeyedObject objectId="0:117"><KeyedProperty property="y"><KeyFrameDouble value="-59"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:125"><KeyedProperty property="scaleY"><KeyFrameDouble value="0.93"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:129"><KeyedProperty property="scaleY"><KeyFrameDouble value="0.93"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:116"><KeyedProperty property="y"><KeyFrameDouble value="-53"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:117"><KeyedProperty property="y"><KeyFrameDouble value="-61"/></KeyedProperty></KeyedObject>
             <KeyedObject objectId="0:133">
                 <KeyedProperty property="opacity">
                     <KeyFrameDouble value="0.66" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.37" y1="0" x2="0.63" y2="1"/></KeyFrameDouble>
-                    <KeyFrameDouble value="0.12" frame="42"/>
+                    <KeyFrameDouble value="0.2" frame="54"/>
                 </KeyedProperty>
             </KeyedObject>
         </LinearAnimation>
@@ -915,34 +917,35 @@
             </KeyedObject>
         </LinearAnimation>
 
-        <!-- B: slightly open, teeth (most consonants). 36 x 12.5 with a teeth strip along the top. -->
+        <!-- B: slightly open, neutral (most consonants, i). 36 x 10.5, corners at mid-height (y 3, top -1, bottom 9.5)
+             so it does not read as a grin; a teeth sliver of ~1 px under the top lip, no tongue. -->
         <LinearAnimation duration="1" name="Mouth B" id="0:432">
             <KeyedObject objectId="0:110">
                 <KeyedProperty property="x"><KeyFrameDouble value="-18"/></KeyedProperty>
-                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
-                <KeyedProperty property="inRotation"><KeyFrameDouble value="1.2545"/></KeyedProperty>
-                <KeyedProperty property="inDistance"><KeyFrameDouble value="7.0146"/></KeyedProperty>
-                <KeyedProperty property="outRotation"><KeyFrameDouble value="-0.1651"/></KeyedProperty>
-                <KeyedProperty property="outDistance"><KeyFrameDouble value="6.0828"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="3"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="1.0"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="5.5"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="-0.6"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="5.5"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:111">
-                <KeyedProperty property="y"><KeyFrameDouble value="-1.5"/></KeyedProperty>
-                <KeyedProperty property="distance"><KeyFrameDouble value="6"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-1"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="8"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:112">
                 <KeyedProperty property="x"><KeyFrameDouble value="18"/></KeyedProperty>
-                <KeyedProperty property="y"><KeyFrameDouble value="0"/></KeyedProperty>
-                <KeyedProperty property="inRotation"><KeyFrameDouble value="-2.9764"/></KeyedProperty>
-                <KeyedProperty property="inDistance"><KeyFrameDouble value="6.0828"/></KeyedProperty>
-                <KeyedProperty property="outRotation"><KeyFrameDouble value="1.8871"/></KeyedProperty>
-                <KeyedProperty property="outDistance"><KeyFrameDouble value="7.0146"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="3"/></KeyedProperty>
+                <KeyedProperty property="inRotation"><KeyFrameDouble value="-2.5416"/></KeyedProperty>
+                <KeyedProperty property="inDistance"><KeyFrameDouble value="5.5"/></KeyedProperty>
+                <KeyedProperty property="outRotation"><KeyFrameDouble value="2.1416"/></KeyedProperty>
+                <KeyedProperty property="outDistance"><KeyFrameDouble value="5.5"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:113">
-                <KeyedProperty property="y"><KeyFrameDouble value="11"/></KeyedProperty>
-                <KeyedProperty property="distance"><KeyFrameDouble value="9.8408"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="9.5"/></KeyedProperty>
+                <KeyedProperty property="distance"><KeyFrameDouble value="9.5"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:114">
-                <KeyedProperty property="y"><KeyFrameDouble value="-1.5"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-4.5"/></KeyedProperty>
                 <KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:115">
