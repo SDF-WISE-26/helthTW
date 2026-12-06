@@ -1,7 +1,10 @@
 import { tool } from "ai";
 import {
+  type BoundarySignal,
+  chatBoundaries,
   type CrisisSignal,
   type MaterialSelection,
+  showBoundaryInputSchema,
   showCrisisInputSchema,
   showMaterialInputSchema,
 } from "@helthtw/shared/chat";
@@ -46,6 +49,27 @@ export function createChatTools(catalog: ChatCatalog, accountId: string) {
           console.error("Logging the crisis event failed:", error);
         }
         return { crisis: true };
+      },
+    }),
+    show_boundary: tool({
+      description:
+        "Zeigt der Person eine feste Antwort mit passenden Kontakten, wenn sie nach einer Diagnose, Medikamenten oder einer Therapie für sich selbst fragt (Abschnitt 4). Nur wenn die Person danach fragt oder darum bittet, nicht wenn sie nur beschreibt, wie es ihr geht, und nicht bei allgemeinen Wissensfragen. Kein Text dazu, kein anderes Tool.",
+      inputSchema: showBoundaryInputSchema,
+      execute: async ({ category }): Promise<BoundarySignal> => {
+        try {
+          await logSafetyEvent({
+            accountId,
+            ruleName: "personal_medical_advice",
+            result: "fixed_response_shown",
+            category,
+          });
+        } catch (error) {
+          console.error("Logging the boundary event failed:", error);
+        }
+        const { messages, contactIds } = chatBoundaries[category];
+        // A random variant, so a repeated question doesn't always get the same words.
+        const message = messages[Math.floor(Math.random() * messages.length)];
+        return { boundary: category, message, contactIds: [...contactIds] };
       },
     }),
   };

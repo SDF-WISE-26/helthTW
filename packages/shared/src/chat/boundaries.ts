@@ -1,4 +1,4 @@
-import type { BoundaryCategory } from "@helthtw/shared/chat";
+import type { BoundaryCategory } from "./index";
 
 type Boundary = {
   messages: readonly string[];
