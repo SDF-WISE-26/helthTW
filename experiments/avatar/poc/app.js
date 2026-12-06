@@ -1,6 +1,6 @@
 import { VOICES } from "./src/tts.mjs";
 import { pageState } from "./src/page-state.mjs";
-import { SHAPES, buildTimeline, weightsAt } from "./src/visemes.mjs";
+import { SHAPES, applyWordRules, buildTimeline, weightsAt } from "./src/visemes.mjs";
 
 const STATES = ["idle", "listening", "thinking", "speaking"];
 const MOODS = ["neutral", "warm", "concerned"];
@@ -30,6 +30,9 @@ let vm = null;
 let mode = "live";
 let focused = false;
 let waiting = false;
+let thinking = false; // true once the wait has lasted THINK_DELAY_MS
+let thinkTimer = 0;
+const THINK_DELAY_MS = 400;
 let playing = false;
 let timeline = [];
 let durationMs = 0;
@@ -49,8 +52,16 @@ function setNum(name, value) {
 }
 function applyState() {
   if (mode !== "live") return;
-  setEnum("state", pageState({ focused, hasText: el.text.value.trim() !== "", waiting, playing }));
+  setEnum(
+    "state",
+    pageState({ focused, hasText: el.text.value.trim() !== "", waiting, playing, thinking }),
+  );
   refreshButtons();
+}
+function clearThinking() {
+  clearTimeout(thinkTimer);
+  thinkTimer = 0;
+  thinking = false;
 }
 function rest() {
   for (const s of SHAPES) setNum(`mouth${s}`, s === "X" ? 100 : 0);
@@ -214,6 +225,13 @@ async function say(text, speakOnly) {
   const resumed = ctx.state === "suspended" ? ctx.resume().catch(() => {}) : Promise.resolve();
 
   waiting = true;
+  clearThinking();
+  thinkTimer = setTimeout(() => {
+    thinkTimer = 0;
+    if (!waiting) return;
+    thinking = true;
+    applyState();
+  }, THINK_DELAY_MS);
   el.reply.textContent = "";
   el.error.textContent = "";
   el.timings.textContent = "";
@@ -258,6 +276,7 @@ async function say(text, speakOnly) {
     el.error.textContent = "Antwort fehlgeschlagen";
   } finally {
     waiting = false;
+    clearThinking();
     applyState();
     refreshButtons();
   }
@@ -268,9 +287,9 @@ async function play(data) {
   const buf = await ctx.decodeAudioData(bytes.buffer);
   // The user may have switched to Manuell while decoding.
   if (mode !== "live") return false;
-  events = data.visemes;
+  events = $("rule-round").checked ? applyWordRules(data.visemes, data.words ?? []) : data.visemes;
   durationMs = data.durationMs;
-  timeline = buildTimeline(events, durationMs);
+  timeline = buildTimeline(events, durationMs, { iAsB: $("rule-i").checked });
   drawStrip();
 
   const source = ctx.createBufferSource();
@@ -295,6 +314,7 @@ async function play(data) {
     if (playback?.source === source) finishPlayback();
   });
   waiting = false;
+  clearThinking();
   playing = true;
   applyState();
   refreshButtons();
@@ -324,6 +344,7 @@ function stopPlayback() {
   }
   playing = false;
   waiting = false;
+  clearThinking();
   el.marker.style.display = "none";
 }
 

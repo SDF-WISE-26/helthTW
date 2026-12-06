@@ -32,6 +32,14 @@ const visemes = PATTERN.map((id, i) => ({
   ms: Math.round((i / PATTERN.length) * durationMs),
 }));
 
+// Words spread evenly over the duration, like the Azure word boundaries.
+const wordTexts = REPLY.split(/\s+/).map((w) => w.replace(/[.,]/g, ""));
+const words = wordTexts.map((text, i) => ({
+  text,
+  ms: Math.round((i / wordTexts.length) * durationMs),
+  endMs: Math.round(((i + 1) / wordTexts.length) * durationMs),
+}));
+
 const app = createApp({
   ask: async () => {
     await new Promise((r) => setTimeout(r, 700));
@@ -40,7 +48,7 @@ const app = createApp({
   speak: async () => {
     await new Promise((r) => setTimeout(r, 400));
     if (process.env.FAIL_TTS === "1") throw new Error("fake tts failure");
-    return { audio, visemes, durationMs };
+    return { audio, visemes, words, durationMs };
   },
   root: fileURLToPath(new URL("..", import.meta.url)),
 });

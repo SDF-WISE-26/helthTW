@@ -44,6 +44,13 @@ export async function synthesize({ text, voice, key, region, sdk }) {
       visemes.push({ id: e.visemeId, ms: Math.round(e.audioOffset / TICKS_PER_MS) });
     };
 
+    const words = [];
+    synthesizer.wordBoundary = (_sender, e) => {
+      if (e.boundaryType !== sdk.SpeechSynthesisBoundaryType.Word) return;
+      const ms = Math.round(e.audioOffset / TICKS_PER_MS);
+      words.push({ text: e.text, ms, endMs: ms + Math.round(e.duration / TICKS_PER_MS) });
+    };
+
     const result = await new Promise((resolve, reject) => {
       synthesizer.speakSsmlAsync(ssml, resolve, () => reject(new TtsError(FAILED)));
     });
@@ -53,6 +60,7 @@ export async function synthesize({ text, voice, key, region, sdk }) {
     return {
       audio: Buffer.from(result.audioData),
       visemes,
+      words,
       durationMs: Math.round(result.audioDuration / TICKS_PER_MS),
     };
   } catch (error) {

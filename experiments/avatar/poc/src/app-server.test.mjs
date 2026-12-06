@@ -73,6 +73,7 @@ describe("POST /api/say", () => {
     expect(body.audio).toBe(AUDIO.toString("base64"));
     expect(body.visemes).toEqual([{ id: 1, ms: 0 }]);
     expect(body.durationMs).toBe(500);
+    expect(body.words).toEqual([]);
     expect(typeof body.timings.totalMs).toBe("number");
     expect(typeof body.timings.llmMs).toBe("number");
     expect(typeof body.timings.ttsMs).toBe("number");

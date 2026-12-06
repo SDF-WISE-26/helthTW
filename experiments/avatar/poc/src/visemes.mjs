@@ -8,7 +8,7 @@ const SHAPE_BY_VISEME = {
   0: "X",
   1: "C",
   4: "C",
-  6: "C",
+  6: "B",
   2: "D",
   9: "D",
   11: "D",
@@ -29,7 +29,9 @@ const SHAPE_BY_VISEME = {
   21: "A",
 };
 
-export function shapeForViseme(id) {
+// iAsB: ID 6 (i, j) uses the narrow B; off (default, picked by eye) gives the wide C.
+export function shapeForViseme(id, { iAsB = false } = {}) {
+  if (id === 6 && !iAsB) return "C";
   return SHAPE_BY_VISEME[id] ?? "B";
 }
 
@@ -43,15 +45,41 @@ function joinEqual(segments) {
   return out;
 }
 
-export function buildTimeline(events, durationMs) {
-  const sorted = events
-    .filter((e) => e.ms < durationMs)
-    .toSorted((a, b) => a.ms - b.ms)
-    .map((e, i, all) => ({
-      shape: shapeForViseme(e.id),
-      start: e.ms,
-      end: i + 1 < all.length ? all[i + 1].ms : durationMs,
-    }));
+const VOWEL_GROUPS = /äu|eu|au|ei|ai|ie|aa|ee|oo|[aeiouäöüy]/g;
+const MARGIN_MS = 20;
+
+// Azure has no ü/ö shapes of its own. Uses the written word to set F (ü) or E (ö) on the
+// matching vowel viseme. Returns new events; the input is not changed.
+export function applyWordRules(events, words) {
+  const out = events.map((e) => ({ ...e }));
+  words = (Array.isArray(words) ? words : []).filter(
+    (w) => w && typeof w.text === "string" && Number.isFinite(w.ms) && Number.isFinite(w.endMs),
+  );
+  const owner = out.map((e) =>
+    words.findIndex((w) => e.ms >= w.ms - MARGIN_MS && e.ms < w.endMs + MARGIN_MS),
+  );
+  words.forEach((word, w) => {
+    const text = word.text.toLowerCase();
+    if (!/[üö]/.test(text)) return;
+    const vowels = out
+      .filter((_, i) => owner[i] === w && out[i].id >= 1 && out[i].id <= 11)
+      .toSorted((a, b) => a.ms - b.ms);
+    (text.match(VOWEL_GROUPS) ?? []).forEach((group, k) => {
+      if (k < vowels.length && (group === "ü" || group === "ö")) {
+        vowels[k].shape = group === "ü" ? "F" : "E";
+      }
+    });
+  });
+  return out;
+}
+
+export function buildTimeline(events, durationMs, options = {}) {
+  const kept = events.filter((e) => e.ms < durationMs).toSorted((a, b) => a.ms - b.ms);
+  const sorted = kept.map((e, i) => ({
+    shape: e.shape ?? shapeForViseme(e.id, options),
+    start: e.ms,
+    end: i + 1 < kept.length ? kept[i + 1].ms : durationMs,
+  }));
 
   let segments = joinEqual(sorted);
   for (;;) {

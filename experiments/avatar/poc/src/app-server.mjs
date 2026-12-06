@@ -110,6 +110,7 @@ export function createApp({ ask, speak, root, timeoutMs = 30000 }) {
       mood,
       audio: Buffer.from(speech.audio).toString("base64"),
       visemes: speech.visemes,
+      words: speech.words ?? [],
       durationMs: speech.durationMs,
       timings,
     });
