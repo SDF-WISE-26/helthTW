@@ -16,7 +16,7 @@ import { createLlm } from "./providers/llm";
 import { createStt } from "./providers/stt";
 import { createTts } from "./providers/tts";
 import { loadVad } from "./providers/vad";
-import { HelthAgent } from "./voice.agent";
+import { fetchCatalog, HelthAgent } from "./voice.agent";
 import { VOICE_AGENT_NAME } from "./voice.constants";
 import { requireVoiceEnv } from "./voice.env";
 import { GREETING } from "./voice.prompts";
@@ -62,9 +62,15 @@ export default defineAgent({
       );
     });
 
-    // Otherwise the LiveKit Cloud project setting decides, and it uploads audio and transcripts.
-    await session.start({ agent: new HelthAgent(history), room: ctx.room, record: false });
     await ctx.connect();
+    const catalog = await fetchCatalog(ctx.room, (await ctx.waitForParticipant()).identity);
+
+    // Otherwise the LiveKit Cloud project setting decides, and it uploads audio and transcripts.
+    await session.start({
+      agent: new HelthAgent(history, catalog, accountId),
+      room: ctx.room,
+      record: false,
+    });
 
     if (history.length === 0) session.say(GREETING);
   },

@@ -1,11 +1,11 @@
 import { DEFAULT_API_CONNECT_OPTIONS, llm, shortuuid } from "@livekit/agents";
-import { streamText, type ModelMessage } from "ai";
+import { streamText, tool, type ModelMessage, type ToolSet } from "ai";
 import { chatModel } from "../../../lib/llm";
 
 // Covers the whole reply. Gemini sometimes needs 7 s before the first word.
 const VOICE_LLM_TIMEOUT_MS = 20_000;
 
-type ModelInput = { instructions?: string; messages: ModelMessage[] };
+type ModelInput = { instructions?: string; messages: ModelMessage[]; tools?: ToolSet };
 
 export const createLlm = () => new VoiceLlm();
 
@@ -36,9 +36,10 @@ class VoiceLlmStream extends llm.LLMStream {
     const id = shortuuid("voice_");
     const signal = this.abortController.signal;
     try {
-      for await (const content of streamReply(toModelInput(this.chatCtx), signal)) {
+      const input = { ...toModelInput(this.chatCtx), tools: toTools(this.toolCtx) };
+      for await (const delta of streamReply(input, signal)) {
         if (signal.aborted) return;
-        this.queue.put({ id, delta: { role: "assistant", content } });
+        this.queue.put({ id, delta: { role: "assistant", ...delta } });
       }
     } catch (error) {
       // Interrupted by the user, not an error.
@@ -59,12 +60,37 @@ async function* streamReply(input: ModelInput, abortSignal: AbortSignal) {
     // The default handler logs the request body, i.e. the conversation.
     onError: () => {},
   });
+  let spoke = false;
   for await (const part of result.stream) {
     // Generic error only: LiveKit logs it, and the original contains the conversation.
     if (part.type === "error") throw new Error("LLM call failed");
-    if (part.type === "text-delta") yield part.text;
+    if (part.type === "text-delta") {
+      spoke ||= part.text.trim() !== "";
+      yield { content: part.text };
+    }
+    if (part.type === "tool-call") {
+      // The reply of show_material is spoken as this turn's text, unless the model already spoke.
+      const { reply } = part.input as { reply?: unknown };
+      if (typeof reply === "string" && !spoke) yield { content: reply };
+      const args = JSON.stringify(part.input);
+      yield {
+        toolCalls: [
+          llm.FunctionCall.create({ callId: part.toolCallId, name: part.toolName, args }),
+        ],
+      };
+    }
   }
   if (timeout.aborted) throw new Error("LLM call timed out");
+}
+
+// shortcut: assumes the agent's tools use Zod schemas (AI SDK takes those as-is), wrap raw JSON Schema with jsonSchema() if one doesn't.
+function toTools(toolCtx: llm.ToolContext | undefined): ToolSet {
+  return Object.fromEntries(
+    Object.entries(toolCtx?.functionTools ?? {}).map(([name, t]) => [
+      name,
+      tool({ description: t.description, inputSchema: t.parameters as never }),
+    ]),
+  );
 }
 
 function toModelInput(chatCtx: llm.ChatContext): ModelInput {
