@@ -146,13 +146,12 @@ export function createApp({ ask, speak, root, timeoutMs = 30000 }) {
         req.resume();
         return send(res, 403, { error: "host" });
       }
-      if (req.method === "POST" && path === "/api/say") {
-        if (!/^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? "")) {
-          req.resume();
-          return send(res, 415, { error: "type" });
-        }
-        return await say(req, res);
+      const isPost = req.method === "POST" && (path === "/api/say" || path === "/api/reset");
+      if (isPost && !/^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? "")) {
+        req.resume();
+        return send(res, 415, { error: "type" });
       }
+      if (req.method === "POST" && path === "/api/say") return await say(req, res);
       if (req.method === "POST" && path === "/api/reset") {
         history.length = 0;
         req.resume();

@@ -1,6 +1,6 @@
 # Avatar proof of concept: the talking lantern
 
-Status: draft for approval · Branch: `experiment/avatar` (never merges to `main`) · 2026-12-03
+Status: approved, findings recorded · Branch: `experiment/avatar` (never merges to `main`) · 2026-12-03
 
 ## Intent
 

@@ -203,7 +203,11 @@ el.send.addEventListener("click", () => {
 });
 el.reset.addEventListener("click", async () => {
   try {
-    await fetch("/api/reset", { method: "POST" });
+    await fetch("/api/reset", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}",
+    });
     el.error.textContent = "";
   } catch {
     el.error.textContent = "Verlauf löschen fehlgeschlagen";

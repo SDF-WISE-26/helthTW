@@ -1,7 +1,8 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { VOICES } from "./tts.mjs";
 import { createApp } from "./app-server.mjs";
@@ -17,6 +18,7 @@ function makeRoot() {
   mkdirSync(root);
   writeFileSync(join(parent, "outside.js"), "outside");
   writeFileSync(join(parent, ".env"), "SECRET=1");
+  writeFileSync(join(root, ".env"), "X=1");
   writeFileSync(join(root, "index.html"), "<h1>stub</h1>");
   writeFileSync(join(root, "a.riv"), "riv");
   writeFileSync(join(root, "a.wasm"), "wasm");
@@ -237,7 +239,26 @@ describe("request checks", () => {
       body: '{"text":"x"}',
     });
     expect(ok.status).toBe(200);
-    expect((await fetch(base + "/api/reset", { method: "POST" })).status).toBe(204);
+    expect((await post(base, "/api/reset", {})).status).toBe(204);
+  });
+
+  it("requires a JSON content type on /api/reset", async () => {
+    const seen = [];
+    const ask = vi.fn(async ({ history }) => {
+      seen.push(history.length);
+      return { reply: "r", mood: "neutral" };
+    });
+    const { base, port } = await start({ ask });
+    await post(base, "/api/say", { text: "a" });
+    const res = await fetch(base + "/api/reset", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: "a=b",
+    });
+    expect(res.status).toBe(415);
+    expect(await rawRequest(port, "/api/reset", { method: "POST" })).toBe(415);
+    await post(base, "/api/say", { text: "b" });
+    expect(seen).toEqual([0, 2]);
   });
 });
 
@@ -276,7 +297,11 @@ describe("static files", () => {
     }
   });
 
-  it("serves the rive runtime", async () => {
+  // CI does not npm-install the poc.
+  const riveRuntime = fileURLToPath(
+    new URL("../node_modules/@rive-app/canvas-single/rive.js", import.meta.url),
+  );
+  it.skipIf(!existsSync(riveRuntime))("serves the rive runtime", async () => {
     const { base } = await start();
     const res = await fetch(base + "/vendor/rive.js");
     expect(res.status).toBe(200);
