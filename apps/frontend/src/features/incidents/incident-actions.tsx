@@ -1,11 +1,11 @@
 import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Popover, PopoverContent, PopoverHeader, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
 import { incidentsContent } from "@/content/incidents";
 import { useDeleteIncident, useUpdateIncident } from "./incident-mutations";
@@ -55,27 +55,14 @@ export function IncidentClosedSwitch({
   );
 }
 
-// Deleting asks first, on the page: the button opens the question below it.
+// Deleting asks first, on the page: the button opens the question right next to it. The popover
+// moves the focus to "Abbrechen", the safe choice, and returns it to the button when it closes.
 export function IncidentDelete({ incidentId }: { incidentId: string }) {
   const router = useRouter();
   const navigate = useNavigate();
   const canGoBack = useCanGoBack();
   const remove = useDeleteIncident(incidentId);
   const [asking, setAsking] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const question = useRef<HTMLDivElement>(null);
-
-  // The button is the last thing on a long page: without this, the question would open below
-  // the screen and the tap would seem to do nothing. "nearest" scrolls only as far as needed.
-  useEffect(() => {
-    if (asking) question.current?.scrollIntoView({ block: "nearest" });
-  }, [asking]);
-
-  const cancel = () => {
-    setAsking(false);
-    // The cancel button disappears, the focus goes back to where the question came from.
-    trigger.current?.focus();
-  };
 
   const confirm = () => {
     // Once deleted, the page is on its way out: a second tap would delete again.
@@ -95,36 +82,37 @@ export function IncidentDelete({ incidentId }: { incidentId: string }) {
   };
 
   return (
-    <Collapsible open={asking} onOpenChange={setAsking} className="flex flex-col gap-3">
-      <CollapsibleTrigger asChild>
-        <Button ref={trigger} variant="destructive" size="lg" className="self-start">
+    <Popover open={asking} onOpenChange={setAsking}>
+      <PopoverTrigger asChild>
+        <Button variant="destructive" size="lg" className="self-start">
           <Trash2 aria-hidden="true" />
           {content.delete.button}
         </Button>
-      </CollapsibleTrigger>
-      <CollapsibleContent>
-        <Card ref={question} role="group" aria-labelledby="incident-delete-title">
-          <CardHeader>
-            <CardTitle>
-              <h2 id="incident-delete-title" className="text-label">
-                {content.delete.title}
-              </h2>
-            </CardTitle>
-            {/* The size on an inner element: cn would take text-small for a colour. */}
-            <CardDescription>
-              <span className="text-small">{content.delete.text}</span>
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            <Button variant="outline" size="lg" onClick={cancel}>
-              {content.delete.cancel}
-            </Button>
-            <Button variant="destructive" size="lg" onClick={confirm}>
-              {content.delete.confirm}
-            </Button>
-          </CardContent>
-        </Card>
-      </CollapsibleContent>
-    </Collapsible>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        aria-labelledby="incident-delete-title"
+        aria-describedby="incident-delete-text"
+        className="gap-3 p-4"
+      >
+        <PopoverHeader className="gap-1">
+          {/* The sizes on own elements: cn would drop them next to the popover's text-sm. */}
+          <h2 id="incident-delete-title" className="text-label">
+            {content.delete.title}
+          </h2>
+          <p id="incident-delete-text" className="text-small text-muted-foreground">
+            {content.delete.text}
+          </p>
+        </PopoverHeader>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="lg" onClick={() => setAsking(false)}>
+            {content.delete.cancel}
+          </Button>
+          <Button variant="destructive" size="lg" onClick={confirm}>
+            {content.delete.confirm}
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
