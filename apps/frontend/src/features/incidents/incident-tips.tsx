@@ -5,9 +5,11 @@ import { Button } from "@/components/ui/button";
 import { incidentsContent } from "@/content/incidents";
 import { itemLink } from "@/features/info/items/item-link";
 import { useCompleteStep } from "./incident-mutations";
-import { tipsSource } from "./tips-source";
 
 const content = incidentsContent.tips;
+
+// The points in content/incidents.ts summarize this article's section "Die ersten Stunden".
+const articleId = "nach-dem-einsatz";
 
 // The immediate tips of one incident: a short list for the first hours and the whole article.
 export function IncidentTips({ incidentId }: { incidentId: string }) {
@@ -39,11 +41,10 @@ export function IncidentTips({ incidentId }: { incidentId: string }) {
           </li>
         ))}
       </ul>
-      {/* "Fertig" stays in reach. The link opens the whole article in the item view (#147), its
-          sections open one at a time there. */}
+      {/* "Fertig" stays in reach. The link opens the whole article in the item view (#147). */}
       <div className="mt-auto flex flex-col gap-2 pt-2">
         <Button asChild variant="outline" size="lg">
-          <Link {...itemLink(tipsSource.itemId)}>
+          <Link {...itemLink(articleId)}>
             {content.article}
             <ChevronRight aria-hidden="true" />
           </Link>
