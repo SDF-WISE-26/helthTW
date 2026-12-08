@@ -2,9 +2,6 @@ import type { IncidentStepType } from "@helthtw/shared/incidents";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api";
 
-// Changes to an existing incident. #141 adds edit, close and delete here.
-
-// The only place that knows how a step is checked off, so a new endpoint is changed here alone.
 async function completeStep(incidentId: string, type: IncidentStepType) {
   const res = await api.api.v1.incidents[":id"].steps[":type"].$patch({
     param: { id: incidentId, type },
@@ -14,7 +11,6 @@ async function completeStep(incidentId: string, type: IncidentStepType) {
   return res.json();
 }
 
-// Checks off a step. The server keeps the first time, so calling it again changes nothing.
 export function useCompleteStep() {
   const queryClient = useQueryClient();
   return useMutation({
