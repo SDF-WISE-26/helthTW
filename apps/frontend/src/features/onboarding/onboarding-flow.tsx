@@ -1,8 +1,4 @@
-import { usageSelectionSchema } from "./usage-selection-form";
-import type { UsageSelection } from "./usage-selection-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
 import { WelcomeScreen } from "./welcome-screen";
 import { UsageSelectionScreen } from "./usage-selection-screen";
 import { InformationScreen } from "./information-screen";
@@ -18,17 +14,12 @@ export function OnboardingFlow({
   embedded?: boolean;
 }) {
   const [stepIndex, setStepIndex] = useState(0);
-  // TODO (#95): Prefill the saved profession once the profile API exists; handle loading and errors.
-  const usageForm = useForm<UsageSelection>({
-    resolver: zodResolver(usageSelectionSchema),
-    defaultValues: { profession: null },
-  });
 
   const goToNextStep = () => setStepIndex((index) => index + 1);
 
   const screens = [
     <WelcomeScreen key="welcome" onContinue={goToNextStep} />,
-    <UsageSelectionScreen key="usage-selection" form={usageForm} onContinue={goToNextStep} />,
+    <UsageSelectionScreen key="usage-selection" onContinue={goToNextStep} />,
     <InformationScreen key="information" onContinue={goToNextStep} />,
     <TutorialScreen key="tutorial" onContinue={goToNextStep} />,
     <ThankYouScreen key="thank-you" onContinue={onFinish} />,

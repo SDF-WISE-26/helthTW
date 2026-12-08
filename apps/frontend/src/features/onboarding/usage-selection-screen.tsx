@@ -1,45 +1,74 @@
-import { Controller, useWatch } from "react-hook-form";
-import type { UseFormReturn } from "react-hook-form";
+import { useEffect } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { cn } from "cn";
 import { FieldError } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { accountContent } from "@/content/account";
 import { onboardingContent as content } from "@/content/onboarding";
-import { professionValues } from "@helthtw/shared/accounts";
+import { accountQuery, useUpdateAccount } from "@/features/account/account";
+import { ProfessionSelect } from "@/features/account/profession-select";
 import { OnboardingActions, OnboardingCard, OnboardingScreen } from "./onboarding-layout";
-import type { UsageSelection } from "./usage-selection-form";
+import { usageSelectionSchema, type UsageSelection } from "./usage-selection-form";
 
 type Props = {
-  form: UseFormReturn<UsageSelection>;
   onContinue: () => void;
 };
 
 const selectedCardClassName =
   "border-green-600 bg-green-50 dark:border-green-500 dark:bg-green-950/40";
 
-export function UsageSelectionScreen({ form, onContinue }: Props) {
-  const { control, register, handleSubmit, setValue, clearErrors, formState } = form;
-  const [usageMode, profession] = useWatch({ control, name: ["usageMode", "profession"] });
-  const usageModeField = register("usageMode");
-  const hasError = Boolean(formState.errors.profession);
-
-  const handleContinue = handleSubmit(() => {
-    // TODO (#95): Submit the validated profession once backend profile persistence is available.
-    onContinue();
+export function UsageSelectionScreen({ onContinue }: Props) {
+  const { data: account } = useQuery(accountQuery);
+  const saveProfile = useUpdateAccount();
+  const form = useForm<UsageSelection>({
+    resolver: zodResolver(usageSelectionSchema),
+    defaultValues: {
+      profession: account?.profession ?? null,
+    },
   });
+  const { control, register, handleSubmit, setValue, clearErrors, formState, getValues } = form;
+
+  useEffect(() => {
+    if (!account?.profession || getValues("profession") !== null) return;
+    setValue("profession", account.profession);
+  }, [account?.profession, getValues, setValue]);
+
+  const [usageMode, profession] = useWatch({ control, name: ["usageMode", "profession"] });
+  const usageModeField = register("usageMode", {
+    onChange: () => saveProfile.reset(),
+  });
+  const hasProfessionError = Boolean(formState.errors.profession);
+  const hasSaveError = usageMode === "professional" && saveProfile.isError;
+  const hasError = hasProfessionError || hasSaveError;
+
+  const handleContinue = handleSubmit(
+    (selection) => {
+      if (selection.usageMode === "explore") {
+        onContinue();
+        return;
+      }
+
+      saveProfile.mutate({ profession: selection.profession }, { onSuccess: onContinue });
+    },
+    () => saveProfile.reset(),
+  );
 
   return (
     <OnboardingScreen
       title={content.title}
-      actions={<OnboardingActions form="onboarding-usage-selection" disabled={!usageMode} />}
+      actions={
+        <OnboardingActions
+          form="onboarding-usage-selection"
+          disabled={!usageMode || saveProfile.isPending}
+          continueLabel={
+            saveProfile.isPending ? accountContent.actions.saving : content.actions.continue
+          }
+        />
+      }
     >
       <form id="onboarding-usage-selection" onSubmit={handleContinue} noValidate>
-        <fieldset className="space-y-4">
+        <fieldset className="space-y-4" disabled={saveProfile.isPending}>
           <legend className="mb-4 text-muted-foreground">{content.usageDescription}</legend>
           <OnboardingCard
             className={usageMode === "explore" ? selectedCardClassName : undefined}
@@ -53,7 +82,6 @@ export function UsageSelectionScreen({ form, onContinue }: Props) {
                 checked={usageMode === "explore"}
                 onChange={(event) => {
                   void usageModeField.onChange(event);
-                  setValue("profession", null);
                   clearErrors("profession");
                 }}
                 className="mt-1 size-4 shrink-0 accent-green-600 dark:accent-green-500"
@@ -64,7 +92,10 @@ export function UsageSelectionScreen({ form, onContinue }: Props) {
           {/* TODO (#95): Define the purpose and required/optional status of profile fields before adding age or gender from the mockup. */}
           <OnboardingCard
             className={cn(
-              usageMode === "professional" && profession !== null && selectedCardClassName,
+              usageMode === "professional" &&
+                profession !== null &&
+                !hasError &&
+                selectedCardClassName,
               hasError && "border-destructive",
             )}
             contentClassName="space-y-0 p-0"
@@ -86,37 +117,41 @@ export function UsageSelectionScreen({ form, onContinue }: Props) {
                   name="profession"
                   control={control}
                   render={({ field, fieldState }) => (
-                    <Select value={field.value ?? ""} onValueChange={field.onChange}>
-                      <SelectTrigger
-                        ref={field.ref}
-                        onBlur={field.onBlur}
-                        className="w-full text-base data-[size=default]:h-12"
-                        aria-label={content.professionPlaceholder}
-                        aria-invalid={fieldState.invalid}
-                        aria-describedby={hasError ? "onboarding-profession-error" : undefined}
-                      >
-                        <SelectValue placeholder={content.professionPlaceholder} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {professionValues.map((role) => (
-                          <SelectItem
-                            key={role}
-                            value={role}
-                            className="min-h-11 py-2 text-base leading-6"
-                          >
-                            {content.professions[role]}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <ProfessionSelect
+                      ref={field.ref}
+                      value={field.value}
+                      onValueChange={(value) => {
+                        saveProfile.reset();
+                        field.onChange(value);
+                      }}
+                      onBlur={field.onBlur}
+                      disabled={saveProfile.isPending}
+                      aria-invalid={fieldState.invalid}
+                      aria-describedby={
+                        hasProfessionError
+                          ? "onboarding-profession-error"
+                          : hasSaveError
+                            ? "onboarding-save-error"
+                            : undefined
+                      }
+                    />
                   )}
                 />
-                {hasError && (
+                {hasProfessionError && (
                   <FieldError id="onboarding-profession-error" className="mt-3">
                     {content.professionError}
                   </FieldError>
                 )}
               </div>
+            )}
+            {hasSaveError && !hasProfessionError && (
+              <p
+                id="onboarding-save-error"
+                role="alert"
+                className="px-5 pb-5 text-sm text-destructive"
+              >
+                {accountContent.profile.saveError}
+              </p>
             )}
           </OnboardingCard>
         </fieldset>

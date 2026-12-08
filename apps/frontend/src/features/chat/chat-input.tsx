@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ArrowUpIcon, MicIcon } from "lucide-react";
+import { ArrowUpIcon, AudioLinesIcon, MicIcon } from "lucide-react";
 import {
   InputGroup,
   InputGroupAddon,
@@ -11,12 +11,19 @@ import { ChatActionsMenu } from "./chat-actions-menu";
 
 type ChatInputProps = {
   onSend: (text: string) => void;
+  onVoice: () => void;
   onDeleteHistory: () => Promise<void>;
   hasHistory: boolean;
   disabled?: boolean;
 };
 
-export function ChatInput({ onSend, onDeleteHistory, hasHistory, disabled }: ChatInputProps) {
+export function ChatInput({
+  onSend,
+  onVoice,
+  onDeleteHistory,
+  hasHistory,
+  disabled,
+}: ChatInputProps) {
   const [text, setText] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -37,7 +44,7 @@ export function ChatInput({ onSend, onDeleteHistory, hasHistory, disabled }: Cha
 
   return (
     <form ref={formRef} onSubmit={handleSubmit}>
-      <InputGroup>
+      <InputGroup className="bg-card dark:bg-card">
         <InputGroupTextarea
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -67,16 +74,30 @@ export function ChatInput({ onSend, onDeleteHistory, hasHistory, disabled }: Cha
           >
             <MicIcon />
           </InputGroupButton>
-          <InputGroupButton
-            type="submit"
-            size="icon-sm"
-            variant="default"
-            className="rounded-full"
-            disabled={!canSend}
-            aria-label="Abschicken"
-          >
-            <ArrowUpIcon />
-          </InputGroupButton>
+          {hasText ? (
+            <InputGroupButton
+              type="submit"
+              size="icon-sm"
+              variant="default"
+              className="rounded-full"
+              disabled={!canSend}
+              aria-label="Abschicken"
+            >
+              <ArrowUpIcon />
+            </InputGroupButton>
+          ) : (
+            <InputGroupButton
+              type="button"
+              size="icon-sm"
+              variant="default"
+              className="rounded-full bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
+              disabled={disabled}
+              onClick={onVoice}
+              aria-label="Sprachmodus starten"
+            >
+              <AudioLinesIcon />
+            </InputGroupButton>
+          )}
         </InputGroupAddon>
       </InputGroup>
     </form>

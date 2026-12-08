@@ -1,6 +1,6 @@
 import type { AppType } from "backend";
 import { hc } from "hono/client";
-import { getAccountId } from "@/features/account/account-id";
+import { accountFetch } from "@/features/account/account-fetch";
 
 // Typed client for the backend.
-export const api = hc<AppType>("/", { headers: () => ({ "X-Account-Id": getAccountId() }) });
+export const api = hc<AppType>("/", { fetch: accountFetch });
