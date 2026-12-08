@@ -1,4 +1,4 @@
-import { Link, useLocation, useRouter } from "@tanstack/react-router";
+import { Link, useCanGoBack, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import { ArrowLeft, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HelpButton } from "./help-button";
@@ -9,6 +9,13 @@ const TOP_LEVEL_PATHS = ["/", "/info", "/chat"];
 export function AppHeader() {
   const { pathname } = useLocation();
   const router = useRouter();
+  const navigate = useNavigate();
+  const canGoBack = useCanGoBack();
+
+  // A deep link has no history in the app: back would do nothing or leave it, so go home.
+  // Replace, so the browser's back on home does not return to the screen just left.
+  const back = () =>
+    canGoBack ? router.history.back() : void navigate({ to: "/", replace: true });
 
   return (
     // Own transition name: otherwise named elements (topic header) are lifted above it mid-transition.
@@ -16,12 +23,7 @@ export function AppHeader() {
       {TOP_LEVEL_PATHS.includes(pathname) ? (
         <span className="font-bold">helthTW</span>
       ) : (
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          aria-label="Zurück"
-          onClick={() => router.history.back()}
-        >
+        <Button variant="ghost" size="icon-lg" aria-label="Zurück" onClick={back}>
           <ArrowLeft />
         </Button>
       )}
