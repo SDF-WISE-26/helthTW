@@ -1,19 +1,22 @@
+import { useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DefaultChatTransport } from "ai";
 import { ChatEmpty } from "./chat-empty";
 import { ChatThread, type ChatUIMessage } from "./chat-thread";
 import { ChatInput } from "./chat-input";
+import { ChatVoiceBar } from "./chat-voice";
+import { useVoiceSession } from "./chat-voice-session";
 import { ChatError } from "@/features/chat/chat-error.tsx";
 import { ChatAiNotice } from "@/features/chat/chat-ai-notice.tsx";
 import { api } from "@/api";
-import { getAccountId } from "@/features/account/account-id";
+import { accountFetch } from "@/features/account/account-fetch";
 import { chatCatalog } from "./chat-catalog";
 import { chatHistoryQuery, deleteChatHistory } from "./chat-history";
 
 const transport = new DefaultChatTransport<ChatUIMessage>({
   api: api.api.v1.chat.$path(),
-  headers: () => ({ "X-Account-Id": getAccountId() }),
+  fetch: accountFetch,
   prepareSendMessagesRequest: ({ messages }) => ({
     // only send latest message + catalog to backend
     body: { message: messages.at(-1), catalog: chatCatalog },
@@ -38,6 +41,7 @@ export function ChatMain() {
             <ChatInput
               disabled
               onSend={() => {}}
+              onVoice={() => {}}
               onDeleteHistory={async () => {}}
               hasHistory={false}
             />
@@ -50,6 +54,7 @@ export function ChatMain() {
 
 function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) {
   const queryClient = useQueryClient();
+  const [historyIds] = useState(() => new Set(initialMessages.map((m) => m.id)));
   const { messages, setMessages, sendMessage, status, error, regenerate, clearError } =
     useChat<ChatUIMessage>({
       transport,
@@ -60,6 +65,11 @@ function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) 
       },
     });
   const busy = status === "submitted" || status === "streaming";
+
+  const voice = useVoiceSession((update) => {
+    setMessages(update);
+    queryClient.setQueryData(chatHistoryQuery.queryKey, (prev) => update(prev ?? []));
+  });
 
   async function deleteHistory() {
     await deleteChatHistory();
@@ -73,7 +83,13 @@ function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) 
       {messages.length === 0 ? (
         <ChatEmpty />
       ) : (
-        <ChatThread messages={messages} status={status} onRetry={() => regenerate()} />
+        <ChatThread
+          messages={messages}
+          historyIds={historyIds}
+          status={status}
+          voiceActive={voice.state !== "idle"}
+          onRetry={() => regenerate()}
+        />
       )}
 
       <div className="p-4">
@@ -87,12 +103,24 @@ function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) 
             onDismiss={clearError}
           />
         )}
-        <ChatInput
-          disabled={busy}
-          onSend={(text) => sendMessage({ text })}
-          onDeleteHistory={deleteHistory}
-          hasHistory={messages.length > 0}
-        />
+        {voice.error && (
+          <ChatError
+            error={voice.error}
+            onRetry={() => void voice.start()}
+            onDismiss={voice.clearError}
+          />
+        )}
+        {voice.state === "idle" ? (
+          <ChatInput
+            disabled={busy}
+            onSend={(text) => sendMessage({ text })}
+            onVoice={() => void voice.start()}
+            onDeleteHistory={deleteHistory}
+            hasHistory={messages.length > 0}
+          />
+        ) : (
+          <ChatVoiceBar state={voice.state} onStop={voice.stop} />
+        )}
       </div>
     </>
   );

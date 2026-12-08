@@ -183,7 +183,7 @@ sudo install -o root -g deploy -m 640 /dev/null /srv/helthtw/.env
 printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 32)" | sudo tee /srv/helthtw/.env >/dev/null
 
 # The backend's settings, same permissions. In the editor, add the LLM_* lines from apps/backend/.env.example
-# with real values. sudoedit keeps the API key out of the shell history.
+# with real values and HTTPS_PROXY=<proxy>, its only way to the LLM. sudoedit keeps the API key out of the shell history.
 sudo install -o root -g deploy -m 640 /dev/null /srv/helthtw/backend.env
 sudoedit /srv/helthtw/backend.env
 
@@ -205,12 +205,13 @@ sed -i 's/^flush ruleset$/table inet firewall\ndelete table inet firewall/' /tmp
 sed -i 's/^# Flush existing rules$/# Only replace this table, Docker'\''s stay/' /tmp/nft.conf
 # in this order: each line lands directly below the chain header
 sed -i '/hook forward/a\        ip saddr <htw-nets> ct status dnat accept' /tmp/nft.conf
+sed -i '/hook forward/a\        iifname "br-*" ip daddr <proxy-net> tcp dport 3128 accept' /tmp/nft.conf
 sed -i '/hook forward/a\        iifname "br-*" oifname "br-*" accept' /tmp/nft.conf
 sed -i '/hook forward/a\        ct state established,related accept' /tmp/nft.conf
-sed -i '/hook forward/a\        # Docker: replies, containers among each other, ports from the HTW network' /tmp/nft.conf
+sed -i '/hook forward/a\        # Docker: replies, containers among each other, the proxy (backend to the LLM), ports from the HTW network' /tmp/nft.conf
 sed -i '/hook output/a\        ip daddr <ops-ip> tcp dport 45876 accept' /tmp/nft.conf
 sed -i '/hook output/a\        # Beszel: the hub dials the ops-vm agent' /tmp/nft.conf
-diff /etc/nftables.conf /tmp/nft.conf            # the start, 4 lines below hook forward, 2 below hook output
+diff /etc/nftables.conf /tmp/nft.conf            # the start, 5 lines below hook forward, 2 below hook output
 sudo nft -c -f /tmp/nft.conf && echo "syntax OK"
 
 sudo cp /tmp/nft.conf /etc/nftables.conf
@@ -222,6 +223,7 @@ Then log in via SSH a second time in a new terminal. If that does not work, reve
 `sudo cp -a /etc/nftables.conf.orig /etc/nftables.conf && sudo systemctl reload nftables && sudo systemctl restart docker`
 
 - Ports 80 and 443 are only reachable from the HTW network. Which ports exist at all is defined by `compose.yml`.
+- Containers reach nothing outside but the proxy. The backend uses it for the LLM (`HTTPS_PROXY` in `backend.env`).
 - From now on, only reload nftables with `reload`, never with `restart` or `stop`. Stopping the service runs `nft flush ruleset`, after which Docker needs a `systemctl restart docker`.
 - From the prod-vm itself, `localhost:80` and `:443` do not work, because HTW's `OUTPUT` blocks the path from host to container. Check inside the container instead, see [Inspecting](#inspecting).
 
@@ -417,10 +419,6 @@ In GitHub, the runner then shows as **Idle**, with the labels `self-hosted`, `Li
 
 1. Create a release as under [Deploy and rollback](#deploy-and-rollback). Afterwards `https://<prod-host>` shows the site with a padlock, `http://` redirects there and `/api/alive_ping` responds.
 2. Reboot both VMs with `sudo reboot`. Afterwards all containers are healthy, the runner is back on Idle and `sudo nft list tables` shows all five tables.
-3. Test data, if wanted. Production has no seed, `db:seed` needs the dev tools and empties the table first.
-   ```bash
-   sudo docker exec helthtw-prod-postgres-1 psql -U helthtw -d helthtw -c "insert into users (name) values ('User1'), ('User2')"
-   ```
 
 If only one VM is replaced, its address and keys change:
 

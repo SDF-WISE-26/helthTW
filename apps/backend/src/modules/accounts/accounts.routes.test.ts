@@ -1,26 +1,38 @@
 import "dotenv/config";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vite-plus/test";
-import { accountsTable } from "../../db/schema";
+import { accountsTable, chatMessagesTable, sessionsTable } from "../../db/schema";
 
-const hasDb = !!process.env.DATABASE_URL;
-process.env.DATABASE_URL ??= "postgres://unused@localhost/unused";
+// Only run database tests against an explicitly configured test database.
+const hasDb = !!process.env.TEST_DATABASE_URL;
+process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? "postgres://unused@localhost/unused";
 const { default: app } = await import("../../app");
 const { db } = await import("../../db");
 
-const me = (id?: string, method = "GET") =>
-  app.request("/api/v1/accounts/me", { method, headers: id ? { "X-Account-Id": id } : {} });
+const me = (headers: Record<string, string> = {}, method = "GET") =>
+  app.request("/api/v1/accounts/me", { method, headers });
+const withToken = (token: string) => ({ Cookie: `__Host-session=${token}` });
+
+const patch = (token: string, profile: unknown) =>
+  app.request("/api/v1/accounts/me", {
+    method: "PATCH",
+    headers: { ...withToken(token), "Content-Type": "application/json" },
+    body: JSON.stringify(profile),
+  });
 
 describe("requireAccount", () => {
-  it("rejects requests without an account ID", async () => {
-    const res = await me();
+  it.each(["GET", "PATCH", "DELETE"])("rejects %s without a session", async (method) => {
+    const res = await me(undefined, method);
     expect(res.status).toBe(401);
     expect((await res.json()).error.code).toBe("account_required");
   });
 
-  it("rejects IDs that are not a UUID", async () => {
-    expect((await me("1 or 1=1")).status).toBe(401);
-  });
+  it.each(["GET", "PATCH", "DELETE"])(
+    "ignores the old X-Account-Id header for %s",
+    async (method) => {
+      expect((await me({ "X-Account-Id": crypto.randomUUID() }, method)).status).toBe(401);
+    },
+  );
 
   it("answers unknown routes in the error format", async () => {
     const res = await app.request("/api/v1/nope");
@@ -30,24 +42,110 @@ describe("requireAccount", () => {
 });
 
 describe.skipIf(!hasDb)("account in the database", () => {
-  const id = crypto.randomUUID();
+  let token = "";
+  let id = "";
 
-  afterAll(() => db.$client.end());
+  afterAll(async () => {
+    try {
+      await db.delete(accountsTable).where(eq(accountsTable.id, id));
+    } finally {
+      await db.$client.end();
+    }
+  });
 
-  it("creates the account on the first request", async () => {
-    const res = await me(id);
+  it("creates an account and sets an httpOnly session cookie", async () => {
+    const res = await app.request("/api/v1/accounts", { method: "POST" });
+    expect(res.status).toBe(201);
+    const cookie = res.headers.get("set-cookie") ?? "";
+    expect(cookie).toMatch(/^__Host-session=[\w-]{43};/);
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie).toContain("Secure");
+    expect(cookie).toContain("SameSite=Strict");
+    token = cookie.split(/[=;]/)[1];
+  });
+
+  it("signs in with the cookie", async () => {
+    const res = await me(withToken(token));
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ id });
-    expect(await db.select().from(accountsTable).where(eq(accountsTable.id, id))).toHaveLength(1);
+    id = (await res.json()).id;
+    expect(id).toMatch(/^[0-9a-f-]{36}$/);
   });
 
-  it("does not create a second account for the same ID", async () => {
-    await me(id);
-    expect(await db.select().from(accountsTable).where(eq(accountsTable.id, id))).toHaveLength(1);
+  it("keeps the account when called again with a live session", async () => {
+    const res = await app.request("/api/v1/accounts", {
+      method: "POST",
+      headers: withToken(token),
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("set-cookie")).toBeNull();
+    expect((await (await me(withToken(token))).json()).id).toBe(id);
   });
 
-  it("deletes the account and leaves no rows for its ID in any table", async () => {
-    expect((await me(id, "DELETE")).status).toBe(204);
+  it.each(["fire_service", "police"] as const)(
+    "persists the profession %s through PATCH /me",
+    async (profession) => {
+      const res = await patch(token, { profession });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ id, profession });
+      expect(await (await me(withToken(token))).json()).toMatchObject({ id, profession });
+      expect(await db.select().from(accountsTable).where(eq(accountsTable.id, id))).toMatchObject([
+        { id, profession },
+      ]);
+    },
+  );
+
+  it("clears a saved profession through PATCH /me", async () => {
+    expect((await patch(token, { profession: "fire_service" })).status).toBe(200);
+
+    const res = await patch(token, { profession: null });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ id, profession: null });
+    expect(await db.select().from(accountsTable).where(eq(accountsTable.id, id))).toMatchObject([
+      { id, profession: null },
+    ]);
+  });
+
+  it.each([
+    { name: "unknown profession", profile: { profession: "unknown" } },
+    { name: "missing profession", profile: {} },
+    { name: "extra account ID", profile: { profession: "police", accountId: crypto.randomUUID() } },
+  ])("rejects PATCH /me with $name without changing the saved profession", async ({ profile }) => {
+    expect((await patch(token, { profession: "fire_service" })).status).toBe(200);
+
+    const res = await patch(token, profile);
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe("invalid_request");
+    expect(await db.select().from(accountsTable).where(eq(accountsTable.id, id))).toMatchObject([
+      { id, profession: "fire_service" },
+    ]);
+  });
+
+  it("stores only the hash of the token", async () => {
+    const rows = await db.select().from(sessionsTable).where(eq(sessionsTable.accountId, id));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].tokenHash).not.toContain(token);
+  });
+
+  it.each(["GET", "PATCH", "DELETE"])(
+    "rejects %s with a foreign token or the account ID used as token",
+    async (method) => {
+      expect((await me(withToken("x".repeat(43)), method)).status).toBe(401);
+      expect((await me(withToken(id), method)).status).toBe(401);
+    },
+  );
+
+  it("deletes the account, clears the cookie and leaves no rows for its ID in any table", async () => {
+    await db.insert(chatMessagesTable).values({
+      id: crypto.randomUUID(),
+      accountId: id,
+      role: "user",
+      parts: [{ type: "text", text: "Account deletion test" }],
+    });
+
+    const res = await me(withToken(token), "DELETE");
+    expect(res.status).toBe(204);
+    expect(res.headers.get("set-cookie")).toMatch(/^__Host-session=;.*Max-Age=0/);
+    expect((await me(withToken(token))).status).toBe(401);
     expect(await db.select().from(accountsTable).where(eq(accountsTable.id, id))).toHaveLength(0);
 
     // Also covers tables added later, as long as they name their column account_id.

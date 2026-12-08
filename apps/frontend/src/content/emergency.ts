@@ -6,6 +6,12 @@ export const emergencyContent = {
 
   contactsTitle: "Wichtige Kontakte",
 
+  chatNotice: {
+    title: "Bitte hol dir jetzt Hilfe",
+    text: "Was du schreibst, klingt sehr ernst. Hier findest du Menschen, die dir sofort weiterhelfen können.",
+    button: "Hilfe anzeigen",
+  },
+
   contacts: [
     {
       name: "Notruf",
