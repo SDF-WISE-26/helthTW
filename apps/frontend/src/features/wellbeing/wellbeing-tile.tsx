@@ -12,7 +12,7 @@ export function WellbeingTile() {
       <span className="text-caption font-semibold tracking-wide uppercase opacity-80">
         Wellbeing Score
       </span>
-      <span className="text-card-title">Hier siehst du bald, wie es dir geht.</span>
+      <span className="text-card-title">Kommt bald</span>
       <span className="mt-auto inline-flex items-center gap-1.5 text-label">
         Ansehen
         <ArrowRight aria-hidden="true" className="size-4" />

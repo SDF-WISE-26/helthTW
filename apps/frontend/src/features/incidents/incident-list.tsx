@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { incidentsContent } from "@/content/incidents";
 import { IncidentRows } from "./incident-row";
-import { isActive, useIncidents, type Incident } from "./incident-queries";
+import { useIncidents, type Incident } from "./incident-queries";
 import { RecordIncidentButton } from "./record-incident-button";
 
 const content = incidentsContent.list;
@@ -47,7 +47,8 @@ function IncidentListBody() {
     );
   }
 
-  if (incidents.data.length === 0) {
+  const { all, active, closed } = incidents.data;
+  if (all.length === 0) {
     return (
       <>
         <p className="text-muted-foreground">{content.empty}</p>
@@ -55,10 +56,6 @@ function IncidentListBody() {
       </>
     );
   }
-
-  // Already in order from the backend: active first, then newest first.
-  const active = incidents.data.filter(isActive);
-  const closed = incidents.data.filter((incident) => !isActive(incident));
 
   return (
     <Accordion type="single" collapsible defaultValue="active" className="gap-3">
