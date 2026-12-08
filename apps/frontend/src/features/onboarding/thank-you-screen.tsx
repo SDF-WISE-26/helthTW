@@ -13,7 +13,7 @@ export function ThankYouScreen({ onContinue }: Props) {
       description={content.thankYou.description}
       actions={
         <div className="flex flex-col gap-4">
-          <InstallHint dismissible />
+          <InstallHint />
           <OnboardingActions onContinue={onContinue} continueLabel={content.actions.start} />
         </div>
       }
