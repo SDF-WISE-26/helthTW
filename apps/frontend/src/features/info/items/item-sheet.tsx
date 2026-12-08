@@ -9,7 +9,7 @@ import {
   DrawerFooter,
   DrawerTitle,
 } from "@/components/ui/drawer.tsx";
-import { ArticleContent } from "./article-content.tsx";
+import { ArticleBody } from "./article-body.tsx";
 import { content } from "../content.ts";
 import type { ContentItem } from "../content.ts";
 import { useCloseItem } from "./item-link.ts";
@@ -66,7 +66,7 @@ export function ItemDetails({ item }: { item: ContentItem }) {
         {/* An article is read right in the sheet, which grows to almost full height and scrolls. */}
         {item.kind === "article" && (
           <div className="mt-3">
-            <ArticleContent markdown={item.body} />
+            <ArticleBody markdown={item.body} />
           </div>
         )}
       </DrawerBody>
