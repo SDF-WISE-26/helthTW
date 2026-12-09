@@ -69,7 +69,7 @@ export const devicesQuery = queryOptions({
   queryFn: async () => {
     const res = await api.api.v1.accounts.me.devices.$get();
     if (!res.ok) throw new Error(`Loading devices failed: ${res.status}`);
-    return res.json();
+    return (await res.json()).items;
   },
 });
 
