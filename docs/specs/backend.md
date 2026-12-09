@@ -13,7 +13,7 @@ Contract of the REST API between backend and frontend.
 
 - Fields in camelCase, times as ISO 8601 in UTC.
 - Single object directly: `{ "id": 1, "mood": 3 }`.
-- Lists always as `{ "items": [...] }`, so pagination can be added without breaking anything.
+- Lists always as `{ "items": [...] }`, so fields like a cursor can be added later without breaking installed clients that still run an older frontend.
 - Errors always as `{ "error": { "code", "message", "details" } }`. `code` is stable and meant for the frontend, `message` for developers, `details` is optional.
 
 | Status | Meaning                          |
