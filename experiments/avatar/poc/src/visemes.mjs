@@ -48,9 +48,10 @@ function joinEqual(segments) {
 const VOWEL_GROUPS = /äu|eu|au|ei|ai|ie|aa|ee|oo|[aeiouäöüy]/g;
 const MARGIN_MS = 20;
 
-// Azure has no ü/ö shapes of its own. Uses the written word to set F (ü) or E (ö) on the
-// matching vowel viseme. Returns new events; the input is not changed.
-export function applyWordRules(events, words) {
+// Azure has no ü/ö shapes of its own, and sends short u as ID 4 like e. Uses the written word
+// to set F (ü, u) or E (ö) on the matching vowel viseme.
+// Returns new events; the input is not changed.
+export function applyWordRules(events, words, { umlauts = true, u = true } = {}) {
   const out = events.map((e) => ({ ...e }));
   words = (Array.isArray(words) ? words : []).filter(
     (w) => w && typeof w.text === "string" && Number.isFinite(w.ms) && Number.isFinite(w.endMs),
@@ -59,27 +60,38 @@ export function applyWordRules(events, words) {
     words.findIndex((w) => e.ms >= w.ms - MARGIN_MS && e.ms < w.endMs + MARGIN_MS),
   );
   words.forEach((word, w) => {
-    const text = word.text.toLowerCase();
-    if (!/[üö]/.test(text)) return;
+    // The u of qu is a consonant (kv), not a vowel group.
+    const text = word.text.toLowerCase().replaceAll("qu", "q");
+    const targets = { ...(umlauts && { ü: "F", ö: "E" }), ...(u && { u: "F" }) };
+    if (![...text].some((c) => c in targets)) return;
     const vowels = out
       .filter((_, i) => owner[i] === w && out[i].id >= 1 && out[i].id <= 11)
       .toSorted((a, b) => a.ms - b.ms);
     (text.match(VOWEL_GROUPS) ?? []).forEach((group, k) => {
-      if (k < vowels.length && (group === "ü" || group === "ö")) {
-        vowels[k].shape = group === "ü" ? "F" : "E";
-      }
+      if (k < vowels.length && group in targets) vowels[k].shape = targets[group];
     });
   });
   return out;
 }
 
+// Diphthong IDs as two shapes (Rhubarb Lip Sync): [first, second, below this length first is C].
+const DIPHTHONGS = { 9: ["D", "E", 300], 10: ["E", "B", 0], 11: ["D", "B", 200] };
+
+// options: iAsB (default false), diphthongs (split 9/10/11 at 60 %, default true).
 export function buildTimeline(events, durationMs, options = {}) {
   const kept = events.filter((e) => e.ms < durationMs).toSorted((a, b) => a.ms - b.ms);
-  const sorted = kept.map((e, i) => ({
-    shape: e.shape ?? shapeForViseme(e.id, options),
-    start: e.ms,
-    end: i + 1 < kept.length ? kept[i + 1].ms : durationMs,
-  }));
+  const sorted = kept.flatMap((e, i) => {
+    const start = e.ms;
+    const end = i + 1 < kept.length ? kept[i + 1].ms : durationMs;
+    const split = options.diphthongs !== false && !e.shape ? DIPHTHONGS[e.id] : undefined;
+    if (!split) return [{ shape: e.shape ?? shapeForViseme(e.id, options), start, end }];
+    const [first, second, shortMs] = split;
+    const mid = start + Math.round((end - start) * 0.6);
+    return [
+      { shape: end - start < shortMs ? "C" : first, start, end: mid },
+      { shape: second, start: mid, end },
+    ];
+  });
 
   let segments = joinEqual(sorted);
   for (;;) {

@@ -10,6 +10,7 @@ const SENTENCES = [
   "Über München fliegen Möwen.",
   "Pfeif auf die Pflicht.",
   "Ich höre dir zu.",
+  "Und auch meine Mutter ist heute zu Haus.",
 ];
 const MUTE = new URLSearchParams(location.search).get("mute") === "1";
 
@@ -291,9 +292,15 @@ async function play(data) {
   const buf = await ctx.decodeAudioData(bytes.buffer);
   // The user may have switched to Manuell while decoding.
   if (mode !== "live") return false;
-  events = $("rule-round").checked ? applyWordRules(data.visemes, data.words ?? []) : data.visemes;
+  events = applyWordRules(data.visemes, data.words ?? [], {
+    umlauts: $("rule-round").checked,
+    u: $("rule-u").checked,
+  });
   durationMs = data.durationMs;
-  timeline = buildTimeline(events, durationMs, { iAsB: $("rule-i").checked });
+  timeline = buildTimeline(events, durationMs, {
+    iAsB: $("rule-i").checked,
+    diphthongs: $("rule-diph").checked,
+  });
   drawStrip();
 
   const source = ctx.createBufferSource();

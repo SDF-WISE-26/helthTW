@@ -239,3 +239,17 @@ Measured with the real services: Azure Speech (F0, `germanywestcentral`, voice S
   - Mood ✓.
   - The user found it "looks good".
   - The contract is unchanged, apart from `words` in the server response.
+
+## Comparison with open-source lip sync (2026-12-07)
+
+The shape names follow the Hanna-Barbera / Rhubarb standard. The Azure-to-shape table and the drawings were our own. They were compared against [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync) (`animationRules.cpp`, README), [TalkingHead](https://github.com/met4citizen/TalkingHead) (its Azure map and `lipsync-de.mjs`, which is AI-assisted and weak), and Azure's real IDs for German test words.
+
+Deviations, tried as toggles under "Regeln" and compared by eye (2026-12-09):
+
+- **Adopted, now the default: kurzes u rund.** Short u ("und", "Mutter") arrives as ID 4 like e. The word rule sets F, like ü.
+- **Adopted, now the default: ei/au in zwei Teilen.** Azure sends one ID per diphthong. Rhubarb splits at 60 %: ai D → B, au D → E, oi E → B, with C first when short (ai under 200 ms, au under 300 ms).
+- **Rejected: a smaller E.** Rhubarb's E is "slightly rounded" and no more open than C. Ours is 26 × 30, C is 19 tall. A 28 × 18 oval was not better.
+- **Rejected: stretching short shapes to 70 ms** (Rhubarb's minimum, borrowing time from a longer neighbour) was not better. A plain 70 ms minimum was worse: it deleted short vowels ("zu", "heute").
+- **Rejected again: i schmal.** Rhubarb and Preston Blair put i on B. The first test used the old grin B. With the redrawn B, C was still preferred. The toggle stays.
+
+Not adopted: Rhubarb's context-dependent consonants (closest shape to the neighbours), because borrowing from neighbours looked worse here. Not yet tried: l as H only when long (in Rhubarb, an l under 200 ms follows its neighbours), and h taking the next vowel's shape.

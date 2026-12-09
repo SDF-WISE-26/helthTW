@@ -461,3 +461,156 @@ describe("Ich höre dir zu.", () => {
     expect(at(1218)).toBe("F"); // u
   });
 });
+
+// ---- Rules from the comparison with Rhubarb Lip Sync (2026-12-07), defaults since 2026-12-09 ----
+
+describe("applyWordRules u option (short u)", () => {
+  // Real Azure de-DE: short u arrives as ID 4, the same ID as e.
+  it("sets F on the u vowel by default, and not with u: false", () => {
+    const und = ev([
+      [0, 0],
+      [4, 50],
+      [19, 188],
+    ]);
+    const words = [{ text: "Und", ms: 40, endMs: 400 }];
+    expect(applyWordRules(und, words)[1].shape).toBe("F");
+    expect(applyWordRules(und, words, { u: false })[1].shape).toBeUndefined();
+  });
+
+  it("only changes the u group of Mutter, not the -er", () => {
+    const out = applyWordRules(
+      ev([
+        [21, 0],
+        [4, 100],
+        [19, 163],
+        [4, 288],
+      ]),
+      [{ text: "Mutter", ms: 0, endMs: 400 }],
+    );
+    expect(out.map((e) => e.shape)).toEqual([undefined, "F", undefined, undefined]);
+  });
+
+  it("leaves au and eu alone", () => {
+    const out = applyWordRules(
+      ev([
+        [12, 0],
+        [9, 100],
+        [15, 263],
+      ]),
+      [{ text: "Haus", ms: 0, endMs: 300 }],
+    );
+    expect(out[1].shape).toBeUndefined();
+  });
+
+  it("does not count the u of qu as a vowel", () => {
+    const out = applyWordRules(
+      ev([
+        [20, 0],
+        [4, 100],
+        [14, 200],
+        [1, 300],
+      ]),
+      [{ text: "Quelle", ms: 0, endMs: 400 }],
+    );
+    expect(out.map((e) => e.shape)).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
+  it("skips ü and ö with umlauts: false", () => {
+    const out = applyWordRules(
+      ev([
+        [16, 0],
+        [1, 100],
+      ]),
+      [{ text: "Schön", ms: 0, endMs: 250 }],
+      { umlauts: false },
+    );
+    expect(out[1].shape).toBeUndefined();
+  });
+});
+
+describe("buildTimeline diphthongs option", () => {
+  const seg = (tl) => tl.map((s) => [s.shape, s.start, s.end]);
+
+  it("can be turned off with diphthongs: false", () => {
+    const tl = buildTimeline(
+      ev([
+        [11, 0],
+        [19, 300],
+      ]),
+      400,
+      { diphthongs: false },
+    );
+    expect(seg(tl)).toEqual([
+      ["D", 0, 300],
+      ["B", 300, 400],
+    ]);
+  });
+
+  it("splits ai (11) into D then B at 60 %", () => {
+    const tl = buildTimeline(
+      ev([
+        [11, 0],
+        [19, 300],
+      ]),
+      400,
+    );
+    expect(seg(tl)).toEqual([
+      ["D", 0, 180],
+      ["B", 180, 400],
+    ]);
+  });
+
+  it("starts a short ai (under 200 ms) with C", () => {
+    const tl = buildTimeline(
+      ev([
+        [11, 0],
+        [15, 150],
+      ]),
+      300,
+    );
+    expect(seg(tl)).toEqual([
+      ["C", 0, 90],
+      ["B", 90, 300],
+    ]);
+  });
+
+  it("splits au (9) into D then E, C first under 300 ms", () => {
+    const long = buildTimeline(
+      ev([
+        [9, 0],
+        [15, 400],
+      ]),
+      500,
+    );
+    expect(seg(long)).toEqual([
+      ["D", 0, 240],
+      ["E", 240, 400],
+      ["B", 400, 500],
+    ]);
+    const short = buildTimeline(
+      ev([
+        [9, 0],
+        [15, 250],
+      ]),
+      350,
+    );
+    expect(seg(short)).toEqual([
+      ["C", 0, 150],
+      ["E", 150, 250],
+      ["B", 250, 350],
+    ]);
+  });
+
+  it("splits oi (10) into E then B", () => {
+    const tl = buildTimeline(ev([[10, 0]]), 200, {});
+    expect(seg(tl)).toEqual([
+      ["E", 0, 120],
+      ["B", 120, 200],
+    ]);
+  });
+
+  it("keeps an event with a shape override whole", () => {
+    const tl = buildTimeline([{ id: 11, ms: 0, shape: "E" }], 300, {});
+    expect(seg(tl)).toEqual([["E", 0, 300]]);
+  });
+});
