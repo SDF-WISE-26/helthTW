@@ -79,7 +79,11 @@ describe.skipIf(!hasDb)("account in the database", () => {
   it("lists devices and removes another one, but not the current one", async () => {
     const other = await createSession(db, id, "Laptop");
     const devices = async () =>
-      (await app.request("/api/v1/accounts/me/devices", { headers: withToken(token) })).json();
+      (
+        await (
+          await app.request("/api/v1/accounts/me/devices", { headers: withToken(token) })
+        ).json()
+      ).items;
     const list = await devices();
     expect(list).toHaveLength(2);
     const current = list.find((d: { current: boolean }) => d.current);

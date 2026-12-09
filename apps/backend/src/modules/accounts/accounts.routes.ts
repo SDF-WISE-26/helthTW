@@ -28,7 +28,7 @@ export const accountsRoutes = new Hono()
     return c.body(null, 204);
   })
   .get("/me/devices", requireAccount, async (c) =>
-    c.json(await listDevices(c.get("accountId"), c.get("sessionId")), 200),
+    c.json({ items: await listDevices(c.get("accountId"), c.get("sessionId")) }, 200),
   )
   // The own device leaves via "Delete all data", not here.
   .delete(
