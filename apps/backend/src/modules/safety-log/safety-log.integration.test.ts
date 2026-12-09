@@ -5,6 +5,8 @@ import { describe, expect, it } from "vite-plus/test";
 // Only execute against an explicitly configured test database.
 // No database modules are imported during ordinary unit test runs.
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
+// Before db is imported, so the test never writes into the dev database.
+if (testDatabaseUrl) process.env.DATABASE_URL = testDatabaseUrl;
 
 describe.skipIf(!testDatabaseUrl)("Safety Log Database Integration", () => {
   it("saves an event and deletes it with its account", async () => {

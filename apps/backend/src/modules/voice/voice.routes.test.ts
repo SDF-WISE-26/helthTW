@@ -9,6 +9,10 @@ import { VOICE_AGENT_NAME } from "./voice.constants";
 // Only run database tests against an explicitly configured test database.
 const hasDb = !!process.env.TEST_DATABASE_URL;
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? "postgres://unused@localhost/unused";
+// Tokens are signed locally, so dummy credentials are enough when no real ones are set.
+process.env.LIVEKIT_URL ??= "wss://livekit.invalid";
+process.env.LIVEKIT_API_KEY ??= "test-key";
+process.env.LIVEKIT_API_SECRET ??= "test-secret-at-least-32-characters-long";
 const { default: app } = await import("../../app");
 const { db } = await import("../../db");
 const { env } = await import("../../lib/env");
