@@ -8,6 +8,7 @@ const hasDb = !!process.env.TEST_DATABASE_URL;
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? "postgres://unused@localhost/unused";
 const { default: app } = await import("../../app");
 const { db } = await import("../../db");
+const { createSession } = await import("./accounts.service");
 
 const me = (headers: Record<string, string> = {}, method = "GET") =>
   app.request("/api/v1/accounts/me", { method, headers });
@@ -133,6 +134,39 @@ describe.skipIf(!hasDb)("account in the database", () => {
       expect((await me(withToken(id), method)).status).toBe(401);
     },
   );
+
+  it("lists devices and removes another one, but not the current one", async () => {
+    const other = await createSession(db, id, "Laptop");
+    const devices = async () =>
+      (
+        await (
+          await app.request("/api/v1/accounts/me/devices", { headers: withToken(token) })
+        ).json()
+      ).items;
+    const list = await devices();
+    expect(list).toHaveLength(2);
+    const current = list.find((d: { current: boolean }) => d.current);
+    const laptop = list.find((d: { userAgent: string }) => d.userAgent === "Laptop");
+
+    const remove = (deviceId: string) =>
+      app.request(`/api/v1/accounts/me/devices/${deviceId}`, {
+        method: "DELETE",
+        headers: withToken(token),
+      });
+    expect((await remove(current.id)).status).toBe(400);
+    expect((await remove(crypto.randomUUID())).status).toBe(404);
+    const stranger = (await app.request("/api/v1/accounts", { method: "POST" })).headers
+      .get("set-cookie")!
+      .split(/[=;]/)[1];
+    const foreign = await app.request(`/api/v1/accounts/me/devices/${laptop.id}`, {
+      method: "DELETE",
+      headers: withToken(stranger),
+    });
+    expect(foreign.status).toBe(404);
+    expect((await remove(laptop.id)).status).toBe(204);
+    expect((await me(withToken(other))).status).toBe(401);
+    expect(await devices()).toHaveLength(1);
+  });
 
   it("deletes the account, clears the cookie and leaves no rows for its ID in any table", async () => {
     await db.insert(chatMessagesTable).values({
