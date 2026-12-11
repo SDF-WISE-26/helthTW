@@ -35,7 +35,7 @@ export function ProfileDrawer() {
         aria-describedby={undefined}
       >
         <DrawerHeader className="shrink-0 px-6 pt-6">
-          <DrawerTitle className="text-left text-2xl font-bold">
+          <DrawerTitle className="text-left text-2xl font-semibold">
             {content.profile.title}
           </DrawerTitle>
         </DrawerHeader>

@@ -43,7 +43,7 @@ export function InstallHint({ iosOnly = false, dismissible = false }: InstallHin
         <Button
           type="button"
           variant="ghost"
-          className="h-auto min-h-20 w-full justify-start gap-3 rounded-2xl bg-card p-4 text-left text-card-foreground ring-1 ring-foreground/5 whitespace-normal"
+          className="h-auto min-h-20 w-full justify-start gap-3 rounded-xl bg-card p-4 text-left text-card-foreground ring-1 ring-foreground/5 whitespace-normal"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
             <Smartphone aria-hidden="true" className="size-5" />
