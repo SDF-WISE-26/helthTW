@@ -15,12 +15,12 @@ export function TutorialScreen({ onContinue }: Props) {
     >
       {/* TODO (#95): Implement an animated, interactive tutorial demonstrating how to use the chat. */}
       <OnboardingCard>
-        <h2 className="text-base leading-6 font-semibold">{tutorial.chatTitle}</h2>
+        <h2 className="text-base font-medium">{tutorial.chatTitle}</h2>
         <p>{tutorial.chatDescription}</p>
       </OnboardingCard>
       {/* TODO (#95): Implement an animated, interactive tutorial demonstrating how to complete questionnaires. */}
       <OnboardingCard>
-        <h2 className="text-base leading-6 font-semibold">{tutorial.questionnaireTitle}</h2>
+        <h2 className="text-base font-medium">{tutorial.questionnaireTitle}</h2>
         <p>{tutorial.questionnaireDescription}</p>
       </OnboardingCard>
     </OnboardingScreen>

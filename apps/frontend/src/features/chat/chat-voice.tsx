@@ -20,10 +20,7 @@ export function ChatVoiceBar({
   return (
     <div className="flex items-center gap-3 rounded-xl border border-input bg-card p-3">
       <AudioLinesIcon
-        className={cn(
-          "size-5 text-blue-600 dark:text-blue-400",
-          state !== "connecting" && "animate-pulse",
-        )}
+        className={cn("size-5 text-primary", state !== "connecting" && "animate-pulse")}
       />
       <span role="status" className="flex-1 text-sm">
         {LABELS[state]}

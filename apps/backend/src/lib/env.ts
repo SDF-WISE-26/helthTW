@@ -7,6 +7,8 @@ const envSchema = z.object({
   LLM_MODEL: z.string().min(1),
   DATABASE_URL: z.string().min(1),
   PORT: z.coerce.number().int().positive().default(3000),
+  // Where the app runs, e.g. https://helthtw.example. Passkeys are bound to its host name.
+  WEBAUTHN_ORIGIN: z.url(),
 
   // Voice, optional: without them the session route answers 503 and the worker does not start.
   LIVEKIT_URL: z.url().optional(),

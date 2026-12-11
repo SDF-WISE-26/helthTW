@@ -8,15 +8,17 @@
     "build": "content-collections build && tsc -b && vp build",
     "content": "content-collections build",
     "lint": "vp lint",
+    "check:ui": "node scripts/check-ui.ts",
     "preview": "vp preview",
     "generate-pwa-assets": "pwa-assets-generator"
   },
   "dependencies": {
     "@ai-sdk/react": "catalog:",
-    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/geist": "catalog:",
     "@helthtw/shared": "workspace:*",
     "@hookform/resolvers": "catalog:",
     "@shadcn/react": "catalog:",
+    "@simplewebauthn/browser": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-query-devtools": "catalog:",
     "@tanstack/react-router": "catalog:",

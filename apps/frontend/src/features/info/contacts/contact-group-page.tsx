@@ -19,7 +19,10 @@ export function ContactGroupPage({ categoryId }: { categoryId: string }) {
         style={groupTransition(category.id, "card")}
         className={cn(coverHeader, groupSurface)}
       >
-        <h1 style={groupTransition(category.id, "title")} className="text-title">
+        <h1
+          style={groupTransition(category.id, "title")}
+          className="font-heading text-2xl font-semibold"
+        >
           {category.label}
         </h1>
         <ContactWays contacts={contacts} style={groupTransition(category.id, "meta")} />

@@ -3,6 +3,8 @@ import { accountProfileSchema, type AccountProfile } from "@helthtw/shared/accou
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
+import { UserRound } from "lucide-react";
+import { ListRowButton } from "@/components/patterns/list-row";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -26,14 +28,14 @@ export function ProfileDrawer() {
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
-        <Button variant="outline">{content.profile.title}</Button>
+        <ListRowButton icon={UserRound} title={content.profile.title} />
       </DrawerTrigger>
       <DrawerContent
         className="h-[90dvh] bg-background data-[vaul-drawer-direction=bottom]:max-h-[90dvh]"
         aria-describedby={undefined}
       >
         <DrawerHeader className="shrink-0 px-6 pt-6">
-          <DrawerTitle className="text-left text-2xl font-bold">
+          <DrawerTitle className="text-left text-2xl font-semibold">
             {content.profile.title}
           </DrawerTitle>
         </DrawerHeader>

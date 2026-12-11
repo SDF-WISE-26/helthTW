@@ -99,7 +99,7 @@ function DrawerTitle({ className, ...props }: React.ComponentProps<typeof Drawer
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
-      className={cn("font-heading text-card-title text-foreground", className)}
+      className={cn("font-heading text-lg font-semibold text-foreground", className)}
       {...props}
     />
   );
@@ -112,7 +112,7 @@ function DrawerDescription({
   return (
     <DrawerPrimitive.Description
       data-slot="drawer-description"
-      className={cn("text-body text-foreground", className)}
+      className={cn("text-base text-foreground", className)}
       {...props}
     />
   );

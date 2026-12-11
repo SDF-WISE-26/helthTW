@@ -7,9 +7,7 @@ export function HelpButton() {
   return (
     <Drawer>
       <DrawerTrigger asChild>
-        <Button size="lg" className="bg-destructive font-bold text-white hover:bg-destructive/90">
-          Hilfe
-        </Button>
+        <Button variant="emergency">Hilfe</Button>
       </DrawerTrigger>
 
       <DrawerContent>
