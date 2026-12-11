@@ -45,6 +45,9 @@ export default defineConfig({
       LLM_API_KEY: "test-key",
       LLM_MODEL: "test-model",
       WEBAUTHN_ORIGIN: "http://localhost:5173",
+      LIVEKIT_URL: "wss://livekit.test",
+      LIVEKIT_API_KEY: "test-livekit-key",
+      LIVEKIT_API_SECRET: "test-livekit-secret-at-least-32-chars",
     },
   },
 });

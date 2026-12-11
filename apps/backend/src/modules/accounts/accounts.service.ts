@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, exists, or } from "drizzle-orm";
+import type { AccountProfile } from "@helthtw/shared/accounts";
 import { db } from "../../db";
 import {
   accountsTable,
@@ -13,6 +14,7 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 const publicFields = {
   id: accountsTable.id,
+  profession: accountsTable.profession,
   createdAt: accountsTable.createdAt,
 };
 
@@ -77,6 +79,15 @@ export async function hasData(id: string) {
     );
   return !!row;
 }
+
+export const updateAccount = async (id: string, profile: AccountProfile) => {
+  const [account] = await db
+    .update(accountsTable)
+    .set({ profession: profile.profession })
+    .where(eq(accountsTable.id, id))
+    .returning(publicFields);
+  return account;
+};
 
 // Sessions and account data in other tables go with it via onDelete: "cascade".
 export const deleteAccount = (id: string, tx: Tx | typeof db = db) =>

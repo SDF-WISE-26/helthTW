@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from "./routes/__root"
 import { Route as TabsRouteImport } from "./routes/_tabs"
-import { Route as InstallRouteImport } from "./routes/install"
 import { Route as OnboardingRouteImport } from "./routes/onboarding"
 import { Route as SettingsRouteImport } from "./routes/settings"
 import { Route as TabsIndexRouteImport } from "./routes/_tabs/index"
@@ -25,11 +24,6 @@ import { Route as TabsInfoContactsCategoryRouteImport } from "./routes/_tabs/inf
 
 const TabsRoute = TabsRouteImport.update({
   id: "/_tabs",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InstallRoute = InstallRouteImport.update({
-  id: "/install",
-  path: "/install",
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -92,7 +86,6 @@ const TabsInfoContactsCategoryRoute =
 
 export interface FileRoutesByFullPath {
   "/": typeof TabsIndexRoute
-  "/install": typeof InstallRoute
   "/onboarding": typeof OnboardingRoute
   "/settings": typeof SettingsRoute
   "/chat": typeof TabsChatRoute
@@ -105,7 +98,6 @@ export interface FileRoutesByFullPath {
   "/info/contacts/$category": typeof TabsInfoContactsCategoryRoute
 }
 export interface FileRoutesByTo {
-  "/install": typeof InstallRoute
   "/onboarding": typeof OnboardingRoute
   "/settings": typeof SettingsRoute
   "/chat": typeof TabsChatRoute
@@ -121,7 +113,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   "/_tabs": typeof TabsRouteWithChildren
-  "/install": typeof InstallRoute
   "/onboarding": typeof OnboardingRoute
   "/settings": typeof SettingsRoute
   "/_tabs/chat": typeof TabsChatRoute
@@ -138,7 +129,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | "/"
-    | "/install"
     | "/onboarding"
     | "/settings"
     | "/chat"
@@ -151,7 +141,6 @@ export interface FileRouteTypes {
     | "/info/contacts/$category"
   fileRoutesByTo: FileRoutesByTo
   to:
-    | "/install"
     | "/onboarding"
     | "/settings"
     | "/chat"
@@ -166,7 +155,6 @@ export interface FileRouteTypes {
   id:
     | "__root__"
     | "/_tabs"
-    | "/install"
     | "/onboarding"
     | "/settings"
     | "/_tabs/chat"
@@ -182,7 +170,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   TabsRoute: typeof TabsRouteWithChildren
-  InstallRoute: typeof InstallRoute
   OnboardingRoute: typeof OnboardingRoute
   SettingsRoute: typeof SettingsRoute
   IncidentsNewRoute: typeof IncidentsNewRoute
@@ -197,13 +184,6 @@ declare module "@tanstack/react-router" {
       path: ""
       fullPath: "/"
       preLoaderRoute: typeof TabsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/install": {
-      id: "/install"
-      path: "/install"
-      fullPath: "/install"
-      preLoaderRoute: typeof InstallRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/onboarding": {
@@ -308,7 +288,6 @@ const TabsRouteWithChildren = TabsRoute._addFileChildren(TabsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   TabsRoute: TabsRouteWithChildren,
-  InstallRoute: InstallRoute,
   OnboardingRoute: OnboardingRoute,
   SettingsRoute: SettingsRoute,
   IncidentsNewRoute: IncidentsNewRoute,

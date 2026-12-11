@@ -1,22 +1,10 @@
-import type { Profession } from "@helthtw/shared/accounts";
-
 export const onboardingContent = {
   title: "Schön, dass du da bist!",
   usageDescription: "Wähle aus, wie du helthTW nutzen möchtest.",
   explore: "Ich möchte mich erst mal umschauen",
   professional: "Ich möchte die App zur Unterstützung nach belastenden Einsätzen nutzen",
-  professionPlaceholder: "Berufsgruppe auswählen",
   professionError:
     "Bitte wähle deine Berufsgruppe aus, damit wir dich bestmöglich unterstützen können.",
-  professions: {
-    first_responder: "Ersthelfer/in",
-    emergency_medical_services: "Rettungsdienst",
-    fire_service: "Feuerwehr",
-    police: "Polizei",
-    civil_protection: "Katastrophenschutz",
-    armed_forces: "Bundeswehr",
-    other: "Sonstige",
-  } satisfies Record<Profession, string>,
 
   welcome: {
     title: "Willkommen bei helthTW",
