@@ -16,16 +16,21 @@ import { ChatMarkdown } from "@/features/chat/chat-markdown.tsx";
 import { Button } from "@/components/ui/button";
 import { ChatMaterial } from "./chat-material";
 import { ChatCrisis } from "./chat-crisis";
+import { ChatBoundary } from "./chat-boundary";
 import { textOf } from "./chat-text";
 
 export type ChatUIMessage = UIMessage<unknown, UIDataTypes, ChatTools>;
 type Part = ChatUIMessage["parts"][number];
 
 const isCrisis = (p: Part) => p.type === "tool-show_crisis";
+const isBoundary = (p: Part) => p.type === "tool-show_boundary";
 
-// Tool results the chat shows: the picked material or the crisis banner. Calls still streaming show nothing yet.
+// Tool results the chat shows: the picked material, the crisis banner or the contacts of a boundary reply.
+// Calls still streaming show nothing yet.
 const isShown = (p: Part) =>
-  (p.type === "tool-show_material" || p.type === "tool-show_crisis") &&
+  (p.type === "tool-show_material" ||
+    p.type === "tool-show_crisis" ||
+    p.type === "tool-show_boundary") &&
   p.state === "output-available";
 
 function Thinking() {
@@ -81,6 +86,9 @@ function ToolResult({ part, isNew }: { part: Part; isNew: boolean }) {
   if (part.type === "tool-show_crisis" && part.state === "output-available") {
     return <ChatCrisis autoOpen={isNew} />;
   }
+  if (part.type === "tool-show_boundary" && part.state === "output-available") {
+    return <ChatBoundary signal={part.output} animate={isNew} />;
+  }
   return null;
 }
 
@@ -117,8 +125,12 @@ export function ChatThread({
               const text = textOf(m);
               // only show tool outputs for ai messages and if state === output-available
               const shown = isUser ? [] : m.parts.filter(isShown);
-              // if crisis, drop any other tool outputs so that they are not shown
-              const tools = shown.some(isCrisis) ? shown.filter(isCrisis) : shown;
+              // a crisis drops any other tool outputs, a boundary reply drops the material
+              const tools = shown.some(isCrisis)
+                ? shown.filter(isCrisis)
+                : shown.some(isBoundary)
+                  ? shown.filter(isBoundary)
+                  : shown;
               if (!isUser && !text && !tools.length) return null; // the thinking indicator covers this case
 
               const align = isUser ? "end" : "start";
@@ -126,7 +138,7 @@ export function ChatThread({
                 <MessageScrollerItem key={m.id} messageId={m.id}>
                   <Message align={align}>
                     <MessageContent>
-                      {text && (
+                      {text && !tools.some(isBoundary) && (
                         <Bubble align={align} variant={isUser ? "muted" : "default"}>
                           {isUser ? (
                             <BubbleContent className="whitespace-pre-wrap">{text}</BubbleContent>

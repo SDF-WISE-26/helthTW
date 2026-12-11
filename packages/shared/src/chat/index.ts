@@ -43,19 +43,46 @@ export const showMaterialInputSchema = z.object({
 // The ids the backend kept: only known ones, see chat.tools.ts.
 export type MaterialSelection = { itemIds: string[]; contactIds: string[] };
 
-// What the model sends when it calls show_crisis. The category is logged as safety event and is part of
-// the saved tool call, the frontend doesn't use it.
+// What the model sends when it calls show_crisis. The category is logged as safety event
+export const crisisCategories = [
+  "suicidal_tendency",
+  "self_harm",
+  "danger_to_others",
+  "acute_emergency",
+] as const;
+
 export const showCrisisInputSchema = z.object({
   category: z
-    .enum(["suicidal_tendency", "self_harm", "danger_to_others", "acute_emergency"])
+    .enum(crisisCategories)
     .describe("Die Krisenkategorie aus Abschnitt 2, die am besten passt"),
 });
 
 // The frontend opens the crisis screen when it gets this.
 export type CrisisSignal = { crisis: true };
 
+// Questions about the person's own case that the chat must not answer.
+export const boundaryCategories = ["diagnosis", "medication", "therapy"] as const;
+export type BoundaryCategory = (typeof boundaryCategories)[number];
+
+// What the model sends when it calls show_boundary.
+export const showBoundaryInputSchema = z.object({
+  category: z
+    .enum(boundaryCategories)
+    .describe("Die Kategorie aus Abschnitt 4, die am besten zur Frage der Person passt"),
+});
+
+export { chatBoundaries } from "./boundaries";
+
+// The fixed reply the backend picked. It is saved with the tool call
+export type BoundarySignal = {
+  boundary: BoundaryCategory;
+  message: string;
+  contactIds: string[];
+};
+
 // Input and output of the chat tools, as tool parts of the messages carry them.
 export type ChatTools = {
   show_material: { input: z.output<typeof showMaterialInputSchema>; output: MaterialSelection };
   show_crisis: { input: z.output<typeof showCrisisInputSchema>; output: CrisisSignal };
+  show_boundary: { input: z.output<typeof showBoundaryInputSchema>; output: BoundarySignal };
 };
