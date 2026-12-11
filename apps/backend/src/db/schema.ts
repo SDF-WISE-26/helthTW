@@ -15,12 +15,14 @@ import {
 } from "drizzle-orm/pg-core";
 import type { UIMessage } from "ai";
 // Types only: drizzle-kit must not have to load the shared package.
+import type { Profession } from "@helthtw/shared/accounts";
 import type { IncidentStepType } from "@helthtw/shared/incidents";
 import type { Answers } from "@helthtw/shared/questionnaires";
 
 // The server creates the ID. Tables with account data reference it with onDelete: "cascade".
 export const accountsTable = pgTable("accounts", {
   id: uuid().primaryKey().defaultRandom(),
+  profession: varchar({ length: 50 }).$type<Profession>(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

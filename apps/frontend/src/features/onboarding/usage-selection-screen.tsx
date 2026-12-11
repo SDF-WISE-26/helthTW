@@ -1,41 +1,68 @@
-import { Controller, useWatch } from "react-hook-form";
-import type { UseFormReturn } from "react-hook-form";
+import { useEffect } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { ChoiceCard, ChoiceGroup } from "@/components/patterns/choice";
 import { FieldError } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { accountContent } from "@/content/account";
 import { onboardingContent as content } from "@/content/onboarding";
-import { professionValues } from "@helthtw/shared/accounts";
+import { accountQuery, useUpdateAccount } from "@/features/account/account";
+import { ProfessionSelect } from "@/features/account/profession-select";
 import { OnboardingActions, OnboardingScreen } from "./onboarding-layout";
-import type { UsageSelection } from "./usage-selection-form";
+import { usageSelectionSchema, type UsageSelection } from "./usage-selection-form";
 
 type Props = {
-  form: UseFormReturn<UsageSelection>;
   onContinue: () => void;
 };
 
-export function UsageSelectionScreen({ form, onContinue }: Props) {
-  const { control, handleSubmit, setValue, clearErrors, formState } = form;
-  const usageMode = useWatch({ control, name: "usageMode" });
-  const hasError = Boolean(formState.errors.profession);
-
-  const handleContinue = handleSubmit(() => {
-    // TODO (#95): Submit the validated profession once backend profile persistence is available.
-    onContinue();
+export function UsageSelectionScreen({ onContinue }: Props) {
+  const { data: account } = useQuery(accountQuery);
+  const saveProfile = useUpdateAccount();
+  const form = useForm<UsageSelection>({
+    resolver: zodResolver(usageSelectionSchema),
+    defaultValues: {
+      profession: account?.profession ?? null,
+    },
   });
+  const { control, handleSubmit, setValue, clearErrors, formState, getValues } = form;
+
+  useEffect(() => {
+    if (!account?.profession || getValues("profession") !== null) return;
+    setValue("profession", account.profession);
+  }, [account?.profession, getValues, setValue]);
+
+  const usageMode = useWatch({ control, name: "usageMode" });
+  const hasProfessionError = Boolean(formState.errors.profession);
+  const hasSaveError = usageMode === "professional" && saveProfile.isError;
+  const hasError = hasProfessionError || hasSaveError;
+
+  const handleContinue = handleSubmit(
+    (selection) => {
+      if (selection.usageMode === "explore") {
+        onContinue();
+        return;
+      }
+
+      saveProfile.mutate({ profession: selection.profession }, { onSuccess: onContinue });
+    },
+    () => saveProfile.reset(),
+  );
 
   return (
     <OnboardingScreen
       title={content.title}
-      actions={<OnboardingActions form="onboarding-usage-selection" disabled={!usageMode} />}
+      actions={
+        <OnboardingActions
+          form="onboarding-usage-selection"
+          disabled={!usageMode || saveProfile.isPending}
+          continueLabel={
+            saveProfile.isPending ? accountContent.actions.saving : content.actions.continue
+          }
+        />
+      }
     >
       <form id="onboarding-usage-selection" onSubmit={handleContinue} noValidate>
-        <fieldset>
+        <fieldset disabled={saveProfile.isPending}>
           <legend className="mb-4 text-muted-foreground">{content.usageDescription}</legend>
           <Controller
             name="usageMode"
@@ -45,11 +72,9 @@ export function UsageSelectionScreen({ form, onContinue }: Props) {
                 name={field.name}
                 value={field.value ?? ""}
                 onValueChange={(value) => {
+                  saveProfile.reset();
                   field.onChange(value);
-                  if (value === "explore") {
-                    setValue("profession", null);
-                    clearErrors("profession");
-                  }
+                  if (value === "explore") clearErrors("profession");
                 }}
               >
                 <ChoiceCard value="explore" label={content.explore} />
@@ -59,30 +84,34 @@ export function UsageSelectionScreen({ form, onContinue }: Props) {
                     name="profession"
                     control={control}
                     render={({ field, fieldState }) => (
-                      <Select value={field.value ?? ""} onValueChange={field.onChange}>
-                        <SelectTrigger
-                          ref={field.ref}
-                          onBlur={field.onBlur}
-                          className="w-full"
-                          aria-label={content.professionPlaceholder}
-                          aria-invalid={fieldState.invalid}
-                          aria-describedby={hasError ? "onboarding-profession-error" : undefined}
-                        >
-                          <SelectValue placeholder={content.professionPlaceholder} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {professionValues.map((role) => (
-                            <SelectItem key={role} value={role}>
-                              {content.professions[role]}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <ProfessionSelect
+                        ref={field.ref}
+                        value={field.value}
+                        onValueChange={(value) => {
+                          saveProfile.reset();
+                          field.onChange(value);
+                        }}
+                        onBlur={field.onBlur}
+                        disabled={saveProfile.isPending}
+                        aria-invalid={fieldState.invalid}
+                        aria-describedby={
+                          hasProfessionError
+                            ? "onboarding-profession-error"
+                            : hasSaveError
+                              ? "onboarding-save-error"
+                              : undefined
+                        }
+                      />
                     )}
                   />
-                  {hasError && (
+                  {hasProfessionError && (
                     <FieldError id="onboarding-profession-error" className="mt-3">
                       {content.professionError}
+                    </FieldError>
+                  )}
+                  {hasSaveError && !hasProfessionError && (
+                    <FieldError id="onboarding-save-error" className="mt-3">
+                      {accountContent.profile.saveError}
                     </FieldError>
                   )}
                 </ChoiceCard>

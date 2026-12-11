@@ -4,6 +4,7 @@ import { z } from "zod";
 import { ApiError } from "../../lib/errors";
 import { validate } from "../../lib/validate";
 import { requireAccount, SESSION_COOKIE, sessionCookie } from "../../middleware/require-account";
+import { updateAccountSchema } from "./accounts.schemas";
 import {
   createAccount,
   deleteAccount,
@@ -11,6 +12,7 @@ import {
   getAccount,
   listDevices,
   removeDevice,
+  updateAccount,
 } from "./accounts.service";
 
 export const accountsRoutes = new Hono()
@@ -22,6 +24,9 @@ export const accountsRoutes = new Hono()
     return c.body(null, 201);
   })
   .get("/me", requireAccount, async (c) => c.json(await getAccount(c.get("accountId")), 200))
+  .patch("/me", requireAccount, validate("json", updateAccountSchema), async (c) =>
+    c.json(await updateAccount(c.get("accountId"), c.req.valid("json")), 200),
+  )
   .delete("/me", requireAccount, async (c) => {
     await deleteAccount(c.get("accountId"));
     deleteCookie(c, SESSION_COOKIE, sessionCookie);

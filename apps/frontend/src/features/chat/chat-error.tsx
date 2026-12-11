@@ -2,7 +2,7 @@ import { StatusBanner } from "@/components/patterns/status-banner";
 import { Button } from "@/components/ui/button";
 
 type ChatErrorProps = {
-  error: Error;
+  error: Error | string;
   onRetry: () => void;
   onDismiss?: () => void;
 };
@@ -18,9 +18,12 @@ function hasApiCode(error: Error): boolean {
 }
 
 export function ChatError({ error, onRetry, onDismiss }: ChatErrorProps) {
-  const description = hasApiCode(error)
-    ? "Dein Helfer ist leider zur Zeit nicht verfügbar. Bitte versuche es später erneut."
-    : "Der Server konnte nicht erreicht werden. Überprüfe deine Verbindung und versuche es erneut.";
+  const description =
+    typeof error === "string"
+      ? error
+      : hasApiCode(error)
+        ? "Dein Helfer ist leider zur Zeit nicht verfügbar. Bitte versuche es später erneut."
+        : "Der Server konnte nicht erreicht werden. Überprüfe deine Verbindung und versuche es erneut.";
 
   return (
     <div className="mb-3">

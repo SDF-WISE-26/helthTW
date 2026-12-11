@@ -28,6 +28,7 @@
     "cn": "catalog:",
     "date-fns": "catalog:",
     "hono": "catalog:",
+    "livekit-client": "catalog:",
     "lucide-react": "catalog:",
     "minisearch": "catalog:",
     "radix-ui": "catalog:",
