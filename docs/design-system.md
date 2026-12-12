@@ -56,4 +56,6 @@ Calm, warm and grounded, for adults after a hard shift. Not playful, not clinica
 
 ## Checking your screen
 
-Look at it before the PR, at 390px wide (phone), light and dark. Compare with `/dev/patterns` and the screens next to it. Agents take screenshots of it and look at them, not only the code.
+For visible changes, capture the same screen and state at 390px wide in light and dark mode. Use sample data and hide dev tools. Inspect both screenshots alongside `/dev/patterns` and neighbouring screens.
+
+Attach the pair to the PR description. Show the state you changed, such as a failed save or an empty list. If your agent can't upload images, paste or drag the files into the PR editor. Keep screenshots out of Git.
