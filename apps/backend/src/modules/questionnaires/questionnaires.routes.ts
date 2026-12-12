@@ -1,11 +1,22 @@
-import { questionnaires } from "@helthtw/shared/questionnaires";
+import { answersSchema, checkAnswers, questionnaires } from "@helthtw/shared/questionnaires";
 import { Hono } from "hono";
+import { z } from "zod";
 import { ApiError } from "../../lib/errors";
+import { validate } from "../../lib/validate";
+import { requireAccount } from "../../middleware/require-account";
+import { findQuestionnaire, saveResponse } from "./questionnaires.service";
+
+const responseBody = z.strictObject({ answers: answersSchema });
 
 export const questionnairesRoutes = new Hono()
   .get("/", (c) => c.json(questionnaires, 200))
-  .get("/:id", (c) => {
-    const questionnaire = questionnaires.find((q) => q.id === c.req.param("id"));
-    if (!questionnaire) throw new ApiError(404, "not_found", "Questionnaire not found");
-    return c.json(questionnaire, 200);
+  .get("/:id", (c) => c.json(findQuestionnaire(c.req.param("id")), 200))
+  .post("/:id/responses", requireAccount, validate("json", responseBody), async (c) => {
+    const questionnaire = findQuestionnaire(c.req.param("id"));
+    const { answers } = c.req.valid("json");
+    const problems = checkAnswers(questionnaire, answers);
+    if (problems.length > 0)
+      throw new ApiError(400, "invalid_answers", "Invalid answers", problems);
+    const response = await saveResponse(c.get("accountId"), questionnaire, answers);
+    return c.json(response, 201);
   });
