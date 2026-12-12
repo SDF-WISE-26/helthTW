@@ -11,6 +11,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Textarea } from "@/components/ui/textarea";
 import { incidentsContent } from "@/content/incidents";
 import { IncidentWhenFields } from "./incident-when-fields";
+import { incidentsKey } from "./incident-queries";
 import { OptionalMark } from "./optional-mark";
 import {
   localToday,
@@ -42,7 +43,7 @@ export function RecordIncident() {
       if (!res.ok) throw new Error(`Saving the incident failed: ${res.status}`);
       return res.json();
     },
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["incidents"] }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: incidentsKey }),
   });
 
   const submit = handleSubmit(
