@@ -1,6 +1,6 @@
 # Production stack on the prod-vm, started by deploy.sh.
 # Needs IMAGE_TAG (the commit hash) and next to this file: .env with POSTGRES_PASSWORD, backend.env with the backend's
-# settings (LLM_*, see apps/backend/.env.example) and tls/ with fullchain.pem and key.pem.
+# settings (LLM_*, voice, see apps/backend/.env.example) and tls/ with fullchain.pem and key.pem.
 # Our images are loaded with `docker load`, never pulled, so a same-named image on Docker Hub can't sneak in.
 name: helthtw-prod
 
@@ -87,6 +87,62 @@ services:
       start_period: 10s
       # Every second while starting, so web follows right away and a deploy is down for seconds only.
       start_interval: 1s
+    mem_limit: 256m
+
+  # Voice calls. deploy.sh starts it after the app, so it can't fail a deploy.
+  voice-worker:
+    <<: *app
+    image: helthtw-backend:${IMAGE_TAG}
+    # From "info" on, LiveKit logs every turn. voice.log.ts also removes what was said from the errors.
+    command: ["node", "dist/voice-worker.mjs", "start", "--log-level", "error"]
+    env_file: backend.env
+    environment:
+      DATABASE_URL: *database-url
+      NODE_USE_ENV_PROXY: "1"
+      NO_PROXY: localhost,127.0.0.1
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # The worker's own endpoint, only OK while it is connected to LiveKit.
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:8081/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+      start_interval: 1s
+    mem_limit: 2g
+
+  # Tests the services the voice worker needs and logs the result. Unhealthy if the last test failed.
+  voice-check:
+    <<: *app
+    image: helthtw-backend:${IMAGE_TAG}
+    command:
+      - sh
+      - -c
+      - while true; do if node dist/voice-check.mjs; then touch /tmp/ok; else rm -f /tmp/ok; fi; sleep "$$CHECK_INTERVAL"; done
+    env_file: backend.env
+    environment:
+      CHECK_INTERVAL: 30m
+      DATABASE_URL: *database-url
+      NODE_USE_ENV_PROXY: "1"
+      NO_PROXY: localhost,127.0.0.1
+    tmpfs: ["/tmp:mode=1777"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ok"]
+      interval: 30s
+      timeout: 3s
+      retries: 1
+      start_period: 60s
     mem_limit: 256m
 
   web:

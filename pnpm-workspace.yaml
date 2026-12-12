@@ -19,6 +19,7 @@ catalog:
   "@livekit/agents": ^1.9.5
   "@livekit/agents-plugin-elevenlabs": ^1.9.5
   "@livekit/agents-plugin-silero": ^1.9.5
+  "@livekit/rtc-node": ^1.2.3
   "@secretlint/secretlint-rule-preset-recommend": ^13.0.7
   "@tailwindcss/vite": ^4.3.3
   "@tanstack/react-query": ^5.104.2

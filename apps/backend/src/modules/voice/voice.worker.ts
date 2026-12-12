@@ -19,7 +19,9 @@ import { loadVad } from "./providers/vad";
 import { HelthAgent } from "./voice.agent";
 import { VOICE_AGENT_NAME } from "./voice.constants";
 import { requireVoiceEnv } from "./voice.env";
+import "./voice.log";
 import { GREETING } from "./voice.prompts";
+import "./voice.proxy";
 
 const env = requireVoiceEnv();
 

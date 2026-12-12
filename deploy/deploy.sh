@@ -2,7 +2,7 @@
 # The only command the deploy key may run on the prod-vm (forced command in authorized_keys).
 #   deploy <sha>    images from `docker save` on stdin, then migrate and start them
 #   rollback <sha>  start a version that is still on the VM
-#   status          running version, recent versions and checksums of the installed files
+#   status          running versions, recent versions and checksums of the installed files
 # This script and compose.yml are installed by hand, owned by root. They never come in over SSH,
 # so the deploy key can't change what runs or with which privileges.
 set -euo pipefail
@@ -33,6 +33,25 @@ running() {
   docker inspect --format '{{.Config.Image}}' helthtw-prod-backend-1 2>/dev/null | sed 's/.*://' || true
 }
 
+# Version of the voice worker, empty if it isn't healthy. Can be older than the app's, see start_voice.
+running_voice() {
+  docker inspect --format '{{if eq .State.Health.Status "healthy"}}{{.Config.Image}}{{end}}' \
+    helthtw-prod-voice-worker-1 2>/dev/null | sed 's/.*://' || true
+}
+
+# The app works without voice, so a broken worker only goes back itself and never fails or reverts a deploy.
+start_voice() {
+  local up=("${compose[@]}" up -d --no-deps voice-worker) previous=$2
+  IMAGE_TAG=$1 "${up[@]}" --wait --wait-timeout 60 && return
+  if [[ -n $previous && $previous != "$1" ]]; then
+    echo "deploy: voice worker $1 didn't come up, going back to $previous" >&2
+    IMAGE_TAG=$previous "${up[@]}" --wait --wait-timeout 60 && return
+    # Both fail, so it isn't the version (e.g. LiveKit is down). The new one keeps retrying.
+    IMAGE_TAG=$1 "${up[@]}" || true
+  fi
+  echo "deploy: voice worker is not healthy, the app runs without it" >&2
+}
+
 # Returns 2 if nothing was changed, 1 if the new version was started but didn't come up healthy.
 start() {
   docker image inspect "helthtw-backend:$1" "helthtw-web:$1" >/dev/null 2>&1 || {
@@ -40,12 +59,18 @@ start() {
     return 2
   }
   export IMAGE_TAG=$1
+  local previous_voice
+  previous_voice=$(running_voice)
   # Migrate on its own first: if it fails, the running version stays untouched.
   "${compose[@]}" run --rm migrate || {
     echo "deploy: migration failed, running version unchanged" >&2
     return 2
   }
-  "${compose[@]}" up -d --wait --wait-timeout 120 --remove-orphans || return 1
+  # "web" brings the backend and postgres with it.
+  "${compose[@]}" up -d --wait --wait-timeout 120 --remove-orphans web || return 1
+  start_voice "$1" "$previous_voice"
+  # Only reports, so nobody waits for its result.
+  "${compose[@]}" up -d --no-deps voice-check || true
   mkdir -p "$(dirname "$history")"
   echo "$1" >>"$history"
   echo "deploy: running $1"
@@ -94,6 +119,7 @@ case $action in
     ;;
   status)
     echo "running: $(running)"
+    echo "voice worker: $(running_voice)"
     echo "recent:"
     recent | sed 's/^/  /'
     (cd "$dir" && sha256sum compose.yml deploy.sh)

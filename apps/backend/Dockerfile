@@ -31,6 +31,8 @@ RUN vp install --frozen-lockfile --prod --filter backend
 FROM debian:trixie-slim AS runtime
 ENV NODE_ENV=production DOTENV_CONFIG_QUIET=true
 COPY --from=build /tmp/node /usr/local/bin/node
+# Node brings its own root certificates, LiveKit's native client in the voice worker needs the system's.
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 WORKDIR /app/apps/backend
 COPY --from=deps /app/node_modules /app/node_modules
 COPY --from=deps /app/apps/backend/node_modules ./node_modules

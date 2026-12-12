@@ -203,6 +203,9 @@ catalogs:
     '@livekit/agents-plugin-silero':
       specifier: ^1.9.5
       version: 1.11.0
+    '@livekit/rtc-node':
+      specifier: ^1.2.3
+      version: 1.2.3
     '@secretlint/secretlint-rule-preset-recommend':
       specifier: ^13.0.7
       version: 13.0.7
@@ -400,6 +403,9 @@ importers:
       '@livekit/agents-plugin-silero':
         specifier: 'catalog:'
         version: 1.11.0(@livekit/agents@1.11.0(@livekit/rtc-node@1.2.3)(@types/node@24.19.2)(supports-color@10.2.2)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
+      '@livekit/rtc-node':
+        specifier: 'catalog:'
+        version: 1.2.3
       '@simplewebauthn/server':
         specifier: 'catalog:'
         version: 14.2.0
