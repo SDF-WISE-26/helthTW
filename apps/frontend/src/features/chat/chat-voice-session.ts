@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DataStreamError, DataStreamErrorReason, Room, RoomEvent, Track } from "livekit-client";
+import { type ChatTools, VOICE_CATALOG_RPC, VOICE_MATERIAL_TOPIC } from "@helthtw/shared/chat";
 import { api } from "@/api";
+import { chatCatalog } from "./chat-catalog";
 import type { ChatUIMessage } from "./chat-thread";
 
 export type VoiceState = "idle" | "connecting" | "listening" | "thinking" | "speaking";
@@ -75,6 +77,26 @@ export function useVoiceSession(setMessages: SetMessages) {
           e instanceof DataStreamError && e.reason === DataStreamErrorReason.AbnormalEnd;
         if (!cutOff) throw e;
       }
+    });
+
+    room.registerRpcMethod(VOICE_CATALOG_RPC, async () => JSON.stringify(chatCatalog));
+
+    room.registerTextStreamHandler(VOICE_MATERIAL_TOPIC, async (reader) => {
+      const { input, output } = JSON.parse(await reader.readAll()) as ChatTools["show_material"];
+      const message: ChatUIMessage = {
+        id: `voice-material-${reader.info.id}`,
+        role: "assistant",
+        parts: [
+          {
+            type: "tool-show_material",
+            toolCallId: reader.info.id,
+            state: "output-available",
+            input,
+            output,
+          },
+        ],
+      };
+      setMessagesRef.current((prev) => [...prev, message]);
     });
 
     const fail = (message: string) => {
