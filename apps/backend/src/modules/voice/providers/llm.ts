@@ -97,6 +97,31 @@ function toModelInput(chatCtx: llm.ChatContext): ModelInput {
   const instructions: string[] = [];
   const messages: ModelMessage[] = [];
   for (const item of chatCtx.items) {
+    // Call and result together: OpenAI-style APIs reject a call without its result right after it.
+    if (item.type === "function_call") {
+      const result = chatCtx.items.find(
+        (i) => i.type === "function_call_output" && i.callId === item.callId,
+      );
+      if (result?.type !== "function_call_output") continue;
+      const { callId: toolCallId, name: toolName } = item;
+      messages.push(
+        {
+          role: "assistant",
+          content: [{ type: "tool-call", toolCallId, toolName, input: JSON.parse(item.args) }],
+        },
+        {
+          role: "tool",
+          content: [
+            {
+              type: "tool-result",
+              toolCallId,
+              toolName,
+              output: { type: "text", value: result.output },
+            },
+          ],
+        },
+      );
+    }
     if (item.type !== "message") continue;
     const text = item.textContent;
     if (!text) continue;
