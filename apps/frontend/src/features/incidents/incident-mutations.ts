@@ -4,9 +4,6 @@ import { useEffect } from "react";
 import { api } from "@/api";
 import { incidentQuery, incidentsKey, incidentsQuery } from "./incident-queries";
 
-// Changes to an existing incident: checking off a step, editing, closing and deleting.
-
-// The only place that knows how a step is checked off, so a new endpoint is changed here alone.
 async function completeStep(incidentId: string, type: IncidentStepType) {
   const res = await api.api.v1.incidents[":id"].steps[":type"].$patch({
     param: { id: incidentId, type },
@@ -16,14 +13,13 @@ async function completeStep(incidentId: string, type: IncidentStepType) {
   return res.json();
 }
 
-// Checks off a step. The server keeps the first time, so calling it again changes nothing.
 export function useCompleteStep() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ incidentId, type }: { incidentId: string; type: IncidentStepType }) =>
       completeStep(incidentId, type),
     // Progress, list and home card read the steps.
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["incidents"] }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: incidentsKey }),
   });
 }
 

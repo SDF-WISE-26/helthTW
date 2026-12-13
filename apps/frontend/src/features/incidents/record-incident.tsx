@@ -6,7 +6,6 @@ import { NotebookPen } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { api } from "@/api";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { incidentsContent } from "@/content/incidents";
@@ -46,33 +45,29 @@ export function RecordIncident() {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: incidentsKey }),
   });
 
-  const submit = handleSubmit(
-    async (values, event) => {
-      if (timeInputIncomplete(event)) {
-        save.reset();
-        setError("time", { message: content.invalidTime }, { shouldFocus: true });
-        return;
-      }
-      // Awaited, so isSubmitting holds the button disabled for the whole request: no double save.
-      await save
-        .mutateAsync(toIncident(values), {
-          // Per call, so it is skipped when the person has left the form meanwhile.
-          onSuccess: (created) => {
-            // Confirms the save, the incident exists from here on.
-            toast.success(content.saved);
-            // Replace, so back skips the form and cannot save the incident twice.
-            void navigate({
-              to: "/incidents/$incidentId/tips",
-              params: { incidentId: String(created.id) },
-              replace: true,
-            });
-          },
-        })
-        .catch(() => {}); // Shown through save.isError.
-    },
-    // An old save error does not belong next to new field errors.
-    () => save.reset(),
-  );
+  const submit = handleSubmit(async (values, event) => {
+    if (timeInputIncomplete(event)) {
+      setError("time", { message: content.invalidTime }, { shouldFocus: true });
+      return;
+    }
+    // Awaited, so isSubmitting holds the button disabled for the whole request: no double save.
+    await save
+      .mutateAsync(toIncident(values), {
+        // Per call, so it is skipped when the person has left the form meanwhile.
+        onSuccess: (created) => {
+          // Confirms the save, the incident exists from here on.
+          toast.success(content.saved);
+          // Replace, so back skips the form and cannot save the incident twice.
+          void navigate({
+            to: "/incidents/$incidentId/tips",
+            params: { incidentId: String(created.id) },
+            replace: true,
+          });
+        },
+      })
+      // A toast like the confirmation. The form keeps its values, so trying again is one tap.
+      .catch(() => toast.error(content.saveError));
+  });
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-1 flex-col gap-8">
@@ -95,11 +90,6 @@ export function RecordIncident() {
         <IncidentNoteField form={form} />
       </FieldGroup>
 
-      {save.isError && (
-        <Alert variant="destructive">
-          <AlertDescription>{content.saveError}</AlertDescription>
-        </Alert>
-      )}
       {/* Pinned to the bottom, full width, like onboarding. */}
       <Button
         type="submit"
