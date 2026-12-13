@@ -2,10 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { IncidentTips } from "@/features/incidents/incident-tips";
 
 export const Route = createFileRoute("/incidents/$incidentId/tips")({
-  component: TipsPage,
+  component: IncidentTipsPage,
 });
 
-function TipsPage() {
-  const { incidentId } = Route.useParams();
-  return <IncidentTips incidentId={incidentId} />;
+function IncidentTipsPage() {
+  return (
+    <>
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+        <IncidentTips />
+      </div>
+    </>
+  );
 }

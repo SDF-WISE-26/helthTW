@@ -1,8 +1,8 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { api } from "@/api";
 
-// Every write (saving in #65, checking off a step in #66) invalidates this key,
-// so the list and the home card refresh.
+// Every write (saving in #65, checking off a step in #66) invalidates this key, so the list and
+// the home card refresh. Import it rather than writing ["incidents"] out.
 export const incidentsKey = ["incidents"] as const;
 
 async function fetchIncidents() {
@@ -12,12 +12,20 @@ async function fetchIncidents() {
 }
 
 export type Incident = Awaited<ReturnType<typeof fetchIncidents>>[number];
+export type IncidentStep = Incident["steps"][number];
+
+export const isActive = (incident: Pick<Incident, "closedAt">) => incident.closedAt === null;
 
 // Own incidents, active first, then newest first (sorted by the backend).
 export const incidentsQuery = queryOptions({ queryKey: incidentsKey, queryFn: fetchIncidents });
-export const useIncidents = () => useQuery(incidentsQuery);
 
-export const isActive = (incident: Pick<Incident, "closedAt">) => incident.closedAt === null;
+// Split once for every view that shows active and closed ones apart (list, home card).
+const byStatus = (all: Incident[]) => ({
+  all,
+  active: all.filter(isActive),
+  closed: all.filter((incident) => !isActive(incident)),
+});
+export const useIncidents = () => useQuery({ ...incidentsQuery, select: byStatus });
 
 // Someone else's or a missing incident is a 404, an id that is no number a 400: both not found.
 export class IncidentNotFoundError extends Error {}

@@ -12,6 +12,7 @@ import { FieldGroup } from "@/components/ui/field";
 import { incidentsContent } from "@/content/incidents";
 import { IncidentNoteField } from "./incident-note-field";
 import { IncidentWhenFields } from "./incident-when-fields";
+import { incidentsKey } from "./incident-queries";
 import {
   localToday,
   recordIncidentSchema,
@@ -42,7 +43,7 @@ export function RecordIncident() {
       if (!res.ok) throw new Error(`Saving the incident failed: ${res.status}`);
       return res.json();
     },
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["incidents"] }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: incidentsKey }),
   });
 
   const submit = handleSubmit(

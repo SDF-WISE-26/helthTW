@@ -15,20 +15,18 @@ import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { ChatMarkdown } from "@/features/chat/chat-markdown.tsx";
 import { Button } from "@/components/ui/button";
 import { ChatMaterial } from "./chat-material";
+import { ChatCrisis } from "./chat-crisis";
+import { textOf } from "./chat-text";
 
 export type ChatUIMessage = UIMessage<unknown, UIDataTypes, ChatTools>;
 type Part = ChatUIMessage["parts"][number];
 
-// Free text, or else the reply the model wrote into show_material (shown while it streams in).
-function textOf(message: ChatUIMessage) {
-  const text = message.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
-  if (text) return text;
-  const material = message.parts.find((p) => p.type === "tool-show_material");
-  return material?.input?.reply ?? "";
-}
+const isCrisis = (p: Part) => p.type === "tool-show_crisis";
 
-// Tool results the chat shows: the picked material. Calls still streaming show nothing yet.
-const isShown = (p: Part) => p.type === "tool-show_material" && p.state === "output-available";
+// Tool results the chat shows: the picked material or the crisis banner. Calls still streaming show nothing yet.
+const isShown = (p: Part) =>
+  (p.type === "tool-show_material" || p.type === "tool-show_crisis") &&
+  p.state === "output-available";
 
 function Thinking() {
   return (
@@ -76,20 +74,27 @@ function ScrollToEndOnSend({ status }: { status: ChatStatus }) {
   return null;
 }
 
-function ToolResult({ part }: { part: Part }) {
+function ToolResult({ part, isNew }: { part: Part; isNew: boolean }) {
   if (part.type === "tool-show_material" && part.state === "output-available") {
     return <ChatMaterial selection={part.output} />;
+  }
+  if (part.type === "tool-show_crisis" && part.state === "output-available") {
+    return <ChatCrisis autoOpen={isNew} />;
   }
   return null;
 }
 
 export function ChatThread({
   messages,
+  historyIds,
   status,
+  voiceActive,
   onRetry,
 }: {
   messages: ChatUIMessage[];
+  historyIds: Set<string>;
   status: ChatStatus;
+  voiceActive: boolean;
   onRetry: () => void;
 }) {
   const last = messages.at(-1);
@@ -99,7 +104,7 @@ export function ChatThread({
     status === "submitted" ||
     (status === "streaming" && last?.role === "assistant" && !lastHasContent);
 
-  const noReply = status === "ready" && last?.role === "user";
+  const noReply = status === "ready" && !voiceActive && last?.role === "user";
 
   return (
     <MessageScrollerProvider autoScroll>
@@ -110,7 +115,10 @@ export function ChatThread({
             {messages.map((m) => {
               const isUser = m.role === "user";
               const text = textOf(m);
-              const tools = isUser ? [] : m.parts.filter(isShown);
+              // only show tool outputs for ai messages and if state === output-available
+              const shown = isUser ? [] : m.parts.filter(isShown);
+              // if crisis, drop any other tool outputs so that they are not shown
+              const tools = shown.some(isCrisis) ? shown.filter(isCrisis) : shown;
               if (!isUser && !text && !tools.length) return null; // the thinking indicator covers this case
 
               const align = isUser ? "end" : "start";
@@ -130,7 +138,7 @@ export function ChatThread({
                         </Bubble>
                       )}
                       {tools.map((part, i) => (
-                        <ToolResult key={i} part={part} />
+                        <ToolResult key={i} part={part} isNew={!historyIds.has(m.id)} />
                       ))}
                     </MessageContent>
                   </Message>

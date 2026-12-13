@@ -14,7 +14,7 @@ import { chatModel } from "../../lib/llm";
 import { buildSystemPrompt } from "./prompt/chat.prompt-utils";
 import { createChatTools } from "./chat.tools";
 
-const CONTEXT_MESSAGES = 20;
+export const CONTEXT_MESSAGES = 20;
 
 const generateMessageId = createIdGenerator({ prefix: "msg" });
 
@@ -31,7 +31,7 @@ export async function streamChatReply(accountId: string, message: UIMessage, cat
     model: chatModel,
     instructions: buildSystemPrompt(catalog),
     messages: await convertToModelMessages(messages),
-    tools: createChatTools(catalog),
+    tools: createChatTools(catalog, accountId),
     maxOutputTokens: 600,
     experimental_transform: smoothStream(),
   });

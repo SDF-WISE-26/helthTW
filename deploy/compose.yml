@@ -67,6 +67,8 @@ services:
     environment:
       DATABASE_URL: *database-url
       PORT: "3000"
+      NODE_USE_ENV_PROXY: "1"
+      NO_PROXY: localhost,127.0.0.1 #The healthcheck's localhost stays direct.
     depends_on:
       migrate:
         condition: service_completed_successfully

@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { Progress } from "@/components/ui/progress";
 import { incidentsContent } from "@/content/incidents";
 import { countSteps } from "./incident-format";
+import type { IncidentStep } from "./incident-queries";
 
 // How much of the aftercare is done: a bar and "1 von 3 Schritten". Nothing without steps.
 // Muted: a grey bar, for closed incidents.
@@ -10,7 +11,7 @@ export function IncidentProgress({
   muted = false,
   className,
 }: {
-  steps: readonly { doneAt: string | null }[];
+  steps: readonly Pick<IncidentStep, "doneAt">[];
   muted?: boolean;
   className?: string;
 }) {

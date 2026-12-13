@@ -1,6 +1,7 @@
 import { differenceInCalendarDays, format, isThisYear, parseISO } from "date-fns";
 import { de } from "date-fns/locale";
 import { incidentsContent } from "@/content/incidents";
+import type { Incident, IncidentStep } from "./incident-queries";
 
 const content = incidentsContent.list;
 
@@ -14,11 +15,7 @@ export const formatIncidentDate = (date: string) => withYear(parseISO(date), "EE
 
 // Below the date: the time if given, then the day of the aftercare (the incident's day is day 1),
 // or for a closed incident the day it was closed on this device.
-export function incidentMeta(incident: {
-  date: string;
-  time: string | null;
-  closedAt: string | null;
-}) {
+export function incidentMeta(incident: Pick<Incident, "date" | "time" | "closedAt">) {
   const status = incident.closedAt
     ? content.closedOn(withYear(new Date(incident.closedAt), "d. MMMM"))
     : content.day(differenceInCalendarDays(new Date(), parseISO(incident.date)) + 1);
@@ -26,6 +23,6 @@ export function incidentMeta(incident: {
 }
 
 // Questionnaires (#67) arrive as steps too, so they count without changes here.
-export function countSteps(steps: readonly { doneAt: string | null }[]) {
+export function countSteps(steps: readonly Pick<IncidentStep, "doneAt">[]) {
   return { done: steps.filter((step) => step.doneAt !== null).length, total: steps.length };
 }
