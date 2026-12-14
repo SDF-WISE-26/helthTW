@@ -16,7 +16,7 @@ import { createLlm } from "./providers/llm";
 import { createStt } from "./providers/stt";
 import { createTts } from "./providers/tts";
 import { loadVad } from "./providers/vad";
-import { HelthAgent } from "./voice.agent";
+import { answerMessage, fetchCatalog, HelthAgent } from "./voice.agent";
 import { VOICE_AGENT_NAME } from "./voice.constants";
 import { requireVoiceEnv } from "./voice.env";
 import { GREETING } from "./voice.prompts";
@@ -50,7 +50,7 @@ export default defineAgent({
     );
 
     session.on(voice.AgentSessionEventTypes.ConversationItemAdded, ({ item }) => {
-      if (item.type !== "message" || (item.role !== "user" && item.role !== "assistant")) return;
+      if (item.type !== "message" || item.role !== "user") return;
       const text = item.textContent?.trim();
       if (!text) return;
       saveMessage(accountId, {
@@ -62,9 +62,25 @@ export default defineAgent({
       );
     });
 
-    // Otherwise the LiveKit Cloud project setting decides, and it uploads audio and transcripts.
-    await session.start({ agent: new HelthAgent(history), room: ctx.room, record: false });
+    session.on(voice.AgentSessionEventTypes.SpeechCreated, ({ speechHandle }) =>
+      speechHandle.addDoneCallback(() => {
+        const message = answerMessage(speechHandle);
+        if (!message) return;
+        saveMessage(accountId, message).catch(() =>
+          console.error("Saving a voice message failed."),
+        );
+      }),
+    );
+
     await ctx.connect();
+    const catalog = await fetchCatalog(ctx.room, (await ctx.waitForParticipant()).identity);
+
+    // Otherwise the LiveKit Cloud project setting decides, and it uploads audio and transcripts.
+    await session.start({
+      agent: new HelthAgent(history, catalog),
+      room: ctx.room,
+      record: false,
+    });
 
     if (history.length === 0) session.say(GREETING);
   },

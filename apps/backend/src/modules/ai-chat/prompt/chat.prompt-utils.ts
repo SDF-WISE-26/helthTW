@@ -39,9 +39,8 @@ export function renderContacts(catalog: ChatCatalog) {
 }
 
 // The system prompt with the content catalog that the model may pick from
-export function buildSystemPrompt(catalog: ChatCatalog) {
-  return SYSTEM_PROMPT.replace("{{INFO_ITEMS}}", () => renderItems(catalog)).replace(
-    "{{CONTACTS}}",
-    () => renderContacts(catalog),
-  );
+export function buildSystemPrompt(catalog: ChatCatalog, template = SYSTEM_PROMPT) {
+  return template
+    .replace("{{INFO_ITEMS}}", () => renderItems(catalog))
+    .replace("{{CONTACTS}}", () => renderContacts(catalog));
 }

@@ -86,3 +86,6 @@ export type ChatTools = {
   show_crisis: { input: z.output<typeof showCrisisInputSchema>; output: CrisisSignal };
   show_boundary: { input: z.output<typeof showBoundaryInputSchema>; output: BoundarySignal };
 };
+
+export const VOICE_CATALOG_RPC = "helthtw.catalog";
+export const VOICE_MATERIAL_TOPIC = "helthtw.material";

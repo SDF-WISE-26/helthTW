@@ -18,20 +18,22 @@ const MAX_PER_KIND = 3;
 const pick = (ids: string[], known: Set<string>) =>
   [...new Set(ids)].filter((id) => known.has(id)).slice(0, MAX_PER_KIND);
 
+export const selectMaterial = (
+  catalog: ChatCatalog,
+  { item_ids, contact_ids }: { item_ids: string[]; contact_ids: string[] },
+): MaterialSelection => ({
+  itemIds: pick(item_ids, new Set(catalog.items.map((item) => item.id))),
+  contactIds: pick(contact_ids, new Set(catalog.contacts.map((contact) => contact.id))),
+});
+
 // The tools that the LLM uses to pick content - common AI sdk approach
 export function createChatTools(catalog: ChatCatalog, accountId: string) {
-  const itemIds = new Set(catalog.items.map((item) => item.id));
-  const contactIds = new Set(catalog.contacts.map((contact) => contact.id));
-
   return {
     show_material: tool({
       description:
         "Zeigt der Person passendes Infomaterial und/oder Kontakte aus Abschnitt 8 an. Nur IDs aus Abschnitt 8 verwenden, insgesamt mindestens eine.",
       inputSchema: showMaterialInputSchema,
-      execute: async ({ item_ids, contact_ids }): Promise<MaterialSelection> => ({
-        itemIds: pick(item_ids, itemIds),
-        contactIds: pick(contact_ids, contactIds),
-      }),
+      execute: async (input): Promise<MaterialSelection> => selectMaterial(catalog, input),
     }),
     show_crisis: tool({
       description:

@@ -12,7 +12,9 @@ import { db } from "../../db";
 import { chatMessagesTable } from "../../db/schema";
 import { chatModel } from "../../lib/llm";
 import { buildSystemPrompt } from "./prompt/chat.prompt-utils";
-import { createChatTools } from "./chat.tools";
+import { createChatTools, selectMaterial } from "./chat.tools";
+
+export { buildSystemPrompt, selectMaterial };
 
 export const CONTEXT_MESSAGES = 20;
 
