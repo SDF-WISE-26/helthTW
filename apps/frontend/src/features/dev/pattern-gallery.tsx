@@ -1,10 +1,10 @@
-import { Archive, BookOpen, FileText, MessageCircle, Plus } from "lucide-react";
+import { Archive, Bell, BookOpen, MessageCircle, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { BottomActions } from "@/components/patterns/bottom-actions";
 import { ChoiceCard, ChoiceGroup } from "@/components/patterns/choice";
 import { EmptyState } from "@/components/patterns/empty-state";
 import { FeatureTile } from "@/components/patterns/feature-tile";
-import { ListRow, ListRowButton, ListRowLink } from "@/components/patterns/list-row";
+import { ListRow, ListRowButton, ListRowLink, ListRowSwitch } from "@/components/patterns/list-row";
 import { PageHeader } from "@/components/patterns/page-header";
 import { Section } from "@/components/patterns/section";
 import { CardFooterLink, SectionCard } from "@/components/patterns/section-card";
@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 
 // The text scale: Tailwind's sizes, only these six. Each line names the role it is for.
 const textStyles = [
-  ["font-heading text-3xl font-semibold", "3xl title: splash, onboarding"],
+  ["font-heading text-3xl font-semibold", "3xl title: splash"],
   ["font-heading text-2xl font-semibold", "2xl title: page title"],
   ["font-heading text-lg font-semibold", "lg title: tile, empty state"],
   ["text-lg font-semibold", "lg semibold: section heading"],
@@ -32,9 +32,9 @@ const colours = [
   ["bg-muted", "muted"],
   ["bg-destructive", "destructive"],
   ["bg-ochre", "ochre (shapes only)"],
-  ["bg-status-ok-surface", "status-ok"],
-  ["bg-status-watch-surface", "status-watch"],
-  ["bg-status-reach-surface", "status-reach"],
+  ["bg-status-ok", "status-ok"],
+  ["bg-status-watch", "status-watch"],
+  ["bg-status-reach", "status-reach"],
   ["bg-topic-1", "topic-1"],
   ["bg-topic-2", "topic-2"],
   ["bg-topic-3", "topic-3"],
@@ -45,6 +45,7 @@ const colours = [
 // dark through the settings. Only in development, see routes/dev/patterns.tsx.
 export function PatternGallery() {
   const [choice, setChoice] = useState("now");
+  const [reminders, setReminders] = useState(false);
 
   return (
     <>
@@ -94,7 +95,7 @@ export function PatternGallery() {
       </Demo>
 
       <Demo name="Input">
-        <Input placeholder="Placeholder" />
+        <Input aria-label="Thema" placeholder="Thema eingeben" />
       </Demo>
 
       <Demo name="Section">
@@ -151,6 +152,12 @@ export function PatternGallery() {
             title="ListRowButton"
             description="Does something here"
           />
+          <ListRowSwitch
+            icon={Bell}
+            title="Erinnerungen"
+            checked={reminders}
+            onCheckedChange={setReminders}
+          />
           <ListRow
             initials="DB"
             title="ListRow with initials"
@@ -185,13 +192,13 @@ export function PatternGallery() {
           <StatusBanner
             tone="watch"
             title="Offline"
-            description="Gespeichert wird, sobald du wieder online bist."
+            description="Prüfe deine Internetverbindung."
           />
           <StatusBanner
             tone="reach"
-            title="Konnte nicht geladen werden"
+            title="Beiträge konnten nicht geladen werden"
             action={
-              <Button size="sm" variant="outline">
+              <Button size="sm" variant="link">
                 Erneut versuchen
               </Button>
             }
@@ -201,7 +208,6 @@ export function PatternGallery() {
 
       <Demo name="EmptyState">
         <EmptyState
-          icon={FileText}
           title="Noch keine Einträge"
           description="Was hier fehlt und was die Person tun kann."
           action={<Button variant="outline">Aktion</Button>}

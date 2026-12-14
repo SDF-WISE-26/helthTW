@@ -16,7 +16,7 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:text-status-reach dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
         // Solid red, only for getting help in a crisis (Hilfe, the chat's crisis notice).
         emergency:
@@ -36,6 +36,7 @@ const buttonVariants = cva(
         "icon-lg": "size-12 [&_svg:not([class*='size-'])]:size-5",
       },
     },
+    compoundVariants: [{ variant: "link", size: "sm", className: "h-11 px-0 font-semibold" }],
     defaultVariants: {
       variant: "default",
       size: "default",

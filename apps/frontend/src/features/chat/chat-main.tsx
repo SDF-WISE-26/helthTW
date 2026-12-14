@@ -34,7 +34,11 @@ export function ChatMain() {
           <div className="flex-1" />
           <div className="p-4">
             {history.isError && (
-              <ChatError error={history.error} onRetry={() => void history.refetch()} />
+              <ChatError
+                title="Chatverlauf konnte nicht geladen werden"
+                error={history.error}
+                onRetry={() => void history.refetch()}
+              />
             )}
             <ChatInput
               disabled
@@ -86,10 +90,11 @@ function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) 
       <div className="p-4">
         {error && (
           <ChatError
+            title="Antwort konnte nicht geladen werden"
             error={error}
             onRetry={() => {
               clearError();
-              regenerate();
+              void regenerate();
             }}
             onDismiss={clearError}
           />

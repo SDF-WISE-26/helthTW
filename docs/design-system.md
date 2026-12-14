@@ -51,7 +51,7 @@ Not checked, but expected:
 Calm, warm and grounded, for adults after a hard shift. Not playful, not clinical.
 
 - Moss green as the brand colour on chalk. Ochre only inside `Shapes`, red only for emergency (`<Button variant="emergency">`) and errors.
-- Decoration is `Shapes`, nothing else: no illustrations, emoji, gradients or icons in coloured circles (the one exception: the icon of an `EmptyState`, until the AI avatar replaces it). New shapes go into `components/patterns/shapes.tsx`.
+- Use the shapes in `components/patterns/shapes.tsx` for decoration. Keep illustrations, emoji, gradients and icons in coloured circles out of screens.
 - Texts in German, informal ("du"), short. Talk like a calm colleague, not a clinic or an ad: no exclamation marks, no superlatives. Errors say what happened and what to do next.
 
 ## Checking your screen

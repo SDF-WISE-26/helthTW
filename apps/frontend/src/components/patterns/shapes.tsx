@@ -1,25 +1,41 @@
 import type { CSSProperties } from "react";
 
-// The app's signature instead of illustrations: abstract shapes in the text colour of the surface
-// (white on topic covers, moss on tiles) and ochre. Use them through FeatureTile's `shapes` or on
-// a cover, never draw new ones in a feature: add a variant here.
-// They sit in the bottom right corner of the surface, which needs `relative overflow-hidden` and
-// room on the right (pr-32).
+// The same three pebbles can sit on a tile or stand alone above an empty state.
+const pebbles = (
+  <>
+    <path
+      d="M7 79C5 65 29 56 54 57c23 1 43 7 42 21S72 94 49 93 9 91 7 79Z"
+      fill="currentColor"
+      fillOpacity="0.22"
+    />
+    <path
+      d="M24 49c-2-10 10-17 26-21 17-4 30-2 33 8s-8 17-26 20-31 3-33-7Z"
+      fill="currentColor"
+      fillOpacity="0.55"
+    />
+    <circle cx="48" cy="14" r="13" fill="var(--ochre)" />
+  </>
+);
 
+export function BalanceShape() {
+  return (
+    <svg viewBox="0 0 104 96" aria-hidden="true" className="w-24 text-primary">
+      {pebbles}
+    </svg>
+  );
+}
+
+// Tile and cover art sits in the bottom right corner. Leave room for it with pr-32.
 const variants = [
-  // Rising sun
+  // Sunrise over two hills
   <>
-    <circle cx="96" cy="112" r="70" fill="currentColor" fillOpacity="0.1" />
-    <circle cx="96" cy="112" r="48" fill="currentColor" fillOpacity="0.14" />
-    <circle cx="96" cy="112" r="28" fill="var(--ochre)" />
-    <path d="M40 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="currentColor" fillOpacity="0.8" />
+    <circle cx="87" cy="61" r="27" fill="var(--ochre)" />
+    <path d="M12 120Q42 60 140 70V120Z" fill="currentColor" fillOpacity="0.16" />
+    <path d="M42 120C82 107 91 68 140 49V120Z" fill="currentColor" fillOpacity="0.24" />
   </>,
-  // Two circles leaning on each other
-  <>
-    <circle cx="70" cy="70" r="40" fill="currentColor" fillOpacity="0.16" />
-    <circle cx="110" cy="84" r="34" fill="var(--ochre)" fillOpacity="0.9" />
-    <circle cx="44" cy="26" r="5" fill="currentColor" fillOpacity="0.8" />
-  </>,
+  <g key="balance" transform="translate(24 14)">
+    {pebbles}
+  </g>,
   // Arcs reaching out
   <>
     <path
