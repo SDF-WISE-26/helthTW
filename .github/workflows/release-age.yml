@@ -1,0 +1,38 @@
+name: Release age
+
+# The install in CI already rejects a lockfile that bypassed minimumReleaseAge.
+# Only a change to the policy itself slips through, so that needs an explicit label.
+# Own workflow so adding the label doesn't rerun the whole PR pipeline.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Release-age policy unchanged or approved
+        env:
+          BASE: ${{ github.base_ref }}
+          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'release-age-ok') }}
+        run: |
+          git fetch -q --depth=1 origin "$BASE"
+          policy='with_entries(select(.key | test("^(minimumReleaseAge|trustPolicy)")))'
+          before=$(git show "origin/$BASE:pnpm-workspace.yaml" | yq "$policy")
+          after=$(yq "$policy" pnpm-workspace.yaml)
+          if [ "$before" = "$after" ]; then
+            echo "Release-age policy unchanged"
+            exit 0
+          fi
+          diff <(echo "$before") <(echo "$after") || true
+          if [ "$APPROVED" = true ]; then
+            echo "Policy change approved with the label release-age-ok"
+            exit 0
+          fi
+          echo "::error::Der PR ändert minimumReleaseAge oder die Ausnahmen in pnpm-workspace.yaml. Prüft die Pakete und setzt dann das Label 'release-age-ok'."
+          exit 1
