@@ -1,3 +1,5 @@
+import { Smartphone } from "lucide-react";
+import { ListRowButton } from "@/components/patterns/list-row";
 import type { ReactElement } from "react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -21,11 +23,7 @@ export function InstallDrawer({ children }: { children?: ReactElement }) {
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
-        {children ?? (
-          <Button type="button" variant="outline">
-            {content.actions.openGuide}
-          </Button>
-        )}
+        {children ?? <ListRowButton icon={Smartphone} title={content.actions.openGuide} />}
       </DrawerTrigger>
       <DrawerContent>
         <DrawerHeader className="px-5 text-left">
@@ -35,7 +33,7 @@ export function InstallDrawer({ children }: { children?: ReactElement }) {
         <DrawerBody>{open && <InstallGuide />}</DrawerBody>
         <DrawerFooter>
           <DrawerClose asChild>
-            <Button type="button" variant="outline" className="min-h-12 text-base">
+            <Button type="button" variant="outline">
               {content.actions.close}
             </Button>
           </DrawerClose>

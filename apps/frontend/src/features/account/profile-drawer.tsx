@@ -1,8 +1,11 @@
+import { UserRound } from "lucide-react";
 import { useState } from "react";
 import { accountProfileSchema, type AccountProfile } from "@helthtw/shared/accounts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
+import { ListRowButton } from "@/components/patterns/list-row";
+import { StatusBanner } from "@/components/patterns/status-banner";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -26,16 +29,14 @@ export function ProfileDrawer() {
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
-        <Button variant="outline">{content.profile.title}</Button>
+        <ListRowButton icon={UserRound} title={content.profile.title} />
       </DrawerTrigger>
       <DrawerContent
         className="h-[90dvh] bg-background data-[vaul-drawer-direction=bottom]:max-h-[90dvh]"
         aria-describedby={undefined}
       >
         <DrawerHeader className="shrink-0 px-6 pt-6">
-          <DrawerTitle className="text-left text-2xl font-bold">
-            {content.profile.title}
-          </DrawerTitle>
+          <DrawerTitle className="text-left">{content.profile.title}</DrawerTitle>
         </DrawerHeader>
         {open && (
           <ProfileForm profession={account?.profession ?? null} onSaved={() => setOpen(false)} />
@@ -88,18 +89,14 @@ function ProfileForm({
             </Field>
           )}
         />
-        {saveProfile.isError && (
-          <p role="alert" className="text-sm text-destructive">
-            {content.profile.saveError}
-          </p>
-        )}
+        {saveProfile.isError && <StatusBanner tone="reach" title={content.profile.saveError} />}
       </DrawerBody>
       <DrawerFooter className="flex-row gap-3 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <DrawerClose asChild>
           <Button
             type="button"
             variant="outline"
-            className="min-h-12 flex-1 text-base"
+            className="flex-1"
             disabled={saveProfile.isPending}
           >
             {content.actions.cancel}
@@ -107,7 +104,7 @@ function ProfileForm({
         </DrawerClose>
         <Button
           type="submit"
-          className="min-h-12 flex-1 text-base"
+          className="flex-1"
           disabled={saveProfile.isPending || !form.formState.isDirty}
         >
           {saveProfile.isPending ? content.actions.saving : content.actions.save}

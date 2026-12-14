@@ -11,7 +11,7 @@ export function ContactWays({ contacts, style }: { contacts: Contact[]; style?: 
   const hasWebsite = contacts.some((contact) => contact.website);
 
   return (
-    <span style={style} className="flex items-center gap-2 text-small">
+    <span style={style} className="flex items-center gap-2 text-sm">
       {(hasPhone || hasEmail || hasWebsite) && (
         <span aria-hidden="true" className="flex gap-1.5 text-primary">
           {hasPhone && <Phone className="size-4" />}

@@ -62,7 +62,7 @@ export function ItemDetails({ item }: { item: ContentItem }) {
       <DrawerBody>
         <DrawerTitle>{item.title}</DrawerTitle>
         <DrawerDescription>{item.summary}</DrawerDescription>
-        {meta.length > 0 && <p className="text-small text-muted-foreground">{meta.join(" · ")}</p>}
+        {meta.length > 0 && <p className="text-sm text-muted-foreground">{meta.join(" · ")}</p>}
         {/* An article is read right in the sheet, which grows to almost full height and scrolls. */}
         {item.kind === "article" && (
           <div className="mt-3">
