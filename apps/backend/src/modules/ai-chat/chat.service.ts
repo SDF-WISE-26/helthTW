@@ -11,6 +11,7 @@ import type { ChatCatalog } from "@helthtw/shared/chat";
 import { db } from "../../db";
 import { chatMessagesTable } from "../../db/schema";
 import { chatModel } from "../../lib/llm";
+import { getAccount } from "../accounts/accounts.service";
 import { buildSystemPrompt } from "./prompt/chat.prompt-utils";
 import { createChatTools } from "./chat.tools";
 
@@ -20,16 +21,18 @@ const generateMessageId = createIdGenerator({ prefix: "msg" });
 
 export async function streamChatReply(accountId: string, message: UIMessage, catalog: ChatCatalog) {
   // load history before saving the newest message, the filter covers retries
-  const history = (await loadMessages(accountId, CONTEXT_MESSAGES)).filter(
-    (m) => m.id !== message.id,
-  );
+  const [loaded, account] = await Promise.all([
+    loadMessages(accountId, CONTEXT_MESSAGES),
+    getAccount(accountId),
+  ]);
+  const history = loaded.filter((m) => m.id !== message.id);
   await saveMessage(accountId, message);
 
   const messages = [...history, message];
 
   const result = streamText({
     model: chatModel,
-    instructions: buildSystemPrompt(catalog),
+    instructions: buildSystemPrompt(catalog, account.profession),
     messages: await convertToModelMessages(messages),
     tools: createChatTools(catalog, accountId),
     maxOutputTokens: 600,
