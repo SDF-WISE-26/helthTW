@@ -1,4 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "@/components/patterns/page-header";
+import { Section } from "@/components/patterns/section";
+import { SectionCard } from "@/components/patterns/section-card";
 import { DeleteAllData } from "@/features/account/delete-all-data";
 import { ProfileDrawer } from "@/features/account/profile-drawer";
 import { InstallDrawer } from "@/features/install/install-drawer";
@@ -12,12 +15,16 @@ export const Route = createFileRoute("/settings")({
 function Settings() {
   return (
     <>
-      <h1 className="text-2xl font-bold">Einstellungen</h1>
-      <ThemeSwitch />
-      <ProfileDrawer />
-      <OnboardingDrawer />
-      <InstallDrawer />
-      <DeleteAllData />
+      <PageHeader title="Einstellungen" />
+      <SectionCard>
+        <ThemeSwitch />
+        <ProfileDrawer />
+        <OnboardingDrawer />
+        <InstallDrawer />
+      </SectionCard>
+      <Section title="Deine Daten">
+        <DeleteAllData />
+      </Section>
     </>
   );
 }

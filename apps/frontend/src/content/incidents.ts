@@ -18,7 +18,7 @@ export const incidentsContent = {
     futureDate: "Das Datum darf nicht in der Zukunft liegen.",
     futureTime: "Die Uhrzeit darf nicht in der Zukunft liegen.",
     invalidTime: "Bitte gib die Uhrzeit vollständig an oder lass das Feld leer.",
-    saveError: "Konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    saveError: "Einsatz konnte nicht gespeichert werden. Versuche es erneut.",
     saved: "Einsatz gespeichert",
   },
   tips: {

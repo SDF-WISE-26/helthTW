@@ -16,8 +16,8 @@ const components: Components = {
 export function ArticleBody({ markdown }: { markdown: string }) {
   return (
     <div
-      className="prose max-w-none text-body! text-foreground
-    prose-h2:mt-8 prose-h2:mb-2 prose-h2:text-heading
+      className="prose max-w-none text-base! text-foreground
+    prose-h2:mt-8 prose-h2:mb-2 prose-h2:text-lg prose-h2:font-semibold
     [--tw-prose-body:currentColor] [--tw-prose-headings:currentColor]
     [--tw-prose-bold:currentColor] [--tw-prose-links:currentColor]
     [--tw-prose-bullets:currentColor] [--tw-prose-counters:currentColor]"

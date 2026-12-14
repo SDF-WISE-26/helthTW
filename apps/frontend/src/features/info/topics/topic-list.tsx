@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { content, topicItems } from "../content";
 import type { Topic } from "../content";
 import { summarizeKinds } from "../items/item-kind.ts";
-import { TopicArt } from "./topic-art";
+import { Shapes } from "@/components/patterns/shapes";
 import { coverCard, topicSurface, topicTransition } from "./topic-look";
 
 export function TopicList() {
@@ -28,19 +28,18 @@ function TopicCard({ topic, index }: { topic: Topic; index: number }) {
       style={topicTransition(topic.id, "card")}
       className={cn(coverCard, topicSurface(index))}
     >
-      <span style={topicTransition(topic.id, "title")} className="text-card-title">
+      <span
+        style={topicTransition(topic.id, "title")}
+        className="font-heading text-lg font-semibold"
+      >
         {topic.title}
       </span>
       {items.length > 0 && (
-        <span style={topicTransition(topic.id, "meta")} className="text-small text-white/85">
+        <span style={topicTransition(topic.id, "meta")} className="text-sm text-white/85">
           {summarizeKinds(items)}
         </span>
       )}
-      <TopicArt
-        variant={index}
-        style={topicTransition(topic.id, "art")}
-        className="absolute right-0 bottom-0 aspect-[7/6] h-28"
-      />
+      <Shapes variant={index} style={topicTransition(topic.id, "art")} />
     </Link>
   );
 }
