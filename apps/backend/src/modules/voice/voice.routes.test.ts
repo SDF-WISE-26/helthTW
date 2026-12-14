@@ -12,7 +12,7 @@ process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? "postgres://unused@l
 const { default: app } = await import("../../app");
 const { db } = await import("../../db");
 const { env } = await import("../../lib/env");
-const { createAccount, findAccountId } = await import("../accounts/accounts.service");
+const { createAccount, findSession } = await import("../accounts/accounts.service");
 const { createVoiceSession } = await import("./voice.service");
 
 const post = (token?: string) =>
@@ -38,7 +38,7 @@ describe.skipIf(!hasDb)("POST /api/v1/voice/sessions with a session", () => {
 
   afterAll(async () => {
     try {
-      const id = await findAccountId(token);
+      const id = (await findSession(token))?.accountId;
       if (id) await db.delete(accountsTable).where(eq(accountsTable.id, id));
     } finally {
       await db.$client.end();

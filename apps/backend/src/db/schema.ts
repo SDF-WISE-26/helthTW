@@ -26,19 +26,49 @@ export const accountsTable = pgTable("accounts", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-// One row per signed-in device, so a passkey (#94) can add devices to the same account.
+// One row per signed-in device. A passkey (#94) adds devices to the same account.
 // Only the SHA-256 of the token: a database leak gives no working session.
 export const sessionsTable = pgTable(
   "sessions",
   {
     tokenHash: varchar("token_hash", { length: 64 }).primaryKey(),
+    // Public handle for the device list, so the token hash never leaves the server.
+    id: uuid().notNull().unique().defaultRandom(),
     accountId: uuid("account_id")
       .notNull()
       .references(() => accountsTable.id, { onDelete: "cascade" }),
+    userAgent: varchar("user_agent", { length: 300 }),
+    // Updated at most once a day by requireAccount.
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }).notNull().defaultNow(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index().on(table.accountId)],
 );
+
+// A passkey signs in to its account from any device (#94). Several per account are allowed.
+export const passkeysTable = pgTable(
+  "passkeys",
+  {
+    // Credential ID and public key as base64url, as the WebAuthn library hands them over.
+    id: varchar({ length: 1024 }).primaryKey(),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => accountsTable.id, { onDelete: "cascade" }),
+    publicKey: text("public_key").notNull(),
+    counter: integer().notNull(),
+    transports: jsonb().$type<string[]>(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index().on(table.accountId)],
+);
+
+// One row per issued challenge, deleted when used: a captured response cannot be replayed.
+// `accountId` is set for registration, null for sign-in.
+export const webauthnChallengesTable = pgTable("webauthn_challenges", {
+  challenge: varchar({ length: 64 }).primaryKey(),
+  accountId: uuid("account_id").references(() => accountsTable.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
 
 // No status column: it counts as answered once a response points to it, and as due once
 // `dueAt` has passed. The questionnaire itself is defined in the shared package, by its id.

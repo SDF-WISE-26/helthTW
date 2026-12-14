@@ -1,0 +1,11 @@
+name: 116117 – Terminservice
+category: medizinische-hilfe
+audience: gesetzlich Versicherte
+description: Vermittelt einen Termin für eine psychotherapeutische Sprechstunde, ohne Überweisung. Dort wird geklärt, ob eine psychische Erkrankung vorliegt und ob eine Psychotherapie helfen kann.
+tags: [hilfe-holen]
+channels:
+  - type: phone
+    value: "+49116117"
+website: https://www.116117.de/de/psychotherapie.php
+source: https://www.116117.de/de/psychotherapie.php
+lastReviewed: 2026-12-05
