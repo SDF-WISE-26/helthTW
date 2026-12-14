@@ -37,7 +37,7 @@ export function ChatError({ title, error, onRetry, onDismiss }: ChatErrorProps) 
               Erneut versuchen
             </Button>
             {onDismiss && (
-              <Button size="sm" variant="ghost" onClick={onDismiss}>
+              <Button size="sm" variant="link" onClick={onDismiss}>
                 Verwerfen
               </Button>
             )}
