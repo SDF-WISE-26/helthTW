@@ -35,11 +35,10 @@ cp apps/backend/.env.example apps/backend/.env
 docker compose up -d
 ```
 
-4. Create the tables and fill them with dev data (CAREFUL! this wipes existing data):
+4. Create the tables (the app creates its account on first open):
 
 ```bash
 vp run backend#db:push
-vp run backend#db:seed
 ```
 
 5. Start frontend and backend, then open http://localhost:5173:
@@ -54,6 +53,12 @@ vp run dev
 
 ```bash
 vp run ready
+```
+
+- Start the voice worker (needs `LIVEKIT_*` and `ELEVENLABS_API_KEY` in `apps/backend/.env`):
+
+```bash
+vp run backend#dev:voice
 ```
 
 - Run the tests:

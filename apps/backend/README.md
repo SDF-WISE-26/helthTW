@@ -10,7 +10,7 @@ The helthTW API: Hono on Node, PostgreSQL through Drizzle. Setup and the shared 
 | `src/app.ts`                  | All routes under `/api`. The frontend's typed client uses its type `AppType`           |
 | `src/modules/<area>/`         | `<area>.routes.ts` for HTTP, `<area>.service.ts` for logic and queries (decision 0016) |
 | `src/lib/`, `src/middleware/` | Shared code, e.g. settings check, errors, `requireAccount`                             |
-| `src/db/`                     | Drizzle schema, relations and the dev seed                                             |
+| `src/db/`                     | Drizzle schema and relations                                                           |
 | `drizzle/`                    | Generated migrations                                                                   |
 | `src/migrate.ts`              | Applies the migrations before every start on the prod-vm                               |
 | `Dockerfile`                  | Image for the prod-vm, see [`deployment.md`](../../docs/deployment.md)                 |

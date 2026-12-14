@@ -4,3 +4,6 @@
 
 - id: krisen-hotlines
   label: Allgemeine Hotlines in Krisen
+
+- id: medizinische-hilfe
+  label: Ärztliche, psychotherapeutische und Apotheken-Hilfe

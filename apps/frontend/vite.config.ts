@@ -29,6 +29,9 @@ export default defineConfig({
         lang: "de",
         start_url: "/",
         display: "standalone",
+        // Let Chrome detect this PWA from a regular browser tab.
+        // https://developer.chrome.com/docs/capabilities/get-installed-related-apps#check-if-your-progressive-web-app-is-already-installed-in-scope
+        related_applications: [{ platform: "webapp", url: "/manifest.webmanifest" }],
         theme_color: "#ffffff",
         background_color: "#ffffff",
         // Generated from public/favicon.svg, see pwa-assets.config.ts.

@@ -1,20 +1,32 @@
+import { getCookie } from "hono/cookie";
 import { createMiddleware } from "hono/factory";
-import { z } from "zod";
-import { db } from "../db";
-import { accountsTable } from "../db/schema";
 import { ApiError } from "../lib/errors";
+import { findSession, touchSession } from "../modules/accounts/accounts.service";
 
-const accountId = z.uuid();
+// Sent as "__Host-session": httpOnly, so XSS cannot read it, and bound to this exact origin.
+export const SESSION_COOKIE = "session";
 
-// PoC: the device ID is both identifier and secret, test data only.
-// Creates the account on its first request, so the app's first open creates it.
-// shortcut: one insert per request on top of the route's own query, merge into one query once it costs.
-export const requireAccount = createMiddleware<{ Variables: { accountId: string } }>(
-  async (c, next) => {
-    const parsed = accountId.safeParse(c.req.header("X-Account-Id"));
-    if (!parsed.success) throw new ApiError(401, "account_required", "Account required");
-    await db.insert(accountsTable).values({ id: parsed.data }).onConflictDoNothing();
-    c.set("accountId", parsed.data);
-    await next();
-  },
-);
+// Strict: no other site can send requests with it, so there is no CSRF token.
+// 400 days is the most browsers keep a cookie.
+export const sessionCookie = {
+  prefix: "host",
+  path: "/",
+  secure: true,
+  httpOnly: true,
+  sameSite: "Strict",
+  maxAge: 400 * 24 * 60 * 60,
+} as const;
+
+const DAY = 24 * 60 * 60 * 1000;
+
+export const requireAccount = createMiddleware<{
+  Variables: { accountId: string; sessionId: string };
+}>(async (c, next) => {
+  const token = getCookie(c, SESSION_COOKIE, "host");
+  const session = token && (await findSession(token));
+  if (!session) throw new ApiError(401, "account_required", "Account required");
+  if (Date.now() - session.lastUsedAt.getTime() > DAY) await touchSession(session.id);
+  c.set("accountId", session.accountId);
+  c.set("sessionId", session.id);
+  await next();
+});

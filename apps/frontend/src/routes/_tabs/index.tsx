@@ -5,6 +5,7 @@ import { FeatureTile } from "@/components/patterns/feature-tile";
 import { PageHeader } from "@/components/patterns/page-header";
 import { Button } from "@/components/ui/button";
 import { incidentsContent } from "@/content/incidents";
+import { InstallHint } from "@/features/install/install-hint";
 import { beforeHomeLoad } from "@/features/onboarding/onboarding-navigation";
 
 export const Route = createFileRoute("/_tabs/")({
@@ -24,6 +25,7 @@ function Start() {
         cta="Ansehen"
         shapes={1}
       />
+      <InstallHint dismissible />
       <BottomActions>
         <Button asChild size="lg">
           <Link to="/incidents/new">

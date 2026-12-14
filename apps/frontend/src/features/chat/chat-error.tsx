@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 
 type ChatErrorProps = {
   title: string;
-  error: Error;
+  error?: Error;
   onRetry: () => void;
   onDismiss?: () => void;
 };
@@ -19,9 +19,11 @@ function hasApiCode(error: Error): boolean {
 }
 
 export function ChatError({ title, error, onRetry, onDismiss }: ChatErrorProps) {
-  const description = hasApiCode(error)
-    ? "Versuche es in ein paar Minuten noch einmal."
-    : "Prüfe deine Verbindung und versuche es erneut.";
+  const description = !error
+    ? undefined
+    : hasApiCode(error)
+      ? "Versuche es in ein paar Minuten noch einmal."
+      : "Prüfe deine Verbindung und versuche es erneut.";
 
   return (
     <div className="mb-3">

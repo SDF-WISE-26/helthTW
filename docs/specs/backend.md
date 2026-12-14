@@ -27,12 +27,13 @@ Contract of the REST API between backend and frontend.
 | 404    | resource or route missing        |
 | 409    | conflict with the current state  |
 | 500    | error in the backend, no details |
+| 503    | feature not configured           |
 
 ## Input and privacy
 
 - Every input (`param`, `query`, `json`) is validated with Zod before it reaches the service.
 - No health data, chat content or personal data in logs and error messages.
-- The caller's own account ID comes from the `X-Account-Id` header via `requireAccount`, never from path or body.
+- The caller's own account ID comes from the session cookie via `requireAccount`, never from header, path or body.
 - Responses contain only explicitly selected fields.
 
 ## Example
