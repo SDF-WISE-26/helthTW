@@ -7,8 +7,13 @@ import { FeatureTile } from "@/components/patterns/feature-tile";
 import { ListRow, ListRowButton, ListRowLink, ListRowSwitch } from "@/components/patterns/list-row";
 import { PageHeader } from "@/components/patterns/page-header";
 import { Section } from "@/components/patterns/section";
-import { CardFooterLink, SectionCard } from "@/components/patterns/section-card";
+import {
+  AccordionSectionCard,
+  CardFooterLink,
+  SectionCard,
+} from "@/components/patterns/section-card";
 import { StatusBanner } from "@/components/patterns/status-banner";
+import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -171,6 +176,18 @@ export function PatternGallery() {
           <ListRow icon={Archive} title="muted" description="Archived" muted />
         </SectionCard>
         <SectionCard title="Empty card" empty="Du hast noch keinen Einsatz festgehalten." />
+        <Accordion type="single" collapsible>
+          <AccordionSectionCard
+            value="archive"
+            title="Abgeschlossen"
+            icon={Archive}
+            unit={(count) => (count === 1 ? "Einsatz" : "Einsätze")}
+            empty="Noch kein Einsatz abgeschlossen."
+            muted
+          >
+            <ListRowLink to="/dev/patterns" title="Do., 3. Dezember" muted />
+          </AccordionSectionCard>
+        </Accordion>
       </Demo>
 
       <Demo name="ChoiceGroup + ChoiceCard">

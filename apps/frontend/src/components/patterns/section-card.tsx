@@ -1,7 +1,23 @@
 import { createLink } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, type LucideIcon } from "lucide-react";
 import { Children, isValidElement, useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "cn";
+import { AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+
+const surface =
+  "flex shrink-0 flex-col overflow-hidden rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10";
+
+function CardRows({ rows, empty }: { rows: ReactNode[]; empty?: ReactNode }) {
+  if (!rows.length)
+    return empty && <p className="px-4 py-3 text-sm text-muted-foreground">{empty}</p>;
+  return (
+    <ul className="flex flex-col divide-y divide-border/60">
+      {rows.map((row, index) => (
+        <li key={isValidElement(row) ? row.key : index}>{row}</li>
+      ))}
+    </ul>
+  );
+}
 
 // A white card that holds rows (ListRow, ListRowLink, ...) as a list with lines between them,
 // optionally a title on top and a footer link. One row per child, each becomes a list item.
@@ -21,32 +37,59 @@ export function SectionCard({
   className?: string;
 }) {
   const id = useId();
-  const rows = Children.toArray(children);
 
   return (
-    <section
-      aria-labelledby={title ? id : undefined}
-      className={cn(
-        "flex shrink-0 flex-col overflow-hidden rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10",
-        className,
-      )}
-    >
+    <section aria-labelledby={title ? id : undefined} className={cn(surface, className)}>
       {title && (
         <h2 id={id} className="px-4 pt-4 text-base font-medium">
           {title}
         </h2>
       )}
-      {rows.length > 0 ? (
-        <ul className="flex flex-col divide-y divide-border/60">
-          {rows.map((row, index) => (
-            <li key={isValidElement(row) ? row.key : index}>{row}</li>
-          ))}
-        </ul>
-      ) : (
-        empty && <p className="px-4 py-3 text-sm text-muted-foreground">{empty}</p>
-      )}
+      <CardRows rows={Children.toArray(children)} empty={empty} />
       {footer}
     </section>
+  );
+}
+
+// A collapsible list inside an Accordion. The count stays visible when closed.
+export function AccordionSectionCard({
+  value,
+  icon: Icon,
+  title,
+  unit,
+  empty,
+  children,
+  muted,
+}: {
+  value: string;
+  icon: LucideIcon;
+  title: ReactNode;
+  unit: (count: number) => string;
+  empty: ReactNode;
+  children?: ReactNode;
+  muted?: boolean;
+}) {
+  const rows = Children.toArray(children);
+  return (
+    <AccordionItem
+      value={value}
+      className={cn(surface, "not-last:border-b-0", muted && "bg-transparent ring-border")}
+    >
+      <AccordionTrigger className="min-h-14 items-center gap-4 rounded-xl px-4 py-3 text-base hover:no-underline focus-visible:ring-inset aria-expanded:rounded-b-none">
+        <Icon
+          aria-hidden="true"
+          className={cn("size-5 shrink-0", muted ? "text-muted-foreground" : "text-primary")}
+        />
+        <span className="flex-1">{title}</span>
+        <span className="text-sm font-normal text-muted-foreground tabular-nums">
+          {rows.length}
+          <span className="sr-only"> {unit(rows.length)}</span>
+        </span>
+      </AccordionTrigger>
+      <AccordionContent className="border-t border-border/60 pb-0 [&_a]:no-underline">
+        <CardRows rows={rows} empty={empty} />
+      </AccordionContent>
+    </AccordionItem>
   );
 }
 
