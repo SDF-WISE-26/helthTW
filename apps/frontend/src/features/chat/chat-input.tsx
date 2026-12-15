@@ -44,7 +44,7 @@ export function ChatInput({
 
   return (
     <form ref={formRef} onSubmit={handleSubmit}>
-      <InputGroup className="bg-card dark:bg-card">
+      <InputGroup>
         <InputGroupTextarea
           value={text}
           onChange={(e) => setText(e.target.value)}

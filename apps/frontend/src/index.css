@@ -28,11 +28,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-status-ok: var(--status-ok);
-  --color-status-ok-surface: var(--status-ok-surface);
   --color-status-watch: var(--status-watch);
-  --color-status-watch-surface: var(--status-watch-surface);
   --color-status-reach: var(--status-reach);
-  --color-status-reach-surface: var(--status-reach-surface);
   --color-ochre: var(--ochre);
   --color-topic-1: var(--topic-1);
   --color-topic-2: var(--topic-2);
@@ -123,11 +120,8 @@
   --ring: var(--moss-700);
 
   --status-ok: #2f6b62;
-  --status-ok-surface: #e1ede9;
   --status-watch: #8a5a12;
-  --status-watch-surface: #f5ead5;
   --status-reach: #9a3a2c;
-  --status-reach-surface: #f6e2dc;
   --ochre: var(--ochre-500);
 
   --chart-1: var(--moss-700);
@@ -174,11 +168,8 @@
   --ring: #cfe3d0;
 
   --status-ok: #8fcfc2;
-  --status-ok-surface: #1c2d29;
   --status-watch: #e6b765;
-  --status-watch-surface: #2e2716;
   --status-reach: #f2a08e;
-  --status-reach-surface: #33201b;
   --ochre: var(--ochre-300);
 
   --chart-1: var(--moss-300);

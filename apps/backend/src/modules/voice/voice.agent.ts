@@ -1,9 +1,11 @@
 import { llm, voice } from "@livekit/agents";
+import type { Profession } from "@helthtw/shared/accounts";
 import type { UIMessage } from "ai";
+import { renderProfession } from "../ai-chat/prompt/chat.prompt-utils";
 import { VOICE_INSTRUCTIONS } from "./voice.prompts";
 
 export class HelthAgent extends voice.Agent {
-  constructor(history: UIMessage[]) {
+  constructor(history: UIMessage[], profession: Profession | null) {
     const chatCtx = llm.ChatContext.empty();
     for (const { role, parts } of history) {
       const text = parts
@@ -12,6 +14,9 @@ export class HelthAgent extends voice.Agent {
         .trim();
       if (text) chatCtx.addMessage({ role, content: text });
     }
-    super({ instructions: VOICE_INSTRUCTIONS, chatCtx });
+    const instructions = VOICE_INSTRUCTIONS.replace("{{PROFESSION}}", () =>
+      renderProfession(profession),
+    );
+    super({ instructions, chatCtx });
   }
 }

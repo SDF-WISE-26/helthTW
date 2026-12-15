@@ -71,6 +71,7 @@ export function UsageSelectionScreen({ onContinue }: Props) {
               <ChoiceGroup
                 name={field.name}
                 value={field.value ?? ""}
+                disabled={saveProfile.isPending}
                 onValueChange={(value) => {
                   saveProfile.reset();
                   field.onChange(value);
@@ -78,7 +79,6 @@ export function UsageSelectionScreen({ onContinue }: Props) {
                 }}
               >
                 <ChoiceCard value="explore" label={content.explore} />
-                {/* TODO (#95): Define the purpose and required/optional status of profile fields before adding age or gender from the mockup. */}
                 <ChoiceCard value="professional" label={content.professional} invalid={hasError}>
                   <Controller
                     name="profession"

@@ -2,7 +2,8 @@ import { StatusBanner } from "@/components/patterns/status-banner";
 import { Button } from "@/components/ui/button";
 
 type ChatErrorProps = {
-  error: Error | string;
+  title: string;
+  error?: Error;
   onRetry: () => void;
   onDismiss?: () => void;
 };
@@ -17,31 +18,30 @@ function hasApiCode(error: Error): boolean {
   }
 }
 
-export function ChatError({ error, onRetry, onDismiss }: ChatErrorProps) {
-  const description =
-    typeof error === "string"
-      ? error
-      : hasApiCode(error)
-        ? "Dein Helfer ist leider zur Zeit nicht verfügbar. Bitte versuche es später erneut."
-        : "Der Server konnte nicht erreicht werden. Überprüfe deine Verbindung und versuche es erneut.";
+export function ChatError({ title, error, onRetry, onDismiss }: ChatErrorProps) {
+  const description = !error
+    ? undefined
+    : hasApiCode(error)
+      ? "Versuche es in ein paar Minuten noch einmal."
+      : "Prüfe deine Verbindung und versuche es erneut.";
 
   return (
     <div className="mb-3">
       <StatusBanner
         tone="reach"
-        title="Etwas ist falsch..."
+        title={title}
         description={description}
         action={
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={onRetry}>
+          <>
+            <Button size="sm" variant="link" onClick={onRetry}>
               Erneut versuchen
             </Button>
             {onDismiss && (
-              <Button size="sm" variant="ghost" onClick={onDismiss}>
+              <Button size="sm" variant="link" onClick={onDismiss}>
                 Verwerfen
               </Button>
             )}
-          </div>
+          </>
         }
       />
     </div>

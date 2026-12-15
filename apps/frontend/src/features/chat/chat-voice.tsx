@@ -25,7 +25,7 @@ export function ChatVoiceBar({
       <span role="status" className="flex-1 text-sm">
         {LABELS[state]}
       </span>
-      <Button variant="destructive" size="sm" className="rounded-full" onClick={onStop}>
+      <Button variant="destructive" size="sm" onClick={onStop}>
         <PhoneOffIcon />
         Beenden
       </Button>

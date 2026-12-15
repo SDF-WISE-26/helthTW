@@ -50,7 +50,7 @@ function files(dir: string): string[] {
 
 let count = 0;
 for (const file of files(root)) {
-  const name = relative(root, file);
+  const name = relative(root, file).replaceAll("\\", "/");
   if (skip.some((prefix) => name.startsWith(prefix))) continue;
   readFileSync(file, "utf8")
     .split("\n")

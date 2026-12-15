@@ -112,3 +112,38 @@ export function ListRowButton({
     </button>
   );
 }
+
+// The whole row is the switch, including the label and the visual indicator.
+export function ListRowSwitch({
+  checked,
+  onCheckedChange,
+  ...content
+}: Omit<RowContent, "trailing" | "muted"> & {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  return (
+    <ListRowButton
+      {...content}
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onCheckedChange(!checked)}
+      trailing={
+        <span
+          aria-hidden="true"
+          className={cn(
+            "h-7 w-12 shrink-0 rounded-full p-0.5 transition-colors",
+            checked ? "bg-primary" : "bg-input",
+          )}
+        >
+          <span
+            className={cn(
+              "block size-6 rounded-full bg-primary-foreground motion-safe:transition-transform",
+              checked && "translate-x-5",
+            )}
+          />
+        </span>
+      }
+    />
+  );
+}

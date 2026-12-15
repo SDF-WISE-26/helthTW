@@ -11,6 +11,7 @@ import {
   type JobProcess,
   type VAD,
 } from "@livekit/agents";
+import { getAccount } from "../accounts/accounts.service";
 import { CONTEXT_MESSAGES, loadMessages, saveMessage } from "../ai-chat/chat.service";
 import { createLlm } from "./providers/llm";
 import { createStt } from "./providers/stt";
@@ -30,7 +31,10 @@ export default defineAgent({
 
   entry: async (ctx: JobContext) => {
     const { accountId } = z.object({ accountId: z.uuid() }).parse(JSON.parse(ctx.job.metadata));
-    const history = await loadMessages(accountId, CONTEXT_MESSAGES);
+    const [history, account] = await Promise.all([
+      loadMessages(accountId, CONTEXT_MESSAGES),
+      getAccount(accountId),
+    ]);
 
     const session = new voice.AgentSession({
       vad: ctx.proc.userData.vad as VAD,
@@ -63,7 +67,11 @@ export default defineAgent({
     });
 
     // Otherwise the LiveKit Cloud project setting decides, and it uploads audio and transcripts.
-    await session.start({ agent: new HelthAgent(history), room: ctx.room, record: false });
+    await session.start({
+      agent: new HelthAgent(history, account.profession),
+      room: ctx.room,
+      record: false,
+    });
     await ctx.connect();
 
     if (history.length === 0) session.say(GREETING);

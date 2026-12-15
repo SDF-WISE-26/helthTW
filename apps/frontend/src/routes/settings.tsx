@@ -1,10 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Smartphone } from "lucide-react";
-import { ListRowButton } from "@/components/patterns/list-row";
 import { PageHeader } from "@/components/patterns/page-header";
 import { Section } from "@/components/patterns/section";
 import { SectionCard } from "@/components/patterns/section-card";
-import { installContent } from "@/content/install";
 import { DeleteAllData } from "@/features/account/delete-all-data";
 import { Devices } from "@/features/account/devices";
 import { ProfileDrawer } from "@/features/account/profile-drawer";
@@ -24,9 +21,7 @@ function Settings() {
         <ThemeSwitch />
         <ProfileDrawer />
         <OnboardingDrawer />
-        <InstallDrawer>
-          <ListRowButton icon={Smartphone} title={installContent.actions.install} />
-        </InstallDrawer>
+        <InstallDrawer />
       </SectionCard>
       <Devices />
       <Section title="Deine Daten">
