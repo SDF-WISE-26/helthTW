@@ -26,15 +26,18 @@ release. Add a tool name to select part of the graph. For example, run
 
 <!--VITE PLUS END-->
 
+## Commands
+
+- `vp run ready` is what the pre-push hook and CI run: check, UI check, secretlint, tests, build. Run it before pushing.
+- One test file or folder: `vp test <path>`.
+
 ## Project Docs
 
-| Path                                             | Content                                                                                                                                                                                                                                                    |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`docs/workflow.md`](docs/workflow.md)           | Branches, commits, PRs, automated checks                                                                                                                                                                                                                   |
-| [`docs/decisions/`](docs/decisions/)             | Decisions with reasons, one file each, the name says the topic. Before changing an area or choosing a tool or pattern, list the folder and read only the files that fit the task. Skip them for brainstorming. If one is superseded, follow its successor. |
-| [`docs/specs/`](docs/specs/)                     | What each area must do, one file per area (e.g. `frontend.md`)                                                                                                                                                                                             |
-| [`docs/design-system.md`](docs/design-system.md) | How screens are built: tokens, patterns, rules. Read before any frontend UI work                                                                                                                                                                           |
-| [`docs/deployment.md`](docs/deployment.md)       | The HTW VMs: operations, rollback, setup from scratch                                                                                                                                                                                                      |
+- [`docs/workflow.md`](docs/workflow.md): branches, commits, PRs, automated checks, schema changes and migrations. Read before changing `apps/backend/src/db/schema.ts`.
+- [`docs/decisions/`](docs/decisions/): decisions with reasons, one file each, the name says the topic. Before changing an area or choosing a tool or pattern, list the folder and read only the files that fit the task. Skip them for brainstorming. If one is superseded, follow its successor.
+- [`docs/specs/`](docs/specs/): what each area must do, one file per area (e.g. `accounts.md`). Read the area's file before changing what it does.
+- [`docs/design-system.md`](docs/design-system.md): how screens are built: tokens, patterns, rules. Read before any frontend UI work.
+- [`docs/deployment.md`](docs/deployment.md): the HTW VMs: operations, rollback, setup from scratch.
 
 ## Project Rules
 
