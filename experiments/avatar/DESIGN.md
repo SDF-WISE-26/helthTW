@@ -178,6 +178,7 @@ One page, two columns:
 ```
 experiments/avatar/
   DESIGN.md        this file
+  SETUP.md         how to create the keys and run the PoC
   rive/            Rive project: rive.yaml, scene.rml (+ AGENTS.md from `rive init` if useful)
   poc/             index.html, app.js, server.mjs, package.json
   reference/       the final sketch (lantern.js, lantern3.html), for the look
@@ -189,6 +190,7 @@ experiments/avatar/
   - The Azure settings go into `experiments/avatar/poc/.env`: `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`, for example `germanywestcentral` or `westeurope`.
   - That `.env` file must be git-ignored; check that.
   - The LLM settings are read from `apps/backend/.env`.
+  - How to create both keys: `SETUP.md`.
 
 ## Setup the user does
 
