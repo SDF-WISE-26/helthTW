@@ -1,15 +1,6 @@
-import type { Profession } from "@helthtw/shared/accounts";
+import { professionLabels, type Profession } from "@helthtw/shared/accounts";
 import type { ChatCatalog } from "@helthtw/shared/chat";
 import { SYSTEM_PROMPT } from "./chat.system-prompt";
-
-const professionLabels = {
-  first_responder: "Ersthelfer/in",
-  emergency_medical_services: "Rettungsdienst",
-  fire_service: "Feuerwehr",
-  police: "Polizei",
-  civil_protection: "Katastrophenschutz",
-  armed_forces: "Bundeswehr",
-} satisfies Record<Exclude<Profession, "other">, string>;
 
 // One line per entry: line breaks from the catalog must not start new sections in the prompt.
 const oneLine = (value: string) => value.replace(/\s+/g, " ").trim();
