@@ -33,19 +33,18 @@ release. Add a tool name to select part of the graph. For example, run
 
 ## Project Docs
 
-- [`docs/workflow.md`](docs/workflow.md): branches, commits, PRs, automated checks, schema changes and migrations. Read before changing `apps/backend/src/db/schema.ts`.
+- [`docs/workflow.md`](docs/workflow.md): branches, commits, PRs, automated checks, schema changes and migrations.
 - [`docs/decisions/`](docs/decisions/): decisions with reasons, one file each, the name says the topic. Before changing an area or choosing a tool or pattern, list the folder and read only the files that fit the task. Skip them for brainstorming. If one is superseded, follow its successor.
 - [`docs/specs/`](docs/specs/): what each area must do, one file per area (e.g. `accounts.md`). Read the area's file before changing what it does.
-- [`docs/design-system.md`](docs/design-system.md): how screens are built: tokens, patterns, rules. Read before any frontend UI work.
 - [`docs/deployment.md`](docs/deployment.md): the HTW VMs: operations, rollback, setup from scratch.
 
 ## Project Rules
 
+`apps/frontend/` and `apps/backend/` have their own `AGENTS.md` with the rules for that app.
+
 - Branches: `feature/<ticket>`, `bug/<ticket>` or `hotfix/<ticket>`, ticket number only. Without a ticket: `doku/<name>` (may merge to `main`) and `experiment/<name>` (must not).
 - Commits and PR titles follow Conventional Commits: `<type>(<scope>): <description>`. The scope is required, lowercase (e.g. `frontend`, `backend`, `db`, `repo`). Allowed types: `feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert`.
 - PRs keep their commit history and are squash-merged.
-- Frontend code is grouped by area in `apps/frontend/src/features/<area>/`, routes stay thin (decision 0013).
-- Frontend UI: build screens from `components/patterns/` and `components/ui/`, never style past them (`docs/design-system.md`). Inspect visible changes in the browser at 390px in light and dark mode. Attach both screenshots to the PR.
 
 ## Maintaining Docs
 
