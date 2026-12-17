@@ -26,3 +26,24 @@ const byStatus = (all: Incident[]) => ({
   closed: all.filter((incident) => !isActive(incident)),
 });
 export const useIncidents = () => useQuery({ ...incidentsQuery, select: byStatus });
+
+// Someone else's or a missing incident is a 404, an id that is no number a 400: both not found.
+export class IncidentNotFoundError extends Error {}
+
+async function fetchIncident(id: string) {
+  const res = await api.api.v1.incidents[":id"].$get({ param: { id } });
+  const status: number = res.status;
+  if (status === 404 || status === 400) throw new IncidentNotFoundError(`Incident ${id} not found`);
+  if (!res.ok) throw new Error(`Loading the incident failed: ${status}`);
+  return res.json();
+}
+
+// One incident, under the list's key: invalidating ["incidents"] refreshes it too.
+export const incidentQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...incidentsKey, id],
+    queryFn: () => fetchIncident(id),
+    // Not found stays not found, only other errors are worth trying again (three times, the default).
+    retry: (failures, error) => !(error instanceof IncidentNotFoundError) && failures < 3,
+  });
+export const useIncident = (id: string) => useQuery(incidentQuery(id));

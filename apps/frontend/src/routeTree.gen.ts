@@ -22,6 +22,7 @@ import { Route as QuestionnairesQuestionnaireIdRouteImport } from "./routes/ques
 import { Route as TabsInfoIndexRouteImport } from "./routes/_tabs/info/index"
 import { Route as TabsInfoTopicRouteImport } from "./routes/_tabs/info/$topic"
 import { Route as IncidentsIncidentIdIndexRouteImport } from "./routes/incidents/$incidentId/index"
+import { Route as IncidentsIncidentIdEditRouteImport } from "./routes/incidents/$incidentId/edit"
 import { Route as IncidentsIncidentIdTipsRouteImport } from "./routes/incidents/$incidentId/tips"
 import { Route as TabsInfoContactsCategoryRouteImport } from "./routes/_tabs/info/contacts/$category"
 
@@ -91,6 +92,11 @@ const IncidentsIncidentIdIndexRoute =
     path: "/incidents/$incidentId/",
     getParentRoute: () => rootRouteImport,
   } as any)
+const IncidentsIncidentIdEditRoute = IncidentsIncidentIdEditRouteImport.update({
+  id: "/incidents/$incidentId/edit",
+  path: "/incidents/$incidentId/edit",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IncidentsIncidentIdTipsRoute = IncidentsIncidentIdTipsRouteImport.update({
   id: "/incidents/$incidentId/tips",
   path: "/incidents/$incidentId/tips",
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   "/questionnaires/$questionnaireId": typeof QuestionnairesQuestionnaireIdRoute
   "/incidents/": typeof IncidentsIndexRoute
   "/info/$topic": typeof TabsInfoTopicRoute
+  "/incidents/$incidentId/edit": typeof IncidentsIncidentIdEditRoute
   "/incidents/$incidentId/tips": typeof IncidentsIncidentIdTipsRoute
   "/info/": typeof TabsInfoIndexRoute
   "/incidents/$incidentId/": typeof IncidentsIncidentIdIndexRoute
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   "/": typeof TabsIndexRoute
   "/incidents": typeof IncidentsIndexRoute
   "/info/$topic": typeof TabsInfoTopicRoute
+  "/incidents/$incidentId/edit": typeof IncidentsIncidentIdEditRoute
   "/incidents/$incidentId/tips": typeof IncidentsIncidentIdTipsRoute
   "/info": typeof TabsInfoIndexRoute
   "/incidents/$incidentId": typeof IncidentsIncidentIdIndexRoute
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   "/_tabs/": typeof TabsIndexRoute
   "/incidents/": typeof IncidentsIndexRoute
   "/_tabs/info/$topic": typeof TabsInfoTopicRoute
+  "/incidents/$incidentId/edit": typeof IncidentsIncidentIdEditRoute
   "/incidents/$incidentId/tips": typeof IncidentsIncidentIdTipsRoute
   "/_tabs/info/": typeof TabsInfoIndexRoute
   "/incidents/$incidentId/": typeof IncidentsIncidentIdIndexRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | "/questionnaires/$questionnaireId"
     | "/incidents/"
     | "/info/$topic"
+    | "/incidents/$incidentId/edit"
     | "/incidents/$incidentId/tips"
     | "/info/"
     | "/incidents/$incidentId/"
@@ -182,6 +192,7 @@ export interface FileRouteTypes {
     | "/"
     | "/incidents"
     | "/info/$topic"
+    | "/incidents/$incidentId/edit"
     | "/incidents/$incidentId/tips"
     | "/info"
     | "/incidents/$incidentId"
@@ -199,6 +210,7 @@ export interface FileRouteTypes {
     | "/_tabs/"
     | "/incidents/"
     | "/_tabs/info/$topic"
+    | "/incidents/$incidentId/edit"
     | "/incidents/$incidentId/tips"
     | "/_tabs/info/"
     | "/incidents/$incidentId/"
@@ -213,6 +225,7 @@ export interface RootRouteChildren {
   IncidentsNewRoute: typeof IncidentsNewRoute
   QuestionnairesQuestionnaireIdRoute: typeof QuestionnairesQuestionnaireIdRoute
   IncidentsIndexRoute: typeof IncidentsIndexRoute
+  IncidentsIncidentIdEditRoute: typeof IncidentsIncidentIdEditRoute
   IncidentsIncidentIdTipsRoute: typeof IncidentsIncidentIdTipsRoute
   IncidentsIncidentIdIndexRoute: typeof IncidentsIncidentIdIndexRoute
 }
@@ -310,6 +323,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof IncidentsIncidentIdIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/incidents/$incidentId/edit": {
+      id: "/incidents/$incidentId/edit"
+      path: "/incidents/$incidentId/edit"
+      fullPath: "/incidents/$incidentId/edit"
+      preLoaderRoute: typeof IncidentsIncidentIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/incidents/$incidentId/tips": {
       id: "/incidents/$incidentId/tips"
       path: "/incidents/$incidentId/tips"
@@ -355,6 +375,7 @@ const rootRouteChildren: RootRouteChildren = {
   IncidentsNewRoute: IncidentsNewRoute,
   QuestionnairesQuestionnaireIdRoute: QuestionnairesQuestionnaireIdRoute,
   IncidentsIndexRoute: IncidentsIndexRoute,
+  IncidentsIncidentIdEditRoute: IncidentsIncidentIdEditRoute,
   IncidentsIncidentIdTipsRoute: IncidentsIncidentIdTipsRoute,
   IncidentsIncidentIdIndexRoute: IncidentsIncidentIdIndexRoute,
 }
