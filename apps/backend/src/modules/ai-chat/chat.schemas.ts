@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { chatCatalogSchema } from "@helthtw/shared/chat";
 
+export const chatIdParam = z.object({ id: z.uuid() });
+
 // The client sends only the new message from the user
 const userMessageSchema = z.object({
   id: z.string().min(1).max(64),

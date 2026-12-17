@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useChat } from "@ai-sdk/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Navigate, useNavigate } from "@tanstack/react-router";
 import { DefaultChatTransport } from "ai";
 import { ChatEmpty } from "./chat-empty";
 import { ChatThread, type ChatUIMessage } from "./chat-thread";
@@ -12,78 +13,134 @@ import { ChatAiNotice } from "@/features/chat/chat-ai-notice.tsx";
 import { api } from "@/api";
 import { accountFetch } from "@/features/account/account-fetch";
 import { chatCatalog } from "./chat-catalog";
-import { chatHistoryQuery, deleteChatHistory } from "./chat-history";
+import { chatHistoryQuery, chatsQuery, deleteChat } from "./chat-history";
+import { ChatListDrawer } from "./chat-list-drawer";
 
-const transport = new DefaultChatTransport<ChatUIMessage>({
-  api: api.api.v1.chat.$path(),
-  fetch: accountFetch,
-  prepareSendMessagesRequest: ({ messages }) => ({
-    // only send latest message + catalog to backend
-    body: { message: messages.at(-1), catalog: chatCatalog },
-  }),
-});
+const createTransport = (chatId: string) =>
+  new DefaultChatTransport<ChatUIMessage>({
+    api: api.api.v1.chats[":id"].messages.$path({ param: { id: chatId } }),
+    fetch: accountFetch,
+    prepareSendMessagesRequest: ({ messages }) => ({
+      // only send latest message + catalog to backend
+      body: { message: messages.at(-1), catalog: chatCatalog },
+    }),
+  });
 
-export function ChatMain() {
-  const history = useQuery(chatHistoryQuery);
-
+// Without an ID in the URL the last used chat opens.
+export function ChatMain({ chatId }: { chatId?: string }) {
   return (
     <div className="-m-4 flex min-h-0 flex-1 flex-col">
-      <ChatAiNotice />
-      {history.data ? (
-        <ChatSession initialMessages={history.data} />
-      ) : (
-        <>
-          <div className="flex-1" />
-          <div className="p-4">
-            {history.isError && (
-              <ChatError
-                title="Chatverlauf konnte nicht geladen werden"
-                error={history.error}
-                onRetry={() => void history.refetch()}
-              />
-            )}
-            <ChatInput
-              disabled
-              onSend={() => {}}
-              onVoice={() => {}}
-              onDeleteHistory={async () => {}}
-              hasHistory={false}
-            />
-          </div>
-        </>
-      )}
+      {chatId ? <ChatLoader key={chatId} chatId={chatId} /> : <LastChat />}
     </div>
   );
 }
 
-function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) {
+function LastChat() {
+  const chats = useQuery(chatsQuery);
+  const [newId] = useState(() => crypto.randomUUID());
+
+  // Wait for a running refresh: the cached list may still have another chat on top.
+  if (chats.data && !chats.isFetching) {
+    const id = chats.data[0]?.id ?? newId;
+    return <Navigate to="/chat" search={(prev) => ({ ...prev, id })} replace />;
+  }
+  return (
+    <ChatPending>
+      {chats.isError && (
+        <ChatError
+          title="Deine Chats konnten nicht geladen werden"
+          error={chats.error}
+          onRetry={() => void chats.refetch()}
+        />
+      )}
+    </ChatPending>
+  );
+}
+
+function ChatLoader({ chatId }: { chatId: string }) {
+  const history = useQuery(chatHistoryQuery(chatId));
+
+  if (history.data) return <ChatSession chatId={chatId} initialMessages={history.data} />;
+  return (
+    <ChatPending chatId={chatId}>
+      {history.isError && (
+        <ChatError
+          title="Chatverlauf konnte nicht geladen werden"
+          error={history.error}
+          onRetry={() => void history.refetch()}
+        />
+      )}
+    </ChatPending>
+  );
+}
+
+function ChatBar({ chatId, disabled }: { chatId?: string; disabled?: boolean }) {
+  return (
+    <div className="flex shrink-0 items-center px-4">
+      <ChatListDrawer chatId={chatId} disabled={disabled} />
+      <ChatAiNotice />
+    </div>
+  );
+}
+
+// The chat before its messages are there, or with the error why they are not.
+function ChatPending({ chatId, children }: { chatId?: string; children: ReactNode }) {
+  return (
+    <>
+      <ChatBar chatId={chatId} />
+      <div className="flex-1" />
+      <div className="p-4">
+        {children}
+        <ChatInput
+          disabled
+          onSend={() => {}}
+          onVoice={() => {}}
+          onDeleteHistory={async () => {}}
+          hasHistory={false}
+        />
+      </div>
+    </>
+  );
+}
+
+function ChatSession({
+  chatId,
+  initialMessages,
+}: {
+  chatId: string;
+  initialMessages: ChatUIMessage[];
+}) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { queryKey } = chatHistoryQuery(chatId);
+  const [transport] = useState(() => createTransport(chatId));
   const [historyIds] = useState(() => new Set(initialMessages.map((m) => m.id)));
   const { messages, setMessages, sendMessage, status, error, regenerate, clearError } =
     useChat<ChatUIMessage>({
+      id: chatId,
       transport,
       messages: initialMessages,
       onFinish: ({ messages, isError, isAbort }) => {
         if (isError || isAbort) return;
-        queryClient.setQueryData(chatHistoryQuery.queryKey, messages);
+        queryClient.setQueryData(queryKey, messages);
       },
     });
   const busy = status === "submitted" || status === "streaming";
 
-  const voice = useVoiceSession((update) => {
+  const voice = useVoiceSession(chatId, (update) => {
     setMessages(update);
-    queryClient.setQueryData(chatHistoryQuery.queryKey, (prev) => update(prev ?? []));
+    queryClient.setQueryData(queryKey, (prev) => update(prev ?? []));
   });
 
   async function deleteHistory() {
-    await deleteChatHistory();
-    setMessages([]);
-    clearError();
-    queryClient.setQueryData(chatHistoryQuery.queryKey, []);
+    await deleteChat(chatId);
+    queryClient.setQueryData(queryKey, []);
+    void navigate({ to: "/chat", search: { id: crypto.randomUUID() }, replace: true });
   }
 
   return (
     <>
+      <ChatBar chatId={chatId} disabled={busy} />
       {messages.length === 0 ? (
         <ChatEmpty />
       ) : (

@@ -10,7 +10,7 @@ type SetMessages = (update: (messages: ChatUIMessage[]) => ChatUIMessage[]) => v
 const AGENT_STATES = new Set<VoiceState>(["listening", "thinking", "speaking"]);
 
 // Spoken turns of both sides are written into the chat as text messages via setMessages.
-export function useVoiceSession(setMessages: SetMessages) {
+export function useVoiceSession(chatId: string, setMessages: SetMessages) {
   const [state, setState] = useState<VoiceState>("idle");
   const [error, setError] = useState<string | null>(null);
   const roomRef = useRef<Room | null>(null);
@@ -86,7 +86,7 @@ export function useVoiceSession(setMessages: SetMessages) {
     };
 
     try {
-      const res = await api.api.v1.voice.sessions.$post();
+      const res = await api.api.v1.voice.sessions.$post({ json: { chatId } });
       if (!res.ok) {
         fail(
           (res.status as number) === 503
@@ -105,7 +105,7 @@ export function useVoiceSession(setMessages: SetMessages) {
           : "Die Verbindung für den Sprachmodus ist fehlgeschlagen.",
       );
     }
-  }, []);
+  }, [chatId]);
 
   return { state, error, start, stop, clearError: () => setError(null) };
 }

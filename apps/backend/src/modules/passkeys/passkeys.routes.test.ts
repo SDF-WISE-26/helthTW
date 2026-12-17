@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vite-plus/test";
-import { accountsTable, chatMessagesTable } from "../../db/schema";
+import { accountsTable, chatsTable } from "../../db/schema";
 
 // No authenticator in tests: the mock only checks the challenge, which it reads from
 // clientDataJSON, so the one-time challenge logic still runs for real.
@@ -127,9 +127,7 @@ describe.skipIf(!hasDb)("passkeys in the database", () => {
     const passkey = await addPasskey(await newAccount());
     const device = await newAccount();
     const old = await accountId(device);
-    await db
-      .insert(chatMessagesTable)
-      .values({ id: "m1", accountId: old, role: "user", parts: [] });
+    await db.insert(chatsTable).values({ id: crypto.randomUUID(), accountId: old, title: "Test" });
 
     const refused = await signIn(passkey, device);
     expect(refused.status).toBe(409);

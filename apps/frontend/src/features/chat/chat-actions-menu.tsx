@@ -67,7 +67,8 @@ export function ChatActionsMenu({ onDeleteHistory, hasHistory, disabled }: ChatA
           <AlertDialogHeader>
             <AlertDialogTitle>Chatverlauf löschen?</AlertDialogTitle>
             <AlertDialogDescription>
-              Alle Nachrichten werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.
+              Alle Nachrichten in diesem Chat werden endgültig gelöscht. Das kann nicht rückgängig
+              gemacht werden. Deine anderen Chats bleiben.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {deletion.isError && (

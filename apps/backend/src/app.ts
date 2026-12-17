@@ -17,7 +17,7 @@ const app = new Hono()
   .route("/v1/accounts", accountsRoutes)
   .route("/v1/passkeys", passkeysRoutes)
   .route("/v1/example", exampleRoutes)
-  .route("/v1/chat", chatRoutes)
+  .route("/v1/chats", chatRoutes)
   .route("/v1/questionnaires", questionnairesRoutes)
   .route("/v1/incidents", incidentsRoutes)
   .route("/v1/voice", voiceRoutes);

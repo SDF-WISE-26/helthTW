@@ -4,7 +4,7 @@ import type { AccountProfile } from "@helthtw/shared/accounts";
 import { db } from "../../db";
 import {
   accountsTable,
-  chatMessagesTable,
+  chatsTable,
   incidentsTable,
   questionnaireResponsesTable,
   sessionsTable,
@@ -71,7 +71,7 @@ export async function hasData(id: string) {
       and(
         eq(accountsTable.id, id),
         or(
-          ...[incidentsTable, questionnaireResponsesTable, chatMessagesTable].map((table) =>
+          ...[incidentsTable, questionnaireResponsesTable, chatsTable].map((table) =>
             exists(db.select().from(table).where(eq(table.accountId, id))),
           ),
         ),
