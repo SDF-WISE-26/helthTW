@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vite-plus/test";
-import { accountsTable, chatMessagesTable, sessionsTable } from "../../db/schema";
+import { accountsTable, chatMessagesTable, chatsTable, sessionsTable } from "../../db/schema";
 
 // Only run database tests against an explicitly configured test database.
 const hasDb = !!process.env.TEST_DATABASE_URL;
@@ -169,9 +169,11 @@ describe.skipIf(!hasDb)("account in the database", () => {
   });
 
   it("deletes the account, clears the cookie and leaves no rows for its ID in any table", async () => {
+    const chatId = crypto.randomUUID();
+    await db.insert(chatsTable).values({ id: chatId, accountId: id, title: "Test" });
     await db.insert(chatMessagesTable).values({
       id: crypto.randomUUID(),
-      accountId: id,
+      chatId,
       role: "user",
       parts: [{ type: "text", text: "Account deletion test" }],
     });
@@ -192,5 +194,9 @@ describe.skipIf(!hasDb)("account in the database", () => {
       );
       expect(left.rows, table_name).toHaveLength(0);
     }
+    // Its messages name the chat, not the account.
+    expect(
+      await db.select().from(chatMessagesTable).where(eq(chatMessagesTable.chatId, chatId)),
+    ).toHaveLength(0);
   });
 });

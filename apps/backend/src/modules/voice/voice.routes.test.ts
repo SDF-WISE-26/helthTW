@@ -18,7 +18,11 @@ const { createVoiceSession } = await import("./voice.service");
 const post = (token?: string) =>
   app.request("/api/v1/voice/sessions", {
     method: "POST",
-    headers: token ? { Cookie: `__Host-session=${token}` } : {},
+    headers: {
+      "Content-Type": "application/json",
+      ...(token && { Cookie: `__Host-session=${token}` }),
+    },
+    body: JSON.stringify({ chatId: randomUUID() }),
   });
 
 describe("POST /api/v1/voice/sessions", () => {
@@ -63,14 +67,14 @@ describe("createVoiceSession", () => {
 
   it("answers 503 when LiveKit is not configured", async () => {
     env.LIVEKIT_URL = undefined;
-    await expect(createVoiceSession(randomUUID())).rejects.toMatchObject({
+    await expect(createVoiceSession(randomUUID(), randomUUID())).rejects.toMatchObject({
       status: 503,
       code: "voice_unavailable",
     });
   });
 
   it("issues a token for one fresh room that dispatches the voice agent", async () => {
-    const session = await createVoiceSession(randomUUID());
+    const session = await createVoiceSession(randomUUID(), randomUUID());
 
     const claims = await new TokenVerifier(env.LIVEKIT_API_KEY!, env.LIVEKIT_API_SECRET!).verify(
       session.participantToken,

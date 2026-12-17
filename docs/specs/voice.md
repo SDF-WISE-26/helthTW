@@ -4,7 +4,7 @@ Spoken conversation with the assistant in the chat, see decision `2026-11-13-voi
 
 - While the text field is empty, the chat offers voice mode instead of sending.
 - The user can interrupt the assistant at any time and end voice mode with one tap.
-- A session continues the chat with its last 20 messages (their text only), and spoken turns of both sides appear in the chat as text and are saved to its history.
+- A session continues the open chat with its last 20 messages (their text only), and spoken turns of both sides appear in the chat as text and are saved to its history.
 - The assistant answers about 2 s after the user stops speaking.
 - Without LiveKit configured, `POST /api/v1/voice/sessions` answers 503 (`voice_unavailable`) and the chat shows a short error.
 

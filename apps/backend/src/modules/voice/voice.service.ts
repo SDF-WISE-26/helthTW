@@ -7,7 +7,7 @@ import { VOICE_AGENT_NAME } from "./voice.constants";
 const VOICE_TOKEN_TTL = "10m";
 
 // Field names match LiveKit's client TokenSource, so the frontend can pass the result on as-is.
-export async function createVoiceSession(accountId: string) {
+export async function createVoiceSession(accountId: string, chatId: string) {
   const { LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET } = env;
   if (!LIVEKIT_URL || !LIVEKIT_API_KEY || !LIVEKIT_API_SECRET) {
     throw new ApiError(503, "voice_unavailable", "Voice is not configured");
@@ -24,7 +24,7 @@ export async function createVoiceSession(accountId: string) {
     agents: [
       new RoomAgentDispatch({
         agentName: VOICE_AGENT_NAME,
-        metadata: JSON.stringify({ accountId }),
+        metadata: JSON.stringify({ accountId, chatId }),
       }),
     ],
   });

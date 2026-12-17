@@ -159,21 +159,38 @@ export const incidentStepsTable = pgTable(
   (table) => [unique().on(table.incidentId, table.type)],
 );
 
-// One row per UIMessage of the account's single chat. Rows are inserted, never updated.
+// The client creates the ID, the row comes with the chat's first message: there are no empty chats.
+// `title` is the start of that message, so it is health data: never log it.
+export const chatsTable = pgTable(
+  "chats",
+  {
+    id: uuid().primaryKey(),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => accountsTable.id, { onDelete: "cascade" }),
+    title: varchar({ length: 100 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    // The person's last message, sorts the list of chats.
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index().on(table.accountId, table.updatedAt)],
+);
+
+// One row per UIMessage of a chat. Rows are inserted, never updated.
 export const chatMessagesTable = pgTable(
   "chat_messages",
   {
     id: varchar({ length: 64 }).notNull(),
-    accountId: uuid("account_id")
+    chatId: uuid("chat_id")
       .notNull()
-      .references(() => accountsTable.id, { onDelete: "cascade" }),
+      .references(() => chatsTable.id, { onDelete: "cascade" }),
     role: varchar({ length: 16 }).$type<"user" | "assistant">().notNull(),
     parts: jsonb().$type<UIMessage["parts"]>().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    primaryKey({ columns: [table.accountId, table.id] }),
-    index().on(table.accountId, table.createdAt),
+    primaryKey({ columns: [table.chatId, table.id] }),
+    index().on(table.chatId, table.createdAt),
   ],
 );
 

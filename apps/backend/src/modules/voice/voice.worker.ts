@@ -11,8 +11,9 @@ import {
   type JobProcess,
   type VAD,
 } from "@livekit/agents";
+import type { UIMessage } from "ai";
 import { getAccount } from "../accounts/accounts.service";
-import { CONTEXT_MESSAGES, loadMessages, saveMessage } from "../ai-chat/chat.service";
+import { CONTEXT_MESSAGES, loadMessages, openChat, saveMessage } from "../ai-chat/chat.service";
 import { createLlm } from "./providers/llm";
 import { createStt } from "./providers/stt";
 import { createTts } from "./providers/tts";
@@ -30,9 +31,11 @@ export default defineAgent({
   },
 
   entry: async (ctx: JobContext) => {
-    const { accountId } = z.object({ accountId: z.uuid() }).parse(JSON.parse(ctx.job.metadata));
+    const { accountId, chatId } = z
+      .object({ accountId: z.uuid(), chatId: z.uuid() })
+      .parse(JSON.parse(ctx.job.metadata));
     const [history, account] = await Promise.all([
-      loadMessages(accountId, CONTEXT_MESSAGES),
+      loadMessages(accountId, chatId, CONTEXT_MESSAGES),
       getAccount(accountId),
     ]);
 
@@ -53,17 +56,29 @@ export default defineAgent({
       metrics.logMetrics(ev.metrics),
     );
 
+    // The person's first words create the chat, so a greeting waits for them. One save after the
+    // other: `created_at` is the order of the messages.
+    const unsaved: UIMessage[] = [];
+    let chatOpen = history.length > 0;
+    let saving = Promise.resolve();
+    const save = (message: UIMessage) => {
+      unsaved.push(message);
+      if (message.role === "user") chatOpen = true;
+      if (!chatOpen) return;
+      const batch = unsaved.splice(0);
+      saving = saving
+        .then(async () => {
+          if (message.role === "user") await openChat(accountId, chatId, message);
+          for (const m of batch) await saveMessage(chatId, m);
+        })
+        .catch(() => console.error("Saving a voice message failed.")); // the error holds the text
+    };
+
     session.on(voice.AgentSessionEventTypes.ConversationItemAdded, ({ item }) => {
       if (item.type !== "message" || (item.role !== "user" && item.role !== "assistant")) return;
       const text = item.textContent?.trim();
       if (!text) return;
-      saveMessage(accountId, {
-        id: item.id,
-        role: item.role,
-        parts: [{ type: "text", text }],
-      }).catch(
-        () => console.error("Saving a voice message failed."), // the error holds the text
-      );
+      save({ id: item.id, role: item.role, parts: [{ type: "text", text }] });
     });
 
     // Otherwise the LiveKit Cloud project setting decides, and it uploads audio and transcripts.
