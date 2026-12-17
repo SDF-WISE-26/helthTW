@@ -1,22 +1,32 @@
-import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
-import { BookOpen, MessageCircle, Phone } from "lucide-react";
+import { Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
+import { ChevronRight } from "lucide-react";
+import { useEffect } from "react";
 import { BottomActions } from "@/components/patterns/bottom-actions";
-import { ListRowLink } from "@/components/patterns/list-row";
+import { ListRow } from "@/components/patterns/list-row";
 import { PageHeader } from "@/components/patterns/page-header";
 import { SectionCard } from "@/components/patterns/section-card";
-import { StatusBanner } from "@/components/patterns/status-banner";
 import { Button } from "@/components/ui/button";
 import { incidentsContent } from "@/content/incidents";
 import { itemLink } from "@/features/info/items/item-link";
+import { useCompleteStep } from "./incident-mutations";
 
 const content = incidentsContent.tips;
 
-// Placeholder until #66: links to the whole article "nach-dem-einsatz". Showing only its phase
-// "Die ersten Stunden" and checking off the tips step is #66.
-export function IncidentTips() {
+// The points in content/incidents.ts summarize this article's section "Die ersten Stunden".
+const articleId = "nach-dem-einsatz";
+
+// The immediate tips of one incident: a short list for the first hours and the whole article.
+export function IncidentTips({ incidentId }: { incidentId: string }) {
   const router = useRouter();
   const navigate = useNavigate();
   const canGoBack = useCanGoBack();
+  const { mutate: completeStep } = useCompleteStep();
+
+  // Opening the tips of an incident checks off its step "tips read". A second call, e.g. on
+  // reload, changes nothing. If it fails, the tips still show and the step stays open.
+  useEffect(() => {
+    completeStep({ incidentId, type: "tips" });
+  }, [incidentId, completeStep]);
 
   // Back to where the person started, the form entry was replaced on save. A link to home would
   // add a second home entry, so the first back there would do nothing. Without history: home.
@@ -25,15 +35,20 @@ export function IncidentTips() {
 
   return (
     <>
-      {/* Confirms what "Speichern und weiter" did, the incident exists from here on. */}
-      <StatusBanner tone="ok" title={content.saved} />
-      <PageHeader title={content.title} />
+      <PageHeader title={content.title} description={content.lead} />
       <SectionCard>
-        <ListRowLink {...itemLink("nach-dem-einsatz")} icon={BookOpen} title={content.article} />
-        <ListRowLink to="/chat" icon={MessageCircle} title={content.chat} />
-        <ListRowLink to="/info" icon={Phone} title={content.contacts} />
+        {content.points.map((point) => (
+          <ListRow key={point} title={point} />
+        ))}
       </SectionCard>
+      {/* The link opens the whole article in the item view (#147), "Fertig" stays the main action. */}
       <BottomActions>
+        <Button asChild variant="outline">
+          <Link {...itemLink(articleId)}>
+            {content.article}
+            <ChevronRight aria-hidden="true" />
+          </Link>
+        </Button>
         <Button size="lg" onClick={done}>
           {content.done}
         </Button>
