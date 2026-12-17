@@ -2,7 +2,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { BottomActions } from "@/components/patterns/bottom-actions";
+import { PageHeader } from "@/components/patterns/page-header";
+import { StatusBanner } from "@/components/patterns/status-banner";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { incidentsContent } from "@/content/incidents";
@@ -82,25 +84,17 @@ function EditIncidentForm({ incidentId, incident }: { incidentId: string; incide
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-1 flex-col gap-8">
-      <h1 className="text-title">{content.title}</h1>
+      <PageHeader title={content.title} />
       <FieldGroup className="gap-8">
         <IncidentDateTimeFields form={form} />
         <IncidentNoteField form={form} />
       </FieldGroup>
-      {update.isError && (
-        <Alert variant="destructive">
-          <AlertDescription>{incidentsContent.form.saveError}</AlertDescription>
-        </Alert>
-      )}
-      {/* Pinned to the bottom, full width, like recording. */}
-      <Button
-        type="submit"
-        size="lg"
-        className="mt-auto w-full"
-        disabled={formState.isSubmitting || update.isSuccess}
-      >
-        {content.submit}
-      </Button>
+      {update.isError && <StatusBanner tone="reach" title={incidentsContent.form.saveError} />}
+      <BottomActions>
+        <Button type="submit" size="lg" disabled={formState.isSubmitting || update.isSuccess}>
+          {content.submit}
+        </Button>
+      </BottomActions>
     </form>
   );
 }

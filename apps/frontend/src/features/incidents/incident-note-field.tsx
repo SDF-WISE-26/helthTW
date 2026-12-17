@@ -20,18 +20,18 @@ export function IncidentNoteField({
 
   return (
     <Field data-invalid={Boolean(errors.note)}>
-      <FieldLabel htmlFor="incident-note" className="w-full justify-between text-label">
+      <FieldLabel htmlFor="incident-note" className="w-full justify-between">
         {content.note}
         <OptionalMark />
       </FieldLabel>
-      <FieldDescription id="incident-note-hint" className="flex items-center gap-1.5 text-small">
+      <FieldDescription id="incident-note-hint" className="flex items-center gap-1.5">
         <Lock aria-hidden="true" className="size-3.5 shrink-0" />
         {content.noteHint}
       </FieldDescription>
       <Textarea
         id="incident-note"
         placeholder={content.notePlaceholder}
-        className="min-h-28 rounded-xl bg-card px-3 text-body md:text-body"
+        className="min-h-28"
         maxLength={noteMaxLength}
         aria-invalid={Boolean(errors.note)}
         aria-describedby={

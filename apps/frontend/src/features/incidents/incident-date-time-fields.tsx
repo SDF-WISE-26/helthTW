@@ -57,7 +57,7 @@ export function IncidentDateTimeFields({ form, onDatePick, className }: Props) {
           id="incident-time"
           type="time"
           // The browser's own picker (clock icon), on phones the system's time wheel.
-          className="h-tap-min appearance-none rounded-xl bg-card px-3 text-body md:text-body"
+          className="appearance-none"
           aria-invalid={Boolean(errors.time)}
           aria-describedby={errors.time ? "incident-time-error" : undefined}
           // Enter in a time field would submit the form. Saving is only the button, never by accident.

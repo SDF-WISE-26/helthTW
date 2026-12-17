@@ -1,9 +1,11 @@
 import { cn } from "cn";
+import { Section } from "@/components/patterns/section";
 import { content, topicItems } from "../content";
-import { FeaturedItemCard, ItemCard } from "../items/item-card.tsx";
+import { FeaturedItemCard } from "../items/featured-item";
+import { ItemList } from "../items/item-list";
 import { summarizeKinds } from "../items/item-kind.ts";
 import { InfoNotFound } from "../not-found";
-import { TopicArt } from "./topic-art";
+import { Shapes } from "@/components/patterns/shapes";
 import { coverHeader, topicSurface, topicTransition } from "./topic-look";
 
 // A topic with all its items. The header repeats the topic card, so the tap feels continuous.
@@ -22,19 +24,18 @@ export function TopicPage({ topicId }: { topicId: string }) {
         style={topicTransition(topic.id, "card")}
         className={cn(coverHeader, topicSurface(index))}
       >
-        <h1 style={topicTransition(topic.id, "title")} className="text-title">
+        <h1
+          style={topicTransition(topic.id, "title")}
+          className="font-heading text-2xl font-semibold"
+        >
           {topic.title}
         </h1>
         {items.length > 0 && (
-          <p style={topicTransition(topic.id, "meta")} className="text-small text-white/85">
+          <p style={topicTransition(topic.id, "meta")} className="text-sm text-white/85">
             {summarizeKinds(items)}
           </p>
         )}
-        <TopicArt
-          variant={index}
-          style={topicTransition(topic.id, "art")}
-          className="absolute right-0 bottom-0 aspect-[7/6] h-28"
-        />
+        <Shapes variant={index} style={topicTransition(topic.id, "art")} />
       </header>
 
       {topic.description && <p className="mt-1">{topic.description}</p>}
@@ -46,22 +47,9 @@ export function TopicPage({ topicId }: { topicId: string }) {
       )}
 
       {(rest.length > 0 || !featured) && (
-        <section aria-labelledby="topic-items" className="mt-4 flex flex-col gap-3">
-          <h2 id="topic-items" className="text-heading">
-            {featured ? "Mehr zum Thema" : "Beiträge"}
-          </h2>
-          {rest.length > 0 ? (
-            <ul className="flex flex-col gap-3">
-              {rest.map((item) => (
-                <li key={item.id}>
-                  <ItemCard item={item} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted-foreground">Zu diesem Thema gibt es noch keine Beiträge.</p>
-          )}
-        </section>
+        <Section title={featured ? "Mehr zum Thema" : "Beiträge"}>
+          <ItemList items={rest} empty="Zu diesem Thema gibt es noch keine Beiträge." />
+        </Section>
       )}
     </>
   );

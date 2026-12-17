@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "@/components/patterns/page-header";
 import { ActiveIncidentsCard } from "@/features/incidents/active-incidents-card";
 import { RecordIncidentButton } from "@/features/incidents/record-incident-button";
 import { InstallHint } from "@/features/install/install-hint";
@@ -13,13 +14,11 @@ export const Route = createFileRoute("/_tabs/")({
 function Start() {
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
-        <h1 className="text-2xl font-bold">Willkommen</h1>
-        <WellbeingTile />
-        <ActiveIncidentsCard />
-        <RecordIncidentButton />
-      </div>
+      <PageHeader title="Willkommen" />
+      <WellbeingTile />
+      <ActiveIncidentsCard />
       <InstallHint dismissible />
+      <RecordIncidentButton />
     </>
   );
 }

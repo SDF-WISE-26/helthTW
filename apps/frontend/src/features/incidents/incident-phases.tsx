@@ -17,12 +17,11 @@ export function IncidentPhases({ day }: { day: number }) {
         {phases.map((phase) => (
           <div key={phase.label} className="flex flex-col gap-1.5">
             <Progress value={phase.value} className="h-1.5" />
-            {/* Plain strings, not cn: it takes text-caption for a colour and would drop it. */}
             <span
               className={
                 phase.current
-                  ? "text-caption font-semibold text-foreground"
-                  : "text-caption text-muted-foreground"
+                  ? "text-xs font-semibold text-foreground"
+                  : "text-xs text-muted-foreground"
               }
             >
               {phase.label}

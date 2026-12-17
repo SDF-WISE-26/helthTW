@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
-import { Field, FieldLabel, FieldLegend, FieldSet, FieldTitle } from "@/components/ui/field";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { ChoiceCard, ChoiceGroup } from "@/components/patterns/choice";
+import { FieldLegend, FieldSet } from "@/components/ui/field";
 import { incidentsContent } from "@/content/incidents";
 import { IncidentDateTimeFields } from "./incident-date-time-fields";
 import {
@@ -39,30 +39,20 @@ export function IncidentWhenFields({ form }: Props) {
 
   return (
     <FieldSet>
-      <FieldLegend className="text-label">{content.when}</FieldLegend>
+      <FieldLegend>{content.when}</FieldLegend>
       <Controller
         name="when"
         control={control}
         render={({ field }) => (
-          <RadioGroup
+          <ChoiceGroup
             name={field.name}
             value={field.value}
             onValueChange={(value) => changeWhen(value, field.onChange)}
           >
             {whenOptions.map((option) => (
-              <FieldLabel
-                key={option.value}
-                htmlFor={`incident-when-${option.value}`}
-                className="bg-card has-[>[data-slot=field]]:rounded-xl"
-              >
-                <Field orientation="horizontal" className="min-h-tap-min items-center px-3">
-                  <RadioGroupItem value={option.value} id={`incident-when-${option.value}`} />
-                  {/* No FieldContent: with it, Field aligns to the top instead of the center. */}
-                  <FieldTitle className="text-body font-normal">{option.label}</FieldTitle>
-                </Field>
-              </FieldLabel>
+              <ChoiceCard key={option.value} value={option.value} label={option.label} />
             ))}
-          </RadioGroup>
+          </ChoiceGroup>
         )}
       />
       {when === "other" && (

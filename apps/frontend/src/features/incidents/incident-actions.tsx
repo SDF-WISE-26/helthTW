@@ -1,12 +1,12 @@
 import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
-import { Trash2 } from "lucide-react";
+import { Archive, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ListRowSwitch } from "@/components/patterns/list-row";
+import { SectionCard } from "@/components/patterns/section-card";
+import { StatusBanner } from "@/components/patterns/status-banner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Popover, PopoverContent, PopoverHeader, PopoverTrigger } from "@/components/ui/popover";
-import { Switch } from "@/components/ui/switch";
 import { incidentsContent } from "@/content/incidents";
 import { useDeleteIncident, useUpdateIncident } from "./incident-mutations";
 import { isActive, type Incident } from "./incident-queries";
@@ -27,31 +27,22 @@ export function IncidentClosedSwitch({
   const closed = update.isPending ? update.variables.closed === true : !isActive(incident);
 
   return (
-    // shrink-0, like the home card: Card clips its overflow, so in the page's column it would
-    // otherwise be squeezed on a long page and cut off, instead of the page scrolling.
-    <Card className="shrink-0">
-      <CardContent>
-        <Field orientation="horizontal" className="items-center">
-          <FieldContent>
-            {/* The size on an inner element: the label's own text-sm would win over text-label. */}
-            <FieldLabel htmlFor="incident-closed">
-              <span className="text-label">{content.closed.label}</span>
-            </FieldLabel>
-            <FieldDescription id="incident-closed-hint">{content.closed.hint}</FieldDescription>
-          </FieldContent>
-          <Switch
-            id="incident-closed"
-            aria-describedby="incident-closed-hint"
-            checked={closed}
-            onCheckedChange={(next) => {
-              // Not disabled while saving, that would drop the keyboard focus; one change at a time.
-              if (update.isPending) return;
-              update.mutate({ closed: next }, { onError: () => toast.error(content.closed.error) });
-            }}
-          />
-        </Field>
-      </CardContent>
-    </Card>
+    <>
+      <SectionCard>
+        <ListRowSwitch
+          icon={Archive}
+          title={content.closed.label}
+          description={content.closed.hint}
+          checked={closed}
+          onCheckedChange={(next) => {
+            // Not disabled while saving, that would drop the keyboard focus; one change at a time.
+            if (update.isPending) return;
+            update.mutate({ closed: next });
+          }}
+        />
+      </SectionCard>
+      {update.isError && <StatusBanner tone="reach" title={content.closed.error} />}
+    </>
   );
 }
 
@@ -67,6 +58,8 @@ export function IncidentDelete({ incidentId }: { incidentId: string }) {
   const confirm = () => {
     // Once deleted, the page is on its way out: a second tap would delete again.
     if (remove.isPending || remove.isSuccess) return;
+    // Closed right away, so an error shows on the page below the button.
+    setAsking(false);
     remove.mutate(undefined, {
       // Per call, so it is skipped when the person has left the page meanwhile.
       onSuccess: () => {
@@ -77,42 +70,43 @@ export function IncidentDelete({ incidentId }: { incidentId: string }) {
         if (canGoBack) router.history.back();
         else void navigate({ to: "/incidents", replace: true });
       },
-      onError: () => toast.error(content.delete.error),
     });
   };
 
   return (
-    <Popover open={asking} onOpenChange={setAsking}>
-      <PopoverTrigger asChild>
-        <Button variant="destructive" size="lg" className="self-start">
-          <Trash2 aria-hidden="true" />
-          {content.delete.button}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        aria-labelledby="incident-delete-title"
-        aria-describedby="incident-delete-text"
-        className="gap-3 p-4"
-      >
-        <PopoverHeader className="gap-1">
-          {/* The sizes on own elements: cn would drop them next to the popover's text-sm. */}
-          <h2 id="incident-delete-title" className="text-label">
-            {content.delete.title}
-          </h2>
-          <p id="incident-delete-text" className="text-small text-muted-foreground">
-            {content.delete.text}
-          </p>
-        </PopoverHeader>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="lg" onClick={() => setAsking(false)}>
-            {content.delete.cancel}
+    <div className="flex flex-col gap-2">
+      <Popover open={asking} onOpenChange={setAsking}>
+        <PopoverTrigger asChild>
+          <Button variant="destructive" className="self-start">
+            <Trash2 aria-hidden="true" />
+            {content.delete.button}
           </Button>
-          <Button variant="destructive" size="lg" onClick={confirm}>
-            {content.delete.confirm}
-          </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
+        </PopoverTrigger>
+        <PopoverContent
+          align="start"
+          aria-labelledby="incident-delete-title"
+          aria-describedby="incident-delete-text"
+          className="gap-3 p-4"
+        >
+          <PopoverHeader className="gap-1">
+            <h2 id="incident-delete-title" className="text-base font-medium">
+              {content.delete.title}
+            </h2>
+            <p id="incident-delete-text" className="text-muted-foreground">
+              {content.delete.text}
+            </p>
+          </PopoverHeader>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setAsking(false)}>
+              {content.delete.cancel}
+            </Button>
+            <Button variant="destructive" onClick={confirm}>
+              {content.delete.confirm}
+            </Button>
+          </div>
+        </PopoverContent>
+      </Popover>
+      {remove.isError && <StatusBanner tone="reach" title={content.delete.error} />}
+    </div>
   );
 }

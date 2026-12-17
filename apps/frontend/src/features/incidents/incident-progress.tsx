@@ -24,12 +24,9 @@ export function IncidentProgress({
       <Progress
         aria-hidden="true"
         value={(done / total) * 100}
-        className={cn(
-          "h-1.5 flex-1",
-          muted && "*:data-[slot=progress-indicator]:bg-muted-foreground",
-        )}
+        className={cn("flex-1", muted && "*:data-[slot=progress-indicator]:bg-muted-foreground")}
       />
-      <span className="text-caption whitespace-nowrap text-muted-foreground tabular-nums">
+      <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
         {incidentsContent.list.progress(done, total)}
       </span>
     </div>

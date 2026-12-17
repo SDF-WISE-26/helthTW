@@ -1,5 +1,7 @@
-import { ChevronRight, Smartphone, X } from "lucide-react";
+import { Smartphone, X } from "lucide-react";
 import { useState } from "react";
+import { ListRowButton } from "@/components/patterns/list-row";
+import { SectionCard } from "@/components/patterns/section-card";
 import { Button } from "@/components/ui/button";
 import { installContent as content } from "@/content/install";
 import { InstallDrawer } from "./install-drawer";
@@ -38,42 +40,31 @@ export function InstallHint({ iosOnly = false, dismissible = false }: InstallHin
   }
 
   return (
-    <aside className="relative mt-auto shrink-0">
-      <InstallDrawer>
-        <Button
-          type="button"
-          variant="ghost"
-          className="h-auto min-h-20 w-full justify-start gap-3 rounded-2xl bg-card p-4 text-left text-card-foreground ring-1 ring-foreground/5 whitespace-normal"
-        >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-            <Smartphone aria-hidden="true" className="size-5" />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-base font-semibold">{content.actions.install}</span>
-            <span className="text-sm leading-relaxed font-normal text-muted-foreground">
-              {content.card.description}
-            </span>
-          </span>
-          <span
-            aria-hidden="true"
-            className="flex size-5 shrink-0 items-center justify-center text-muted-foreground"
-          >
-            {!dismissible && <ChevronRight className="size-5" />}
-          </span>
-        </Button>
-      </InstallDrawer>
-      {dismissible && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="absolute inset-y-0 right-1 my-auto size-tap-min translate-none! text-muted-foreground"
-          aria-label={content.card.dismissLabel}
-          onClick={dismissHint}
-        >
-          <X aria-hidden="true" className="size-5" />
-        </Button>
-      )}
+    <aside className="shrink-0">
+      <SectionCard>
+        <div className="flex items-center">
+          <InstallDrawer>
+            <ListRowButton
+              icon={Smartphone}
+              title={content.actions.install}
+              description={content.card.description}
+              trailing={dismissible ? null : undefined}
+              className="min-w-0 flex-1"
+            />
+          </InstallDrawer>
+          {dismissible && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+              aria-label={content.card.dismissLabel}
+              onClick={dismissHint}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+      </SectionCard>
     </aside>
   );
 }

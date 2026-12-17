@@ -18,7 +18,7 @@ export const incidentsContent = {
     futureDate: "Das Datum darf nicht in der Zukunft liegen.",
     futureTime: "Die Uhrzeit darf nicht in der Zukunft liegen.",
     invalidTime: "Bitte gib die Uhrzeit vollständig an oder lass das Feld leer.",
-    saveError: "Konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    saveError: "Einsatz konnte nicht gespeichert werden. Versuche es erneut.",
     saved: "Einsatz gespeichert",
   },
   tips: {
@@ -104,7 +104,7 @@ export const incidentsContent = {
     closed: {
       label: "Abgeschlossen",
       hint: "Abgeschlossene Einsätze stehen im Archiv. Du kannst das jederzeit zurückstellen.",
-      error: "Konnte nicht gespeichert werden. Bitte versuche es erneut.",
+      error: "Änderung konnte nicht gespeichert werden. Versuche es erneut.",
     },
     delete: {
       button: "Einsatz löschen",
@@ -113,7 +113,7 @@ export const incidentsContent = {
       confirm: "Endgültig löschen",
       cancel: "Abbrechen",
       done: "Einsatz gelöscht",
-      error: "Konnte nicht gelöscht werden. Bitte versuche es erneut.",
+      error: "Einsatz konnte nicht gelöscht werden. Versuche es erneut.",
     },
     notFound: {
       title: "Einsatz nicht gefunden",

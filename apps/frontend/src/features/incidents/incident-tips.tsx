@@ -1,6 +1,10 @@
 import { Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { useEffect } from "react";
+import { BottomActions } from "@/components/patterns/bottom-actions";
+import { ListRow } from "@/components/patterns/list-row";
+import { PageHeader } from "@/components/patterns/page-header";
+import { SectionCard } from "@/components/patterns/section-card";
 import { Button } from "@/components/ui/button";
 import { incidentsContent } from "@/content/incidents";
 import { itemLink } from "@/features/info/items/item-link";
@@ -30,29 +34,25 @@ export function IncidentTips({ incidentId }: { incidentId: string }) {
     canGoBack ? router.history.back() : void navigate({ to: "/", replace: true });
 
   return (
-    <div className="flex flex-1 flex-col gap-3">
-      <h1 className="text-title">{content.title}</h1>
-      <p className="-mt-1 text-body text-muted-foreground">{content.lead}</p>
-      <ul className="rounded-xl border bg-card px-4 py-1">
+    <>
+      <PageHeader title={content.title} description={content.lead} />
+      <SectionCard>
         {content.points.map((point) => (
-          <li key={point} className="flex gap-3 py-2.5 text-body not-last:border-b">
-            <span aria-hidden="true" className="mt-2.5 size-2 shrink-0 rounded-full bg-primary" />
-            {point}
-          </li>
+          <ListRow key={point} title={point} />
         ))}
-      </ul>
-      {/* "Fertig" stays in reach. The link opens the whole article in the item view (#147). */}
-      <div className="mt-auto flex flex-col gap-2 pt-2">
-        <Button asChild variant="outline" size="lg">
+      </SectionCard>
+      {/* The link opens the whole article in the item view (#147), "Fertig" stays the main action. */}
+      <BottomActions>
+        <Button asChild variant="outline">
           <Link {...itemLink(articleId)}>
             {content.article}
             <ChevronRight aria-hidden="true" />
           </Link>
         </Button>
-        <Button size="lg" className="w-full" onClick={done}>
+        <Button size="lg" onClick={done}>
           {content.done}
         </Button>
-      </div>
-    </div>
+      </BottomActions>
+    </>
   );
 }
