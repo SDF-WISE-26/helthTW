@@ -42,7 +42,36 @@ export const sessionsTable = pgTable(
     lastUsedAt: timestamp("last_used_at", { withTimezone: true }).notNull().defaultNow(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index().on(table.accountId)],
+  (table) => [index().on(table.accountId), unique().on(table.id, table.accountId)],
+);
+
+// One subscription per signed-in device. Deleting its session or account removes it.
+export const pushSubscriptionsTable = pgTable(
+  "push_subscriptions",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => accountsTable.id, { onDelete: "cascade" }),
+    sessionId: uuid("session_id").notNull().unique(),
+    endpoint: text().notNull().unique(),
+    p256dh: text().notNull(),
+    auth: text().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    index().on(table.accountId),
+    // The device must belong to the same account as the subscription.
+    foreignKey({
+      name: "push_subscriptions_session_account_fkey",
+      columns: [table.sessionId, table.accountId],
+      foreignColumns: [sessionsTable.id, sessionsTable.accountId],
+    }).onDelete("cascade"),
+  ],
 );
 
 // A passkey signs in to its account from any device (#94). Several per account are allowed.
