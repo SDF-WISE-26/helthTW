@@ -1,3 +1,4 @@
+import { CheckInPreview } from "@/features/questionnaires/check-in-card";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/patterns/page-header";
 import { ActiveIncidentsCard } from "@/features/incidents/active-incidents-card";
@@ -17,6 +18,7 @@ function Start() {
       <PageHeader title="Willkommen" />
       <WellbeingTile />
       <ActiveIncidentsCard />
+      <CheckInPreview />
       <InstallHint dismissible />
       <RecordIncidentButton />
     </>
