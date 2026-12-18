@@ -35,6 +35,7 @@
     "hono": "catalog:",
     "livekit-server-sdk": "catalog:",
     "pg": "catalog:",
+    "web-push": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

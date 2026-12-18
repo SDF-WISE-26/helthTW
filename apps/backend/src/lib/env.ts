@@ -10,6 +10,11 @@ const envSchema = z.object({
   // Where the app runs, e.g. https://helthtw.example. Passkeys are bound to its host name.
   WEBAUTHN_ORIGIN: z.url(),
 
+  // Web Push, optional.
+  VAPID_PUBLIC_KEY: z.string().min(1).optional(),
+  VAPID_PRIVATE_KEY: z.string().min(1).optional(),
+  VAPID_SUBJECT: z.url({ protocol: /^(https|mailto)$/ }).optional(),
+
   // Voice, optional: without them the session route answers 503 and the worker does not start.
   LIVEKIT_URL: z.url().optional(),
   LIVEKIT_API_KEY: z.string().min(1).optional(),
