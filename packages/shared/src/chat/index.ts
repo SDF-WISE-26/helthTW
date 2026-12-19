@@ -80,6 +80,21 @@ export type BoundarySignal = {
   contactIds: string[];
 };
 
+// An incident attached to a user message. Only the ID: the backend loads the incident
+export const incidentPartSchema = z.object({
+  type: z.literal("data-incident"),
+  data: z.object({
+    id: z
+      .number()
+      .int()
+      .positive()
+      .max(2 ** 31 - 1),
+  }),
+});
+
+// Custom parts of the messages, by the name after "data-".
+export type ChatData = { incident: z.output<typeof incidentPartSchema>["data"] };
+
 // Input and output of the chat tools, as tool parts of the messages carry them.
 export type ChatTools = {
   show_material: { input: z.output<typeof showMaterialInputSchema>; output: MaterialSelection };

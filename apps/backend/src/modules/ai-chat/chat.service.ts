@@ -7,12 +7,13 @@ import {
   createIdGenerator,
 } from "ai";
 import { desc, eq } from "drizzle-orm";
-import type { ChatCatalog } from "@helthtw/shared/chat";
+import type { ChatCatalog, ChatData } from "@helthtw/shared/chat";
 import { db } from "../../db";
 import { chatMessagesTable } from "../../db/schema";
 import { chatModel } from "../../lib/llm";
 import { getAccount } from "../accounts/accounts.service";
-import { buildSystemPrompt } from "./prompt/chat.prompt-utils";
+import { listIncidents } from "../incidents/incidents.service";
+import { buildSystemPrompt, renderIncident } from "./prompt/chat.prompt-utils";
 import { createChatTools } from "./chat.tools";
 
 export const CONTEXT_MESSAGES = 20;
@@ -29,11 +30,18 @@ export async function streamChatReply(accountId: string, message: UIMessage, cat
   await saveMessage(accountId, message);
 
   const messages = [...history, message];
+  const hasIncident = messages.some((m) => m.parts.some((p) => p.type === "data-incident"));
+  const incidents = hasIncident ? await listIncidents(accountId) : [];
 
   const result = streamText({
     model: chatModel,
     instructions: buildSystemPrompt(catalog, account.profession),
-    messages: await convertToModelMessages(messages),
+    messages: await convertToModelMessages(messages, {
+      convertDataPart: (part) => {
+        const { id } = part.data as ChatData["incident"];
+        return { type: "text", text: renderIncident(incidents.find((i) => i.id === id)) };
+      },
+    }),
     tools: createChatTools(catalog, accountId),
     maxOutputTokens: 600,
     experimental_transform: smoothStream(),

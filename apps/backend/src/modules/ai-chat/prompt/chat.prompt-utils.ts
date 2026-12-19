@@ -46,6 +46,40 @@ export function renderProfession(profession: Profession | null) {
   return `Die Person ist in diesem Bereich tätig: ${professionLabels[profession]}. Beziehe Nachfragen und Beispiele auf diesen Bereich. Sprich keine Abläufe, Strukturen oder Angebote anderer Organisationen an, die für sie nicht gelten. Die Regeln zu Krisen und Grenzfragen gelten unabhängig vom Bereich.`;
 }
 
+type AttachedIncident = {
+  date: string;
+  time: string | null;
+  note: string | null;
+  closedAt: string | null;
+};
+
+const dayInBerlin = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" });
+const longDate = new Intl.DateTimeFormat("de-DE", { dateStyle: "full", timeZone: "UTC" });
+const relativeDay = new Intl.RelativeTimeFormat("de-DE", { numeric: "auto" });
+
+function daysAgo(date: string) {
+  const days = (Date.parse(date) - Date.parse(dayInBerlin.format(new Date()))) / 86_400_000;
+  return relativeDay.format(Math.min(days, 0), "day");
+}
+
+// Repeats rules from section 7 next to the incident: in the long prompt alone they get lost.
+const INCIDENT_HINT =
+  "Hinweis der App: nur Hintergrund, kein Anlass für show_material. Material nur, wenn die Person in ihrer Nachricht selbst etwas fragt, um Hilfe bittet oder etwas schildert, wozu es Material gibt. Schreibt die Person, dass etwas daraus vorbei ist, gilt es als vorbei und ist keine Krise.";
+
+// An incident attached to a message, as section 7 of the prompt describes it. Undefined: deleted.
+export function renderIncident(incident: AttachedIncident | undefined) {
+  const lines = incident
+    ? [
+        `Datum: ${longDate.format(new Date(incident.date))} (${daysAgo(incident.date)})`,
+        incident.time && `Uhrzeit: ${incident.time} Uhr`,
+        `Status: ${incident.closedAt ? "abgeschlossen" : "aktiv"}`,
+        `Notiz der Person: ${incident.note ? oneLine(incident.note) : "(keine)"}`,
+        INCIDENT_HINT,
+      ].filter(Boolean)
+    : ["Dieser Einsatz wurde gelöscht."];
+  return ["<einsatz>", ...lines, "</einsatz>"].join("\n");
+}
+
 // The system prompt with the person's profession and the content catalog that the model may pick from
 export function buildSystemPrompt(catalog: ChatCatalog, profession: Profession | null = "other") {
   return SYSTEM_PROMPT.replace("{{PROFESSION}}", () => renderProfession(profession))

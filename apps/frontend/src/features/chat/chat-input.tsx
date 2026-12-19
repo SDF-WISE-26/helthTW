@@ -8,10 +8,13 @@ import {
 } from "@/components/ui/input-group";
 import * as React from "react";
 import { ChatActionsMenu } from "./chat-actions-menu";
+import { ChatIncident } from "./chat-incident";
 
 type ChatInputProps = {
   onSend: (text: string) => void;
   onVoice: () => void;
+  incidentId: number | null;
+  onIncidentChange: (incidentId: number | null) => void;
   onDeleteHistory: () => Promise<void>;
   hasHistory: boolean;
   disabled?: boolean;
@@ -20,6 +23,8 @@ type ChatInputProps = {
 export function ChatInput({
   onSend,
   onVoice,
+  incidentId,
+  onIncidentChange,
   onDeleteHistory,
   hasHistory,
   disabled,
@@ -45,10 +50,15 @@ export function ChatInput({
   return (
     <form ref={formRef} onSubmit={handleSubmit}>
       <InputGroup>
+        {incidentId !== null && (
+          <InputGroupAddon align="block-start">
+            <ChatIncident id={incidentId} onRemove={() => onIncidentChange(null)} />
+          </InputGroupAddon>
+        )}
         <InputGroupTextarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Tippe etwas..."
+          placeholder={incidentId === null ? "Tippe etwas..." : "Schreib etwas dazu..."}
           className="p-3"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -59,6 +69,7 @@ export function ChatInput({
         />
         <InputGroupAddon align="block-end">
           <ChatActionsMenu
+            onAttachIncident={onIncidentChange}
             onDeleteHistory={onDeleteHistory}
             hasHistory={hasHistory}
             disabled={disabled}
