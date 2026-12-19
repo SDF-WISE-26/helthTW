@@ -52,6 +52,23 @@ export type PushMessage = {
   url?: string;
 };
 
+function getVapidDetails() {
+  const {
+    VAPID_SUBJECT: subject,
+    VAPID_PUBLIC_KEY: publicKey,
+    VAPID_PRIVATE_KEY: privateKey,
+  } = env;
+  if (!subject || !publicKey || !privateKey) {
+    throw new ApiError(503, "push_unavailable", "Web Push is not configured");
+  }
+  return { subject, publicKey, privateKey };
+}
+
+export function getPushConfiguration() {
+  const { publicKey } = getVapidDetails();
+  return { publicKey };
+}
+
 // Subscriptions are caller-supplied URLs. Only contact supported browser push services.
 function isBrowserPushEndpoint(endpoint: string) {
   try {
@@ -78,14 +95,7 @@ export async function sendNotification(
   message: PushMessage,
   { ttl }: { ttl?: number } = {},
 ) {
-  const {
-    VAPID_SUBJECT: subject,
-    VAPID_PUBLIC_KEY: publicKey,
-    VAPID_PRIVATE_KEY: privateKey,
-  } = env;
-  if (!subject || !publicKey || !privateKey) {
-    throw new ApiError(503, "push_unavailable", "Web Push is not configured");
-  }
+  const vapidDetails = getVapidDetails();
   if (ttl !== undefined && (!Number.isSafeInteger(ttl) || ttl < 0)) {
     throw new ApiError(400, "invalid_push_ttl", "Push TTL must be a non-negative integer");
   }
@@ -115,7 +125,7 @@ export async function sendNotification(
       }
       try {
         await sendWebPush({ endpoint, keys: { p256dh, auth } }, payload, {
-          vapidDetails: { subject, publicKey, privateKey },
+          vapidDetails,
           timeout: 10_000,
           TTL: ttl,
         });

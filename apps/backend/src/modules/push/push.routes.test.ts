@@ -1,7 +1,8 @@
 import "dotenv/config";
 import { createECDH, randomBytes, randomUUID } from "node:crypto";
 import { inArray } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
+import { generateVAPIDKeys } from "web-push";
 import { accountsTable, pushSubscriptionsTable } from "../../db/schema";
 
 // Only run database tests against an explicitly configured test database.
@@ -10,6 +11,7 @@ process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? "postgres://unused@l
 const { default: app } = await import("../../app");
 const { db } = await import("../../db");
 const { createSession, findSession } = await import("../accounts/accounts.service");
+const { env } = await import("../../lib/env");
 
 type Subscription = {
   endpoint: string;
@@ -81,6 +83,49 @@ describe("push subscriptions", () => {
     expect(response.status).toBe(401);
     expect((await response.json()).error.code).toBe("account_required");
   });
+});
+
+describe("push configuration", () => {
+  const original = {
+    VAPID_PUBLIC_KEY: env.VAPID_PUBLIC_KEY,
+    VAPID_PRIVATE_KEY: env.VAPID_PRIVATE_KEY,
+    VAPID_SUBJECT: env.VAPID_SUBJECT,
+  };
+
+  beforeEach(() => {
+    const keys = generateVAPIDKeys();
+    Object.assign(env, {
+      VAPID_PUBLIC_KEY: keys.publicKey,
+      VAPID_PRIVATE_KEY: keys.privateKey,
+      VAPID_SUBJECT: "mailto:push@example.test",
+    });
+  });
+
+  afterEach(() => {
+    Object.assign(env, original);
+  });
+
+  it("returns only the public key without requiring or creating a session", async () => {
+    const response = await app.request("/api/v1/push-subscriptions/config");
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ publicKey: env.VAPID_PUBLIC_KEY });
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
+  it.each(["VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"] as const)(
+    "returns 503 when %s is missing",
+    async (field) => {
+      env[field] = undefined;
+
+      const response = await app.request("/api/v1/push-subscriptions/config");
+
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({
+        error: { code: "push_unavailable", message: "Web Push is not configured" },
+      });
+    },
+  );
 });
 
 describe.skipIf(!hasDb)("saving push subscriptions in the database", () => {
