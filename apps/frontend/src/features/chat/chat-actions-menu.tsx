@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { EllipsisIcon, Trash2Icon } from "lucide-react";
+import { ClipboardListIcon, EllipsisIcon, Trash2Icon } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,14 +18,22 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { InputGroupButton } from "@/components/ui/input-group";
+import { ChatIncidentDrawer } from "./chat-incident-drawer";
 
 type ChatActionsMenuProps = {
+  onAttachIncident: (incidentId: number) => void;
   onDeleteHistory: () => Promise<void>;
   hasHistory: boolean;
   disabled?: boolean;
 };
 
-export function ChatActionsMenu({ onDeleteHistory, hasHistory, disabled }: ChatActionsMenuProps) {
+export function ChatActionsMenu({
+  onAttachIncident,
+  onDeleteHistory,
+  hasHistory,
+  disabled,
+}: ChatActionsMenuProps) {
+  const [incidentsOpen, setIncidentsOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const deletion = useMutation({
@@ -48,6 +56,10 @@ export function ChatActionsMenu({ onDeleteHistory, hasHistory, disabled }: ChatA
           </InputGroupButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start" className="w-auto">
+          <DropdownMenuItem onSelect={() => setIncidentsOpen(true)}>
+            <ClipboardListIcon />
+            Einsatz anhängen
+          </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
             disabled={!hasHistory}
@@ -61,6 +73,12 @@ export function ChatActionsMenu({ onDeleteHistory, hasHistory, disabled }: ChatA
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <ChatIncidentDrawer
+        open={incidentsOpen}
+        onOpenChange={setIncidentsOpen}
+        onSelect={onAttachIncident}
+      />
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
