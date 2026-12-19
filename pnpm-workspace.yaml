@@ -73,6 +73,7 @@ catalog:
   "@simplewebauthn/browser": ^14.0.0
   tsx: ^4.23.15
   web-push: ^4.0.0
+  "@types/web-push": ^3.6.4
 overrides:
   vite@*: "catalog:"
 peerDependencyRules:
