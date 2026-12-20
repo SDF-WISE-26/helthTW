@@ -44,6 +44,7 @@ export function createChatTools(catalog: ChatCatalog, accountId: string) {
             ruleName: "crisis_detection",
             result: "fixed_response_shown",
             category,
+            layer: "llm",
           });
         } catch (error) {
           console.error("Logging the crisis event failed:", error);
@@ -62,6 +63,7 @@ export function createChatTools(catalog: ChatCatalog, accountId: string) {
             ruleName: "personal_medical_advice",
             result: "fixed_response_shown",
             category,
+            layer: "llm",
           });
         } catch (error) {
           console.error("Logging the boundary event failed:", error);
