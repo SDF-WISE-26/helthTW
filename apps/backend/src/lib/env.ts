@@ -5,6 +5,11 @@ const envSchema = z.object({
   LLM_BASE_URL: z.url(),
   LLM_API_KEY: z.string().min(1),
   LLM_MODEL: z.string().min(1),
+
+  // Gemini key and model that check chat messages for crises and boundary questions.
+  DECISION_API_KEY: z.string().min(1),
+  DECISION_MODEL: z.string().min(1).default("gemini-decision-2"),
+
   DATABASE_URL: z.string().min(1),
   PORT: z.coerce.number().int().positive().default(3000),
   // Where the app runs, e.g. https://helthtw.example. Passkeys are bound to its host name.
