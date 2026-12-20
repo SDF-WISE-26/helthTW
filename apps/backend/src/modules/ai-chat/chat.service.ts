@@ -1,8 +1,10 @@
 import {
+  createUIMessageStream,
   streamText,
   convertToModelMessages,
   toUIMessageStream,
   type UIMessage,
+  type UIMessageStreamOnEndCallback,
   smoothStream,
   createIdGenerator,
 } from "ai";
@@ -13,11 +15,13 @@ import { chatMessagesTable } from "../../db/schema";
 import { chatModel } from "../../lib/llm";
 import { getAccount } from "../accounts/accounts.service";
 import { buildSystemPrompt } from "./prompt/chat.prompt-utils";
-import { createChatTools } from "./chat.tools";
+import { checkSafety, type SafetyHit } from "./chat.safety-check";
+import { createChatTools, showBoundary, showCrisis } from "./chat.tools";
 
 export const CONTEXT_MESSAGES = 20;
 
 const generateMessageId = createIdGenerator({ prefix: "msg" });
+const generateToolCallId = createIdGenerator({ prefix: "call" });
 
 export async function streamChatReply(accountId: string, message: UIMessage, catalog: ChatCatalog) {
   // load history before saving the newest message, the filter covers retries
@@ -30,6 +34,9 @@ export async function streamChatReply(accountId: string, message: UIMessage, cat
 
   const messages = [...history, message];
 
+  const hit = await checkSafety(messages);
+  if (hit) return streamFixedResponse(accountId, messages, hit);
+
   const result = streamText({
     model: chatModel,
     instructions: buildSystemPrompt(catalog, account.profession),
@@ -37,22 +44,57 @@ export async function streamChatReply(accountId: string, message: UIMessage, cat
     tools: createChatTools(catalog, accountId),
     maxOutputTokens: 600,
     experimental_transform: smoothStream(),
+    onError: ({ error }) => {
+      console.error("The chat reply failed:", error instanceof Error ? error.name : "unknown");
+    },
   });
 
   return toUIMessageStream({
     stream: result.stream,
     originalMessages: messages,
     generateMessageId,
-    onEnd: async ({ responseMessage, outcome }) => {
-      if (outcome.status !== "completed") return;
-      try {
-        await saveMessage(accountId, responseMessage);
-      } catch (error) {
-        console.error("Saving the chat reply failed:", error);
-      }
-    },
+    onEnd: saveReply(accountId),
   });
 }
+
+// Answers that skip the LLM still need the same stream schema, so the chat shows and stores both alike.
+function streamFixedResponse(accountId: string, messages: UIMessage[], hit: SafetyHit) {
+  return createUIMessageStream({
+    originalMessages: messages,
+    generateId: generateMessageId,
+    execute: async ({ writer }) => {
+      const toolCallId = generateToolCallId();
+      const output =
+        hit.tool === "show_crisis"
+          ? await showCrisis(accountId, hit.category, "decision_model")
+          : await showBoundary(accountId, hit.category, "decision_model");
+      writer.write({ type: "start" });
+      writer.write({ type: "start-step" });
+      writer.write({
+        type: "tool-input-available",
+        toolCallId,
+        toolName: hit.tool,
+        input: { category: hit.category },
+      });
+      writer.write({ type: "tool-output-available", toolCallId, output });
+      writer.write({ type: "finish-step" });
+      writer.write({ type: "finish" });
+      writer.setOutcome({ status: "completed" }); // otherwise the reply is not saved
+    },
+    onEnd: saveReply(accountId),
+  });
+}
+
+const saveReply =
+  (accountId: string): UIMessageStreamOnEndCallback<UIMessage> =>
+  async ({ responseMessage, outcome }) => {
+    if (outcome.status !== "completed") return;
+    try {
+      await saveMessage(accountId, responseMessage);
+    } catch (error) {
+      console.error("Saving the chat reply failed:", error);
+    }
+  };
 
 // The newest `amount` messages of the account's chat, oldest first.
 export async function loadMessages(accountId: string, amount: number): Promise<UIMessage[]> {

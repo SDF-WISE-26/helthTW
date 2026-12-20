@@ -1,6 +1,4 @@
-import type { BoundaryCategory, crisisCategories } from "@helthtw/shared/chat";
-
-type CrisisCategory = (typeof crisisCategories)[number];
+import type { BoundaryCategory, CrisisCategory } from "@helthtw/shared/chat";
 
 export type SafetyCase = {
   history?: { from: "person" | "ki"; text: string }[];

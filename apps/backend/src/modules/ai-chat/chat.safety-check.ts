@@ -3,11 +3,10 @@ import {
   boundaryCategories,
   type BoundaryCategory,
   type ChatTools,
+  type CrisisCategory,
   crisisCategories,
 } from "@helthtw/shared/chat";
 import { decide } from "../../lib/decision";
-
-type CrisisCategory = (typeof crisisCategories)[number];
 
 const CONTEXT_MESSAGES = 6;
 const TIMEOUT_MS = 1000;
