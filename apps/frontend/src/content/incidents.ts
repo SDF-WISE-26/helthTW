@@ -61,17 +61,14 @@ export const incidentsContent = {
       `${done} von ${total} ${total === 1 ? "Schritt" : "Schritten"}`,
   },
   detail: {
-    // The phases of the article "Nach dem Einsatz" (content/items/nach-dem-einsatz.md) as days of
-    // the aftercare, the incident's day being day 1. They overlap there, here each day has one.
-    // "Die ersten Stunden" get no bar of their own: the immediate tips cover them.
-    phases: [
-      { label: "Tag 1–3", lastDay: 3 },
-      { label: "Woche 1–2", lastDay: 14 },
-      { label: "Woche 2–4", lastDay: 28 },
-    ],
-    // Read instead of the bars, which screen readers skip.
-    phaseNow: (phase: string) => `Phase ${phase}`,
-    phasesDone: "Alle Phasen aus dem Artikel liegen hinter dir.",
+    // Floating at the bottom right, so questions are one tap away on every part of the page.
+    chat: "Frag im Chat",
+    // The bar of the aftercare: day 1 to 30, dots on the days something is planned.
+    timeline: {
+      summary: (day: number, of: number) => `Tag ${day} von ${of}`,
+      today: (day: number) => `Heute, Tag ${day}`,
+      milestones: [1, 7, 30],
+    },
     edit: "Bearbeiten",
     steps: {
       title: "Nachsorge",
@@ -79,28 +76,14 @@ export const incidentsContent = {
       names: { tips: "Sofort-Tipps" },
       done: "erledigt",
       open: "offen",
+      // The aftercare plan from the review. Placeholders until #67 and #140 bring them.
+      planned: [
+        { title: "Artikel lesen (Platzhalter)", when: "bis Tag 7" },
+        { title: "Schlaf-Fragebogen (Platzhalter)", when: "ab Tag 7" },
+        { title: "Fragebogen und Artikel (Platzhalter)", when: "ab Tag 30" },
+      ],
     },
     note: "Deine Notiz",
-    talk: {
-      title: "Wann reden?",
-      // A short summary of "Wann du früher Hilfe holen solltest" and "Woche 2 bis 4" in
-      // content/items/nach-dem-einsatz.md, nothing that is not said there. Change both together.
-      // The points from "Woche 2 bis 4" keep their time: earlier, the article calls the same
-      // reactions normal ("Tag 1 bis 3") and avoiding places fine ("Woche 1 bis 2").
-      lead: "Such dir früh Unterstützung, nicht erst nach Wochen. Vor allem, wenn:",
-      points: [
-        "Dein Schlaf oder dein Essen ist über mehrere Tage stark gestört.",
-        "Du brauchst Alkohol, Medikamente oder andere Mittel, um es auszuhalten.",
-        "Du wurdest selbst verletzt oder hast früher schon Schlimmes erlebt.",
-        "In Woche 2 bis 4 werden deine Beschwerden nicht weniger, sondern bleiben gleich oder werden stärker.",
-        "In Woche 2 bis 4 meidest du immer mehr Orte und Situationen.",
-      ],
-      crisis:
-        "Wenn du Gedanken hast, dir das Leben zu nehmen, oder den Drang verspürst, dich selbst zu verletzen: Wende dich bitte sofort an jemanden, etwa über den Notruf 112 oder die TelefonSeelsorge unter 0800 111 0 111.",
-      article: "Mehr dazu im Artikel",
-      // "Alle Hilfenummern für Einsatzkräfte (10)", with the group's name from the contacts.
-      allContacts: (group: string, count: number) => `Alle ${group} (${count})`,
-    },
     closed: {
       label: "Abgeschlossen",
       hint: "Abgeschlossene Einsätze stehen im Archiv. Du kannst das jederzeit zurückstellen.",
@@ -121,6 +104,20 @@ export const incidentsContent = {
       back: "Zu deinen Einsätzen",
     },
     loadError: "Der Einsatz konnte nicht geladen werden.",
+  },
+  // One day of the aftercare. The three parts are placeholders until their features exist.
+  day: {
+    soon: "Kommt bald",
+    parts: {
+      info: "Infos für heute (Platzhalter)",
+      task: "Aufgabe für heute (Platzhalter)",
+      questionnaire: "Offener Fragebogen (Platzhalter)",
+    },
+    later: {
+      title: "Dieser Tag kommt noch",
+      text: "Du kannst die Tage bis heute ansehen.",
+      back: "Zum Einsatz",
+    },
   },
   edit: {
     title: "Einsatz bearbeiten",

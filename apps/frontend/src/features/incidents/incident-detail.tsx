@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { IncidentStepType } from "@helthtw/shared/incidents";
-import { Circle, CircleCheck, Lock, Pencil } from "lucide-react";
-import { ListRowLink } from "@/components/patterns/list-row";
+import { Circle, CircleCheck, Lock, MessageCircle, Pencil } from "lucide-react";
+import { ListRow, ListRowLink } from "@/components/patterns/list-row";
 import { PageHeader } from "@/components/patterns/page-header";
 import { Section } from "@/components/patterns/section";
 import { SectionCard } from "@/components/patterns/section-card";
@@ -11,10 +11,8 @@ import { IncidentClosedSwitch, IncidentDelete } from "./incident-actions";
 import { aftercareDay } from "./incident-day";
 import { formatIncidentDate, incidentMeta } from "./incident-format";
 import { IncidentLoader } from "./incident-loader";
-import { IncidentPhases } from "./incident-phases";
-import { IncidentProgress } from "./incident-progress";
 import { isActive, type Incident } from "./incident-queries";
-import { IncidentTalk } from "./incident-talk";
+import { IncidentTimeline } from "./incident-timeline";
 
 const content = incidentsContent.detail;
 
@@ -23,24 +21,40 @@ const stepPages = {
   tips: "/incidents/$incidentId/tips",
 } as const satisfies Record<IncidentStepType, string>;
 
-// One incident: where its aftercare stands, the note, when to talk to someone, and closing,
-// editing and deleting it.
+// One incident: its days of aftercare, the steps, the note, and closing, editing and deleting it.
 export function IncidentDetail({ incidentId }: { incidentId: string }) {
   return (
     <IncidentLoader incidentId={incidentId}>
       {(incident) => (
         <>
           <IncidentHeading incident={incident} />
-          {isActive(incident) && <IncidentPhases day={aftercareDay(incident.date)} />}
+          <IncidentTimeline
+            incidentId={incidentId}
+            today={aftercareDay(incident.date)}
+            active={isActive(incident)}
+          />
           <IncidentSteps incident={incident} />
           {incident.note && <IncidentNote note={incident.note} />}
-          <IncidentTalk />
           {/* The id from the URL, not incident.id: the cache entry is the one this page reads. */}
           <IncidentClosedSwitch incidentId={incidentId} incident={incident} />
           <IncidentDelete incidentId={incidentId} />
+          <IncidentChatButton />
         </>
       )}
     </IncidentLoader>
+  );
+}
+
+// Sticks to the bottom right while scrolling and comes last in the page, so at the end it sits
+// below the delete button instead of covering it. `back` gives the chat a back button.
+function IncidentChatButton() {
+  return (
+    <Button asChild size="lg" className="sticky bottom-0 mt-auto self-end rounded-full shadow-lg">
+      <Link to="/chat" state={{ back: true }}>
+        <MessageCircle aria-hidden="true" />
+        {content.chat}
+      </Link>
+    </Button>
   );
 }
 
@@ -51,29 +65,33 @@ function IncidentHeading({ incident }: { incident: Incident }) {
   const time = incident.time ? ` · ${incidentsContent.list.time(incident.time)}` : "";
 
   return (
-    <PageHeader
-      title={
-        active
-          ? incidentsContent.list.day(aftercareDay(incident.date))
-          : formatIncidentDate(incident.date)
-      }
-      description={active ? formatIncidentDate(incident.date) + time : incidentMeta(incident)}
-    >
-      <Button asChild variant="outline" className="mt-2 self-start">
-        <Link to="/incidents/$incidentId/edit" params={{ incidentId: String(incident.id) }}>
-          <Pencil aria-hidden="true" />
-          {content.edit}
+    <div className="flex items-start justify-between gap-2">
+      <PageHeader
+        title={
+          active
+            ? incidentsContent.list.day(aftercareDay(incident.date))
+            : formatIncidentDate(incident.date)
+        }
+        description={active ? formatIncidentDate(incident.date) + time : incidentMeta(incident)}
+      />
+      <Button asChild variant="ghost" size="icon-lg" className="-mr-3 shrink-0">
+        <Link
+          to="/incidents/$incidentId/edit"
+          params={{ incidentId: String(incident.id) }}
+          aria-label={content.edit}
+        >
+          <Pencil />
         </Link>
       </Button>
-    </PageHeader>
+    </div>
   );
 }
 
-// The steps of the aftercare: progress, then each step with its state, leading to where it is done.
+// The steps of the aftercare, each with its state, leading to where it is done. The bar above is
+// the only progress shown. The planned steps are placeholders: shown, not yet openable.
 function IncidentSteps({ incident }: { incident: Incident }) {
   return (
     <Section title={content.steps.title}>
-      <IncidentProgress steps={incident.steps} muted={!isActive(incident)} />
       <SectionCard>
         {incident.steps.map((step) => (
           <ListRowLink
@@ -83,6 +101,15 @@ function IncidentSteps({ incident }: { incident: Incident }) {
             icon={step.doneAt ? CircleCheck : Circle}
             title={content.steps.names[step.type]}
             description={step.doneAt ? content.steps.done : content.steps.open}
+          />
+        ))}
+        {content.steps.planned.map((step) => (
+          <ListRow
+            key={step.title}
+            icon={Circle}
+            title={step.title}
+            description={step.when}
+            muted
           />
         ))}
       </SectionCard>

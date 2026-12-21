@@ -6,7 +6,14 @@ import { ListRowSwitch } from "@/components/patterns/list-row";
 import { SectionCard } from "@/components/patterns/section-card";
 import { StatusBanner } from "@/components/patterns/status-banner";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverHeader, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTrigger,
+  PopoverDescription,
+  PopoverTitle,
+} from "@/components/ui/popover";
 import { incidentsContent } from "@/content/incidents";
 import { useDeleteIncident, useUpdateIncident } from "./incident-mutations";
 import { isActive, type Incident } from "./incident-queries";
@@ -86,15 +93,10 @@ export function IncidentDelete({ incidentId }: { incidentId: string }) {
           align="start"
           aria-labelledby="incident-delete-title"
           aria-describedby="incident-delete-text"
-          className="gap-3 p-4"
         >
-          <PopoverHeader className="gap-1">
-            <h2 id="incident-delete-title" className="text-base font-medium">
-              {content.delete.title}
-            </h2>
-            <p id="incident-delete-text" className="text-muted-foreground">
-              {content.delete.text}
-            </p>
+          <PopoverHeader>
+            <PopoverTitle id="incident-delete-title">{content.delete.title}</PopoverTitle>
+            <PopoverDescription id="incident-delete-text">{content.delete.text}</PopoverDescription>
           </PopoverHeader>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setAsking(false)}>
