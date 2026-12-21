@@ -15,6 +15,7 @@ ops-vm   user github-runner: runner service, Docker for building, SSH key only f
 prod-vm  user deploy, folder /srv/helthtw (compose.yml, deploy.sh, .env, backend.env, tls/):
          web (Caddy, HTTPS on 443, 80 redirects) → backend (Node) → postgres (volume), migrate runs before every start
          voice-worker (backend image, own process) → LiveKit, ElevenLabs, LLM, postgres, voice-check tests these
+         voice-tunnel (backend image) carries the worker's audio through the proxy
          folder /srv/monitoring: Dozzle for container logs, Beszel for VM trends, only through an SSH tunnel
 ```
 
@@ -47,7 +48,7 @@ The chains are in HTW's `/etc/nftables.conf` on each VM: `sudo cat /etc/nftables
 - A pre-release does not deploy. If the release points to a commit that is not on `main`, the deploy aborts.
 - Rollback: Actions → Deploy → Run workflow with a commit hash. The workflow starts that version without a build. It must be one of the last 5 that `status` shows.
 - Without GitHub, on the prod-vm: `sudo -u deploy -H /srv/helthtw/deploy.sh rollback <sha>`.
-- If a new version does not come up healthy, `deploy.sh` starts the previous one and the job turns red. If only the voice worker fails, only the worker goes back to its previous version. The app stays on the new one and the job stays green, its log and `status` show the worker's version.
+- If a new version does not come up healthy, `deploy.sh` starts the previous one and the job turns red. If only the voice worker fails, only the worker goes back to its previous version. The app stays on the new one and the job stays green, its log and `status` show the worker's version. If `voice-tunnel` is not healthy, the deploy only warns.
 - A rollback only restores the code, migrations stay. What that means for migrations is in [`workflow.md`](workflow.md).
 
 ### Inspecting
@@ -62,6 +63,7 @@ sudo -iu github-runner docker system df          # build cache, the pipeline lim
 sudo docker ps --format '{{.Names}}: {{.Status}}'
 sudo docker logs --tail 100 helthtw-prod-backend-1
 sudo docker logs --tail 100 helthtw-prod-voice-worker-1
+sudo docker logs --tail 20 helthtw-prod-voice-tunnel-1                      # voice audio: start, missing proxy, proxy refusals
 sudo docker logs --tail 10 helthtw-prod-voice-check-1                       # voice, every 30 minutes
 sudo docker exec helthtw-prod-voice-check-1 node dist/voice-check.mjs       # voice, right now
 sudo docker exec -it helthtw-prod-postgres-1 psql -U helthtw -d helthtw
@@ -81,7 +83,7 @@ At the next release, the deploy aborts at "Installed files match the repo". Rein
 
 ### .env, backend.env and password
 
-- `.env` only fills in placeholders in `compose.yml` (`POSTGRES_PASSWORD`). `backend.env` goes straight into the `migrate`, `backend`, `voice-worker` and `voice-check` containers, the other containers never see it.
+- `.env` only fills in placeholders in `compose.yml` (`POSTGRES_PASSWORD`, for voice `LIVEKIT_PROJECT` and `HTTPS_PROXY`, see [step 6](#6-voice-worker)). `backend.env` goes straight into the `migrate`, `backend`, `voice-worker` and `voice-check` containers, the other containers never see it.
 - New backend setting (e.g. from `apps/backend/.env.example`): add a line to `backend.env`, then re-run the deploy. `compose.yml` stays unchanged. `DATABASE_URL` does not belong there, `compose.yml` builds it from the password.
 - `POSTGRES_PASSWORD` only takes effect when the volume is first created. Whoever changes it later must first change it in Postgres (`ALTER USER helthtw PASSWORD '…'`), otherwise migrate and backend fail with "password authentication failed".
 - After a change to `.env`, the next deploy recreates the Postgres container. The backend reconnects by itself afterwards.
@@ -187,7 +189,8 @@ sudo install -o root -g deploy -m 640 /dev/null /srv/helthtw/.env
 printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 32)" | sudo tee /srv/helthtw/.env >/dev/null
 
 # The backend's settings, same permissions. In the editor, add the LLM_* lines from apps/backend/.env.example
-# with real values and HTTPS_PROXY=<proxy>, its only way to the LLM. sudoedit keeps the API key out of the shell history.
+# with real values, WEBAUTHN_ORIGIN=https://<prod-host> and HTTPS_PROXY=<proxy>, its only way to the LLM.
+# sudoedit keeps the API key out of the shell history.
 sudo install -o root -g deploy -m 640 /dev/null /srv/helthtw/backend.env
 sudoedit /srv/helthtw/backend.env
 
@@ -227,7 +230,7 @@ Then log in via SSH a second time in a new terminal. If that does not work, reve
 `sudo cp -a /etc/nftables.conf.orig /etc/nftables.conf && sudo systemctl reload nftables && sudo systemctl restart docker`
 
 - Ports 80 and 443 are only reachable from the HTW network. Which ports exist at all is defined by `compose.yml`.
-- Containers reach nothing outside but the proxy. The backend uses it for the LLM (`HTTPS_PROXY` in `backend.env`). The only exception is LiveKit's media, see [step 6](#6-voice-worker).
+- Containers reach nothing outside but the proxy. The backend uses it for the LLM (`HTTPS_PROXY` in `backend.env`), LiveKit's audio goes through it via `voice-tunnel`, see [step 6](#6-voice-worker).
 - From now on, only reload nftables with `reload`, never with `restart` or `stop`. Stopping the service runs `nft flush ruleset`, after which Docker needs a `systemctl restart docker`.
 - From the prod-vm itself, `localhost:80` and `:443` do not work, because HTW's `OUTPUT` blocks the path from host to container. Check inside the container instead, see [Inspecting](#inspecting).
 
@@ -257,32 +260,20 @@ If the chain ever comes as a separate file, it goes after the certificate: `sudo
 
 ### 6. Voice worker
 
-The worker only calls out, no port is opened to it. LiveKit's signaling, ElevenLabs and the LLM go through the proxy. WebRTC audio cannot, it needs a direct way to LiveKit Cloud. Without one, the worker is healthy but every call stays silent.
+The worker only calls out, no port is opened to it. LiveKit's signaling, ElevenLabs and the LLM use the proxy by themselves. WebRTC audio cannot use a proxy, and HTW allows no other way out. So the container `voice-tunnel` carries the names of LiveKit's TURN servers: the worker's TURN/TLS connection (TCP 443) lands there and goes on through the proxy (`voice.tunnel.ts`). It only passes on names under `livekit.cloud`, and the audio stays encrypted end to end. It gets `HTTPS_PROXY` only, none of the secrets in `backend.env`.
 
-First check whether the HTW network lets the VM out at all. `<project>` is the subdomain from `LIVEKIT_URL`:
+Add to `.env` (`sudoedit`), `<project>` is the subdomain from `LIVEKIT_URL` (`wss://<project>.livekit.cloud`):
 
-```bash
-timeout 5 bash -c 'echo > /dev/tcp/<project>.turn.livekit.cloud/443' && echo "direct: open" || echo "direct: blocked"
+```
+LIVEKIT_PROJECT=<project>
+HTTPS_PROXY=<proxy>
 ```
 
-If it is blocked, HTW IT has to allow the VM outgoing traffic to the networks and ports below. TCP 443 is the minimum, UDP gives better audio. The networks are LiveKit's [static IPs](https://docs.livekit.io/deploy/admin/regions/endpoints/#static-ips), the ports are from its [firewall page](https://docs.livekit.io/deploy/admin/firewall/). Then allow them for the containers:
+Add `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` and `ELEVENLABS_API_KEY` to `backend.env`, then deploy. Use a LiveKit project of its own: a worker on a dev machine with the same keys would take calls from production.
 
-```bash
-sudo cp -a /etc/nftables.conf /etc/nftables.conf.before-voice
-sudo cat /etc/nftables.conf > /tmp/nft.conf
-livekit='{ 143.223.88.0/21, 161.115.160.0/19, 153.57.128.0/18 }'
-sed -i "/hook forward/a\        iifname \"br-*\" ip daddr $livekit udp dport { 3478, 50000-60000 } accept" /tmp/nft.conf
-sed -i "/hook forward/a\        iifname \"br-*\" ip daddr $livekit tcp dport { 443, 7881 } accept" /tmp/nft.conf
-sed -i '/hook forward/a\        # Voice worker: WebRTC audio to LiveKit Cloud, it cannot use the proxy' /tmp/nft.conf
-diff /etc/nftables.conf /tmp/nft.conf            # 3 lines below hook forward
-sudo nft -c -f /tmp/nft.conf && echo "syntax OK"
-sudo cp /tmp/nft.conf /etc/nftables.conf
-sudo systemctl reload nftables
-```
-
-Add `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` and `ELEVENLABS_API_KEY` to `backend.env` (`sudoedit`), then deploy. Use a LiveKit project of its own: a worker on a dev machine with the same keys would take calls from production.
-
-- Without these settings, the worker keeps restarting and voice answers 503, the rest of the app runs.
+- Without the `backend.env` settings, the worker keeps restarting and voice answers 503, the rest of the app runs.
+- Without the `.env` lines, the deploy warns "voice tunnel is not healthy". Calls connect but stay silent.
+- Images from before the voice worker have no `voice-tunnel` either. A rollback to one of them leaves only voice broken.
 - The worker logs errors only, and `voice.log.ts` removes what was said from them, because everyone with access to Dozzle can read the logs.
 - A deploy ends running calls.
 
@@ -294,7 +285,7 @@ The container `voice-check` tests every 30 minutes (`CHECK_INTERVAL` in `compose
 | `llm`        | `LLM_*` in `backend.env`, the provider             |
 | `stt`, `tts` | `ELEVENLABS_API_KEY` and its rights, `VOICE_TTS_*` |
 | `livekit`    | `LIVEKIT_*` in `backend.env`, LiveKit's status     |
-| only `audio` | firewall: the direct way to LiveKit, see above     |
+| only `audio` | `voice-tunnel`: its log, the `.env` lines above    |
 | all but `db` | the proxy, `HTTPS_PROXY` in `backend.env`          |
 
 ## ops-vm setup

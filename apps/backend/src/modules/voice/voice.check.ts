@@ -26,7 +26,7 @@ const checks: Record<string, () => Promise<unknown>> = {
       env.LIVEKIT_API_KEY,
       env.LIVEKIT_API_SECRET,
     ).listRooms(),
-  // Signaling works through the proxy, so if only this one fails, the firewall blocks WebRTC.
+  // Signaling works through the proxy, so if only this one fails, the audio's way through voice-tunnel is broken.
   audio: checkAudio,
 };
 

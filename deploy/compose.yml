@@ -1,5 +1,6 @@
 # Production stack on the prod-vm, started by deploy.sh.
-# Needs IMAGE_TAG (the commit hash) and next to this file: .env with POSTGRES_PASSWORD, backend.env with the backend's
+# Needs IMAGE_TAG (the commit hash) and next to this file: .env with POSTGRES_PASSWORD (for voice also LIVEKIT_PROJECT
+# and HTTPS_PROXY), backend.env with the backend's
 # settings (LLM_*, voice, see apps/backend/.env.example) and tls/ with fullchain.pem and key.pem.
 # Our images are loaded with `docker load`, never pulled, so a same-named image on Docker Hub can't sneak in.
 name: helthtw-prod
@@ -88,6 +89,41 @@ services:
       # Every second while starting, so web follows right away and a deploy is down for seconds only.
       start_interval: 1s
     mem_limit: 256m
+
+  # LiveKit's WebRTC client can't send audio through the proxy, and the prod-vm has no other way out. This container
+  # carries the names of LiveKit's TURN servers, so the worker's TURN/TLS connection lands here and goes on through
+  # the proxy (voice.tunnel.ts). It only passes on connections to livekit.cloud and can't read the audio.
+  voice-tunnel:
+    <<: *app
+    image: helthtw-backend:${IMAGE_TAG}
+    command: ["node", "dist/voice-tunnel.mjs"]
+    # Not backend.env: the one container that reaches the internet for others gets no secrets. HTTPS_PROXY is in .env
+    # as well. Without it only voice has no audio.
+    environment:
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+    # The image's user is not root, TURN/TLS always goes to port 443.
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "0"
+    networks:
+      default:
+        aliases:
+          # LIVEKIT_PROJECT in .env is the subdomain from LIVEKIT_URL. Without it only voice has no audio.
+          - ${LIVEKIT_PROJECT:-not-configured}.turn.livekit.cloud
+          - ${LIVEKIT_PROJECT:-not-configured}.eu.turn.livekit.cloud
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('net').connect(443, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+      start_interval: 1s
+    mem_limit: 128m
 
   # Voice calls. deploy.sh starts it after the app, so it can't fail a deploy.
   voice-worker:
