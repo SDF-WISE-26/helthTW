@@ -17,6 +17,7 @@ export const safetyEventSchema = z
     ruleName: z.enum(ruleNames),
     result: z.enum(["fixed_response_shown", "response_blocked", "response_replaced"]),
     category: z.enum([...crisisCategories, ...boundaryCategories]).optional(),
+    layer: z.enum(["llm", "decision_model"]),
   })
   .superRefine((event, ctx) => {
     const allowed = categoriesByRule[event.ruleName];

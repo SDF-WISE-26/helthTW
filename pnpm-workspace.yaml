@@ -72,6 +72,7 @@ catalog:
   "@simplewebauthn/server": ^14.1.0
   "@simplewebauthn/browser": ^14.0.0
   tsx: ^4.23.15
+  "@google/genai": ^3.11.1
 overrides:
   vite@*: "catalog:"
 peerDependencyRules:

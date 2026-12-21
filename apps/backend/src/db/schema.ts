@@ -188,6 +188,7 @@ export const safetyEventsTable = pgTable(
     ruleName: varchar("rule_name", { length: 100 }).notNull(),
     result: varchar("result", { length: 100 }).notNull(),
     category: varchar("category", { length: 100 }),
+    layer: varchar("layer", { length: 100 }).notNull().default("llm"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index().on(table.accountId, table.createdAt)],
