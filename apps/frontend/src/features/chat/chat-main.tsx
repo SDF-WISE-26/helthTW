@@ -46,6 +46,8 @@ export function ChatMain() {
               disabled
               onSend={() => {}}
               onVoice={() => {}}
+              incidentId={null}
+              onIncidentChange={() => {}}
               onDeleteHistory={async () => {}}
               hasHistory={false}
             />
@@ -58,6 +60,7 @@ export function ChatMain() {
 
 function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) {
   const queryClient = useQueryClient();
+  const [incidentId, setIncidentId] = useState<number | null>(null);
   const [historyIds] = useState(() => new Set(initialMessages.map((m) => m.id)));
   const { messages, setMessages, sendMessage, status, error, regenerate, clearError } =
     useChat<ChatUIMessage>({
@@ -74,6 +77,18 @@ function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) 
     setMessages(update);
     queryClient.setQueryData(chatHistoryQuery.queryKey, (prev) => update(prev ?? []));
   });
+
+  function send(text: string) {
+    void sendMessage({
+      parts: [
+        ...(incidentId === null
+          ? []
+          : [{ type: "data-incident" as const, data: { id: incidentId } }]),
+        { type: "text", text },
+      ],
+    });
+    setIncidentId(null);
+  }
 
   async function deleteHistory() {
     await deleteChatHistory();
@@ -118,7 +133,9 @@ function ChatSession({ initialMessages }: { initialMessages: ChatUIMessage[] }) 
         {voice.state === "idle" ? (
           <ChatInput
             disabled={busy}
-            onSend={(text) => sendMessage({ text })}
+            onSend={send}
+            incidentId={incidentId}
+            onIncidentChange={setIncidentId}
             onVoice={() => void voice.start()}
             onDeleteHistory={deleteHistory}
             hasHistory={messages.length > 0}

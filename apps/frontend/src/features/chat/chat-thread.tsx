@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import type { ChatStatus, UIDataTypes, UIMessage } from "ai";
-import type { ChatTools } from "@helthtw/shared/chat";
+import type { ChatStatus, UIMessage } from "ai";
+import type { ChatData, ChatTools } from "@helthtw/shared/chat";
 import {
   MessageScrollerProvider,
   MessageScroller,
@@ -15,11 +15,12 @@ import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { ChatMarkdown } from "@/features/chat/chat-markdown.tsx";
 import { Button } from "@/components/ui/button";
 import { ChatMaterial } from "./chat-material";
+import { ChatIncident } from "./chat-incident";
 import { ChatCrisis } from "./chat-crisis";
 import { ChatBoundary } from "./chat-boundary";
 import { textOf } from "./chat-text";
 
-export type ChatUIMessage = UIMessage<unknown, UIDataTypes, ChatTools>;
+export type ChatUIMessage = UIMessage<unknown, ChatData, ChatTools>;
 type Part = ChatUIMessage["parts"][number];
 
 const isCrisis = (p: Part) => p.type === "tool-show_crisis";
@@ -123,6 +124,7 @@ export function ChatThread({
             {messages.map((m) => {
               const isUser = m.role === "user";
               const text = textOf(m);
+              const incident = m.parts.find((p) => p.type === "data-incident");
               // only show tool outputs for ai messages and if state === output-available
               const shown = isUser ? [] : m.parts.filter(isShown);
               // a crisis drops any other tool outputs, a boundary reply drops the material
@@ -141,7 +143,10 @@ export function ChatThread({
                       {text && !tools.some(isBoundary) && (
                         <Bubble align={align} variant={isUser ? "muted" : "default"}>
                           {isUser ? (
-                            <BubbleContent className="whitespace-pre-wrap">{text}</BubbleContent>
+                            <BubbleContent className="flex flex-col gap-2 whitespace-pre-wrap">
+                              {incident && <ChatIncident id={incident.data.id} />}
+                              {text}
+                            </BubbleContent>
                           ) : (
                             <BubbleContent>
                               <ChatMarkdown>{text}</ChatMarkdown>
