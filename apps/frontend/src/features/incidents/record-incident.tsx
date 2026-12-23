@@ -1,8 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { noteMaxLength, type CreateIncident } from "@helthtw/shared/incidents";
+import type { CreateIncident } from "@helthtw/shared/incidents";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Lock } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { api } from "@/api";
@@ -10,15 +9,15 @@ import { BottomActions } from "@/components/patterns/bottom-actions";
 import { PageHeader } from "@/components/patterns/page-header";
 import { StatusBanner } from "@/components/patterns/status-banner";
 import { Button } from "@/components/ui/button";
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Textarea } from "@/components/ui/textarea";
+import { FieldGroup } from "@/components/ui/field";
 import { incidentsContent } from "@/content/incidents";
 import { IncidentWhenFields } from "./incident-when-fields";
+import { IncidentNoteField } from "./incident-note-field";
 import { incidentsKey } from "./incident-queries";
-import { OptionalMark } from "./optional-mark";
 import {
   localToday,
   recordIncidentSchema,
+  timeInputIncomplete,
   toIncident,
   type RecordIncidentInput,
   type RecordIncidentOutput,
@@ -33,8 +32,7 @@ export function RecordIncident() {
     resolver: zodResolver(recordIncidentSchema),
     defaultValues: { when: "now", date: localToday(), time: "", note: "" },
   });
-  const { register, handleSubmit, setError, formState } = form;
-  const { errors } = formState;
+  const { handleSubmit, setError, formState } = form;
 
   // TODO (#159): Show offline that saving does not work right now.
   const save = useMutation({
@@ -51,10 +49,7 @@ export function RecordIncident() {
 
   const submit = handleSubmit(
     async (values, event) => {
-      // A half-typed time ("14:--") reads as "" in the browser, so ask the input itself.
-      const form = event?.target as HTMLFormElement | undefined;
-      const timeInput = form?.elements.namedItem("time") as HTMLInputElement | null | undefined;
-      if (timeInput?.validity.badInput) {
+      if (timeInputIncomplete(event)) {
         save.reset();
         setError("time", { message: content.invalidTime }, { shouldFocus: true });
         return;
@@ -94,28 +89,7 @@ export function RecordIncident() {
       <FieldGroup className="gap-8">
         <IncidentWhenFields form={form} />
 
-        <Field data-invalid={Boolean(errors.note)}>
-          <FieldLabel htmlFor="incident-note" className="w-full justify-between">
-            {content.note}
-            <OptionalMark />
-          </FieldLabel>
-          <FieldDescription id="incident-note-hint" className="flex items-center gap-1.5">
-            <Lock aria-hidden="true" className="size-3.5 shrink-0" />
-            {content.noteHint}
-          </FieldDescription>
-          <Textarea
-            id="incident-note"
-            placeholder={content.notePlaceholder}
-            className="min-h-28"
-            maxLength={noteMaxLength}
-            aria-invalid={Boolean(errors.note)}
-            aria-describedby={
-              errors.note ? "incident-note-hint incident-note-error" : "incident-note-hint"
-            }
-            {...register("note")}
-          />
-          <FieldError id="incident-note-error" errors={[errors.note]} />
-        </Field>
+        <IncidentNoteField form={form} />
       </FieldGroup>
 
       {save.isError && <StatusBanner tone="reach" title={content.saveError} />}

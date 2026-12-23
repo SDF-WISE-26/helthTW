@@ -60,4 +60,68 @@ export const incidentsContent = {
     progress: (done: number, total: number) =>
       `${done} von ${total} ${total === 1 ? "Schritt" : "Schritten"}`,
   },
+  detail: {
+    // Floating at the bottom right, so questions are one tap away on every part of the page.
+    chat: "Frag im Chat",
+    // The bar of the aftercare: day 1 to 30, dots on the days something is planned.
+    timeline: {
+      summary: (day: number, of: number) => `Tag ${day} von ${of}`,
+      today: (day: number) => `Heute, Tag ${day}`,
+      milestones: [1, 7, 30],
+    },
+    edit: "Bearbeiten",
+    steps: {
+      title: "Nachsorge",
+      // One name per step type of the API, a new type needs a name here.
+      names: { tips: "Sofort-Tipps" },
+      done: "erledigt",
+      open: "offen",
+      // The aftercare plan from the review. Placeholders until #67 and #140 bring them.
+      planned: [
+        { title: "Artikel lesen (Platzhalter)", when: "bis Tag 7" },
+        { title: "Schlaf-Fragebogen (Platzhalter)", when: "ab Tag 7" },
+        { title: "Fragebogen und Artikel (Platzhalter)", when: "ab Tag 30" },
+      ],
+    },
+    note: "Deine Notiz",
+    closed: {
+      label: "Abgeschlossen",
+      hint: "Abgeschlossene Einsätze stehen im Archiv. Du kannst das jederzeit zurückstellen.",
+      error: "Änderung konnte nicht gespeichert werden. Versuche es erneut.",
+    },
+    delete: {
+      button: "Einsatz löschen",
+      title: "Einsatz wirklich löschen?",
+      text: "Der Einsatz und deine Notiz werden gelöscht. Das lässt sich nicht rückgängig machen.",
+      confirm: "Endgültig löschen",
+      cancel: "Abbrechen",
+      done: "Einsatz gelöscht",
+      error: "Einsatz konnte nicht gelöscht werden. Versuche es erneut.",
+    },
+    notFound: {
+      title: "Einsatz nicht gefunden",
+      text: "Vielleicht wurde er gelöscht.",
+      back: "Zu deinen Einsätzen",
+    },
+    loadError: "Der Einsatz konnte nicht geladen werden.",
+  },
+  // One day of the aftercare. The three parts are placeholders until their features exist.
+  day: {
+    soon: "Kommt bald",
+    parts: {
+      info: "Infos für heute (Platzhalter)",
+      task: "Aufgabe für heute (Platzhalter)",
+      questionnaire: "Offener Fragebogen (Platzhalter)",
+    },
+    later: {
+      title: "Dieser Tag kommt noch",
+      text: "Du kannst die Tage bis heute ansehen.",
+      back: "Zum Einsatz",
+    },
+  },
+  edit: {
+    title: "Einsatz bearbeiten",
+    submit: "Speichern",
+    saved: "Änderungen gespeichert",
+  },
 } as const;
