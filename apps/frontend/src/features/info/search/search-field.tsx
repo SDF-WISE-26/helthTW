@@ -34,7 +34,7 @@ export function SearchField({
         ref.current?.blur();
       }}
     >
-      <InputGroup className="h-tap-min rounded-xl bg-card">
+      <InputGroup>
         <InputGroupAddon>
           <Search aria-hidden="true" className="size-5" />
         </InputGroupAddon>
@@ -55,7 +55,7 @@ export function SearchField({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           // Our own clear button instead of the browser's, same on every platform.
-          className="text-body [&::-webkit-search-cancel-button]:appearance-none"
+          className="text-base [&::-webkit-search-cancel-button]:appearance-none"
         />
         {active && (
           <InputGroupAddon align="inline-end">

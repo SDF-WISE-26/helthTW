@@ -1,8 +1,10 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
-import { incidentsContent } from "@/content/incidents";
+import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "@/components/patterns/page-header";
+import { ActiveIncidentsCard } from "@/features/incidents/active-incidents-card";
+import { RecordIncidentButton } from "@/features/incidents/record-incident-button";
 import { InstallHint } from "@/features/install/install-hint";
 import { beforeHomeLoad } from "@/features/onboarding/onboarding-navigation";
+import { WellbeingTile } from "@/features/wellbeing/wellbeing-tile";
 
 export const Route = createFileRoute("/_tabs/")({
   beforeLoad: beforeHomeLoad,
@@ -12,16 +14,11 @@ export const Route = createFileRoute("/_tabs/")({
 function Start() {
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
-        <h1 className="text-2xl font-bold">Willkommen</h1>
-        <Button asChild variant="outline" size="lg">
-          <Link to="/wellbeing">Wellbeing Score</Link>
-        </Button>
-        <Button asChild variant="outline" size="lg">
-          <Link to="/incidents/new">{incidentsContent.recordButton}</Link>
-        </Button>
-      </div>
+      <PageHeader title="Willkommen" />
+      <WellbeingTile />
+      <ActiveIncidentsCard />
       <InstallHint dismissible />
+      <RecordIncidentButton />
     </>
   );
 }

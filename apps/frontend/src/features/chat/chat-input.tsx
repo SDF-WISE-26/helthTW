@@ -44,7 +44,7 @@ export function ChatInput({
 
   return (
     <form ref={formRef} onSubmit={handleSubmit}>
-      <InputGroup className="bg-card dark:bg-card">
+      <InputGroup>
         <InputGroupTextarea
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -90,7 +90,7 @@ export function ChatInput({
               type="button"
               size="icon-sm"
               variant="default"
-              className="rounded-full bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
+              className="rounded-full"
               disabled={disabled}
               onClick={onVoice}
               aria-label="Sprachmodus starten"

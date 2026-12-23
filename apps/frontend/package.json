@@ -8,12 +8,13 @@
     "build": "content-collections build && tsc -b && vp build",
     "content": "content-collections build",
     "lint": "vp lint",
+    "check:ui": "node scripts/check-ui.ts",
     "preview": "vp preview",
     "generate-pwa-assets": "pwa-assets-generator"
   },
   "dependencies": {
     "@ai-sdk/react": "catalog:",
-    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/geist": "catalog:",
     "@helthtw/shared": "workspace:*",
     "@hookform/resolvers": "catalog:",
     "@shadcn/react": "catalog:",
@@ -38,6 +39,7 @@
     "react-markdown": "catalog:",
     "remark-gfm": "catalog:",
     "shadcn": "catalog:",
+    "sonner": "catalog:",
     "tw-animate-css": "catalog:",
     "vaul": "catalog:",
     "zod": "catalog:"

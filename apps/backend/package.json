@@ -17,11 +17,14 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "db:seed": "tsx src/db/seed.ts",
+    "eval:safety": "tsx src/modules/ai-chat/eval/safety-check.eval.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "catalog:",
     "@ai-sdk/openai-compatible": "catalog:",
+    "@google/genai": "catalog:",
     "@helthtw/shared": "workspace:*",
     "@hono/node-server": "catalog:",
     "@hono/zod-validator": "catalog:",

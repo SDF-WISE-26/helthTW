@@ -50,6 +50,7 @@ export const crisisCategories = [
   "danger_to_others",
   "acute_emergency",
 ] as const;
+export type CrisisCategory = (typeof crisisCategories)[number];
 
 export const showCrisisInputSchema = z.object({
   category: z

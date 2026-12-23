@@ -34,7 +34,7 @@ export function TypeFilter({
             aria-pressed={selected}
             onClick={() => onChange(type)}
             className={cn(
-              "inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-small font-medium",
+              "inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium",
               "transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97]",
               selected
                 ? "bg-primary pl-3 text-primary-foreground"

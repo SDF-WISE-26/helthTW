@@ -99,3 +99,4 @@ export type Question = z.infer<typeof questionSchema>;
 export type QuestionnaireTemplate = z.infer<typeof questionnaireTemplateSchema>;
 export type Answers = z.infer<typeof answersSchema>;
 export { questionnaires } from "./list";
+export { checkAnswers, scoreAnswers } from "./answers";

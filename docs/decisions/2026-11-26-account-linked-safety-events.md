@@ -1,6 +1,6 @@
 # Account-linked safety events
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-26
 - **Involved:** @FrancNjoutsa
 - **Ref:** #155

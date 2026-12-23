@@ -6,17 +6,18 @@ React with TanStack Router and Query, Tailwind and shadcn/ui, React Hook Form wi
 
 ## Layout
 
-| Path                      | What                                                                   |
-| ------------------------- | ---------------------------------------------------------------------- |
-| `src/routes/`             | Thin screens, file-based routing. `routeTree.gen.ts` is generated      |
-| `src/features/<area>/`    | Components, queries and hooks of one area (decision 0013)              |
-| `src/components/ui/`      | shadcn/ui components                                                   |
-| `src/components/layout/`  | App shell                                                              |
-| `src/content/`            | Fixed texts in code, e.g. the crisis screen                            |
-| `src/api.ts`              | Typed Hono client for the backend                                      |
-| `src/sw.ts`               | Service worker                                                         |
-| `content-collections.ts`  | Schemas for the files in [`content/`](../../content/README.md)         |
-| `Dockerfile`, `Caddyfile` | Image for the prod-vm, see [`deployment.md`](../../docs/deployment.md) |
+| Path                       | What                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| `src/routes/`              | Thin screens, file-based routing. `routeTree.gen.ts` is generated                          |
+| `src/features/<area>/`     | Components, queries and hooks of one area (decision 0013)                                  |
+| `src/components/ui/`       | shadcn/ui components                                                                       |
+| `src/components/patterns/` | App patterns screens are built from, see [`design-system.md`](../../docs/design-system.md) |
+| `src/components/layout/`   | App shell                                                                                  |
+| `src/content/`             | Fixed texts in code, e.g. the crisis screen                                                |
+| `src/api.ts`               | Typed Hono client for the backend                                                          |
+| `src/sw.ts`                | Service worker                                                                             |
+| `content-collections.ts`   | Schemas for the files in [`content/`](../../content/README.md)                             |
+| `Dockerfile`, `Caddyfile`  | Image for the prod-vm, see [`deployment.md`](../../docs/deployment.md)                     |
 
 ## Commands
 
