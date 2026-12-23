@@ -68,6 +68,9 @@ start() {
   }
   # "web" brings the backend and postgres with it.
   "${compose[@]}" up -d --wait --wait-timeout 120 --remove-orphans web || return 1
+  # The worker's and the check's way to LiveKit's audio, so it starts first. Without it calls stay silent.
+  "${compose[@]}" up -d --no-deps --wait --wait-timeout 30 voice-tunnel ||
+    echo "deploy: voice tunnel is not healthy, calls will have no audio" >&2
   start_voice "$1" "$previous_voice"
   # Only reports, so nobody waits for its result.
   "${compose[@]}" up -d --no-deps voice-check || true
