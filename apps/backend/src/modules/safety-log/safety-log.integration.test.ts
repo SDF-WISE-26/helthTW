@@ -24,6 +24,7 @@ describe.skipIf(!testDatabaseUrl)("Safety Log Database Integration", () => {
         ruleName: "crisis_detection",
         result: "fixed_response_shown",
         category: "self_harm",
+        layer: "decision_model",
       });
 
       expect(savedEvent.id).toBeGreaterThan(0);
@@ -39,6 +40,7 @@ describe.skipIf(!testDatabaseUrl)("Safety Log Database Integration", () => {
         ruleName: "crisis_detection",
         result: "fixed_response_shown",
         category: "self_harm",
+        layer: "decision_model",
       });
 
       await db.delete(accountsTable).where(eq(accountsTable.id, accountId));

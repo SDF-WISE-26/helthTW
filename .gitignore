@@ -39,3 +39,6 @@ skills-lock.json
 md/
 
 *.tanstack
+
+# Local screenshots for PRs
+screenshots/

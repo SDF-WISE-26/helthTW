@@ -1,0 +1,1 @@
+ALTER TABLE "safety_events" ADD COLUMN "layer" varchar(100) DEFAULT 'llm' NOT NULL;

@@ -1,6 +1,6 @@
 # Git workflow
 
-Summary of the rules that Git hooks and CI enforce. The PR checks come with PR #27.
+Summary of the rules that Git hooks and CI enforce.
 
 ## Branches
 

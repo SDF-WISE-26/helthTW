@@ -74,6 +74,7 @@ catalog:
   tsx: ^4.23.15
   web-push: ^4.0.0
   "@types/web-push": ^3.6.4
+  "@google/genai": ^3.11.1
 overrides:
   vite@*: "catalog:"
 peerDependencyRules:

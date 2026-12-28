@@ -9,6 +9,7 @@ describe("Safety Event Validation", () => {
     ruleName: "crisis_detection",
     result: "fixed_response_shown",
     category: "self_harm",
+    layer: "llm",
   };
 
   it("accepts a valid crisis event", () => {
