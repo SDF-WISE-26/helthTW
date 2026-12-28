@@ -7,6 +7,7 @@ import { Devices } from "@/features/account/devices";
 import { ProfileDrawer } from "@/features/account/profile-drawer";
 import { InstallDrawer } from "@/features/install/install-drawer";
 import { OnboardingDrawer } from "@/features/onboarding/onboarding-drawer";
+import { PushTestTemporary } from "@/features/push/push-test-temporary";
 import { ThemeSwitch } from "@/features/settings/theme-switch";
 
 export const Route = createFileRoute("/settings")({
@@ -22,6 +23,8 @@ function Settings() {
         <ProfileDrawer />
         <OnboardingDrawer />
         <InstallDrawer />
+        {/* TODO: Remove this temporary Android/iOS push test after #122. */}
+        <PushTestTemporary />
       </SectionCard>
       <Devices />
       <Section title="Deine Daten">

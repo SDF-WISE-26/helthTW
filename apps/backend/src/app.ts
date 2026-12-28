@@ -6,6 +6,7 @@ import { passkeysRoutes } from "./modules/passkeys/passkeys.routes";
 import { chatRoutes } from "./modules/ai-chat/chat.routes";
 import { incidentsRoutes } from "./modules/incidents/incidents.routes";
 import { questionnairesRoutes } from "./modules/questionnaires/questionnaires.routes";
+import { pushRoutes } from "./modules/push/push.routes";
 import { voiceRoutes } from "./modules/voice/voice.routes";
 
 // Routes must be chained so their types accumulate into AppType for the RPC client.
@@ -20,6 +21,7 @@ const app = new Hono()
   .route("/v1/chat", chatRoutes)
   .route("/v1/questionnaires", questionnairesRoutes)
   .route("/v1/incidents", incidentsRoutes)
+  .route("/v1/push-subscriptions", pushRoutes)
   .route("/v1/voice", voiceRoutes);
 
 app.onError(errorHandler);

@@ -4,6 +4,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { SplashScreen } from "./components/layout/splash-screen";
 import { startInstallStatus } from "./features/install/install-status";
+import { startPushSubscriptionSync } from "./features/push/push-subscriptions";
 import "@fontsource-variable/geist";
 import "./index.css";
 import { routeTree } from "./routeTree.gen";
@@ -15,6 +16,9 @@ api.api.v1.accounts.me.$get().catch(() => {});
 
 const stopInstallStatus = startInstallStatus();
 if (import.meta.hot) import.meta.hot.dispose(stopInstallStatus);
+
+const stopPushSubscriptionSync = startPushSubscriptionSync();
+if (import.meta.hot) import.meta.hot.dispose(stopPushSubscriptionSync);
 
 const queryClient = new QueryClient();
 

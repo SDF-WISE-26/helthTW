@@ -4,6 +4,7 @@ import {
   precacheAndRoute,
 } from "workbox-precaching";
 import { NavigationRoute, registerRoute } from "workbox-routing";
+import { showPushNotification } from "./features/push/push-notifications";
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -15,5 +16,9 @@ cleanupOutdatedCaches();
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL("index.html"), { denylist: [/^\/api\//] }),
 );
+
+self.addEventListener("push", (event) => {
+  event.waitUntil(showPushNotification(self.registration, event.data));
+});
 
 // No skipWaiting(): a new version takes over on the next start, never in the middle of a form.
