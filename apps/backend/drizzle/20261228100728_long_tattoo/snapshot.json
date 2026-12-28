@@ -1,10 +1,9 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "4a0a002f-770c-4b23-bb3b-5c9f4205a1d2",
+  "id": "e19f24f6-7578-4e4d-91d3-0fcf276a6ae3",
   "prevIds": [
-    "39ae176c-a0dd-4a15-8be7-9a2b5c2cd0fe",
-    "f6faf671-abd7-4c6f-aa46-7a7fee013ed4"
+    "32f10ea8-b36f-479c-9e05-2d547a6e3842"
   ],
   "ddl": [
     {
@@ -725,6 +724,19 @@
       "generated": null,
       "identity": null,
       "name": "category",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "safety_events"
+    },
+    {
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'llm'",
+      "generated": null,
+      "identity": null,
+      "name": "layer",
       "entityType": "columns",
       "schema": "public",
       "table": "safety_events"
