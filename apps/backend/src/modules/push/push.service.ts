@@ -120,6 +120,7 @@ export async function sendNotification(
     for (const subscription of subscriptions) {
       const { id, endpoint, p256dh, auth } = subscription;
       if (!isBrowserPushEndpoint(endpoint)) {
+        console.error("Push failed: unsupported push service");
         result.failed++;
         continue;
       }
@@ -150,9 +151,18 @@ export async function sendNotification(
               );
             result.expired++;
           } catch {
+            console.error("Push failed: could not delete an expired subscription");
             result.failed++;
           }
         } else {
+          // Never the error object: it carries the endpoint and the push service's response.
+          const reason =
+            error instanceof WebPushError
+              ? `HTTP ${error.statusCode}`
+              : error instanceof Error
+                ? error.message
+                : "unknown error";
+          console.error(`Push failed: ${reason}`);
           result.failed++;
         }
       }
