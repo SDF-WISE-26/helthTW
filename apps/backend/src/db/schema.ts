@@ -146,6 +146,21 @@ export const questionnaireResponsesTable = pgTable(
   ],
 );
 
+// One unfinished questionnaire per account: the answers so far. Replaced on every save and
+// deleted once the questionnaire is sent. Health data: never log `answers`.
+export const questionnaireDraftsTable = pgTable(
+  "questionnaire_drafts",
+  {
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => accountsTable.id, { onDelete: "cascade" }),
+    questionnaireId: varchar("questionnaire_id", { length: 100 }).notNull(),
+    answers: jsonb().$type<Answers>().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.accountId, table.questionnaireId] })],
+);
+
 // No status or progress column: closed once `closedAt` is set, progress comes from the steps.
 // `date`, `time` and `note` are health data: never log them.
 export const incidentsTable = pgTable(
