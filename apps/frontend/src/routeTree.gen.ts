@@ -22,8 +22,10 @@ import { Route as QuestionnairesQuestionnaireIdRouteImport } from "./routes/ques
 import { Route as TabsInfoIndexRouteImport } from "./routes/_tabs/info/index"
 import { Route as TabsInfoTopicRouteImport } from "./routes/_tabs/info/$topic"
 import { Route as IncidentsIncidentIdIndexRouteImport } from "./routes/incidents/$incidentId/index"
+import { Route as IncidentsIncidentIdEditRouteImport } from "./routes/incidents/$incidentId/edit"
 import { Route as IncidentsIncidentIdTipsRouteImport } from "./routes/incidents/$incidentId/tips"
 import { Route as TabsInfoContactsCategoryRouteImport } from "./routes/_tabs/info/contacts/$category"
+import { Route as IncidentsIncidentIdDaysDayRouteImport } from "./routes/incidents/$incidentId/days/$day"
 
 const TabsRoute = TabsRouteImport.update({
   id: "/_tabs",
@@ -91,6 +93,11 @@ const IncidentsIncidentIdIndexRoute =
     path: "/incidents/$incidentId/",
     getParentRoute: () => rootRouteImport,
   } as any)
+const IncidentsIncidentIdEditRoute = IncidentsIncidentIdEditRouteImport.update({
+  id: "/incidents/$incidentId/edit",
+  path: "/incidents/$incidentId/edit",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IncidentsIncidentIdTipsRoute = IncidentsIncidentIdTipsRouteImport.update({
   id: "/incidents/$incidentId/tips",
   path: "/incidents/$incidentId/tips",
@@ -101,6 +108,12 @@ const TabsInfoContactsCategoryRoute =
     id: "/info/contacts/$category",
     path: "/info/contacts/$category",
     getParentRoute: () => TabsRoute,
+  } as any)
+const IncidentsIncidentIdDaysDayRoute =
+  IncidentsIncidentIdDaysDayRouteImport.update({
+    id: "/incidents/$incidentId/days/$day",
+    path: "/incidents/$incidentId/days/$day",
+    getParentRoute: () => rootRouteImport,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -114,10 +127,12 @@ export interface FileRoutesByFullPath {
   "/questionnaires/$questionnaireId": typeof QuestionnairesQuestionnaireIdRoute
   "/incidents/": typeof IncidentsIndexRoute
   "/info/$topic": typeof TabsInfoTopicRoute
+  "/incidents/$incidentId/edit": typeof IncidentsIncidentIdEditRoute
   "/incidents/$incidentId/tips": typeof IncidentsIncidentIdTipsRoute
   "/info/": typeof TabsInfoIndexRoute
   "/incidents/$incidentId/": typeof IncidentsIncidentIdIndexRoute
   "/info/contacts/$category": typeof TabsInfoContactsCategoryRoute
+  "/incidents/$incidentId/days/$day": typeof IncidentsIncidentIdDaysDayRoute
 }
 export interface FileRoutesByTo {
   "/onboarding": typeof OnboardingRoute
@@ -130,10 +145,12 @@ export interface FileRoutesByTo {
   "/": typeof TabsIndexRoute
   "/incidents": typeof IncidentsIndexRoute
   "/info/$topic": typeof TabsInfoTopicRoute
+  "/incidents/$incidentId/edit": typeof IncidentsIncidentIdEditRoute
   "/incidents/$incidentId/tips": typeof IncidentsIncidentIdTipsRoute
   "/info": typeof TabsInfoIndexRoute
   "/incidents/$incidentId": typeof IncidentsIncidentIdIndexRoute
   "/info/contacts/$category": typeof TabsInfoContactsCategoryRoute
+  "/incidents/$incidentId/days/$day": typeof IncidentsIncidentIdDaysDayRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -148,10 +165,12 @@ export interface FileRoutesById {
   "/_tabs/": typeof TabsIndexRoute
   "/incidents/": typeof IncidentsIndexRoute
   "/_tabs/info/$topic": typeof TabsInfoTopicRoute
+  "/incidents/$incidentId/edit": typeof IncidentsIncidentIdEditRoute
   "/incidents/$incidentId/tips": typeof IncidentsIncidentIdTipsRoute
   "/_tabs/info/": typeof TabsInfoIndexRoute
   "/incidents/$incidentId/": typeof IncidentsIncidentIdIndexRoute
   "/_tabs/info/contacts/$category": typeof TabsInfoContactsCategoryRoute
+  "/incidents/$incidentId/days/$day": typeof IncidentsIncidentIdDaysDayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -166,10 +185,12 @@ export interface FileRouteTypes {
     | "/questionnaires/$questionnaireId"
     | "/incidents/"
     | "/info/$topic"
+    | "/incidents/$incidentId/edit"
     | "/incidents/$incidentId/tips"
     | "/info/"
     | "/incidents/$incidentId/"
     | "/info/contacts/$category"
+    | "/incidents/$incidentId/days/$day"
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/onboarding"
@@ -182,10 +203,12 @@ export interface FileRouteTypes {
     | "/"
     | "/incidents"
     | "/info/$topic"
+    | "/incidents/$incidentId/edit"
     | "/incidents/$incidentId/tips"
     | "/info"
     | "/incidents/$incidentId"
     | "/info/contacts/$category"
+    | "/incidents/$incidentId/days/$day"
   id:
     | "__root__"
     | "/_tabs"
@@ -199,10 +222,12 @@ export interface FileRouteTypes {
     | "/_tabs/"
     | "/incidents/"
     | "/_tabs/info/$topic"
+    | "/incidents/$incidentId/edit"
     | "/incidents/$incidentId/tips"
     | "/_tabs/info/"
     | "/incidents/$incidentId/"
     | "/_tabs/info/contacts/$category"
+    | "/incidents/$incidentId/days/$day"
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -213,8 +238,10 @@ export interface RootRouteChildren {
   IncidentsNewRoute: typeof IncidentsNewRoute
   QuestionnairesQuestionnaireIdRoute: typeof QuestionnairesQuestionnaireIdRoute
   IncidentsIndexRoute: typeof IncidentsIndexRoute
+  IncidentsIncidentIdEditRoute: typeof IncidentsIncidentIdEditRoute
   IncidentsIncidentIdTipsRoute: typeof IncidentsIncidentIdTipsRoute
   IncidentsIncidentIdIndexRoute: typeof IncidentsIncidentIdIndexRoute
+  IncidentsIncidentIdDaysDayRoute: typeof IncidentsIncidentIdDaysDayRoute
 }
 
 declare module "@tanstack/react-router" {
@@ -310,6 +337,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof IncidentsIncidentIdIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/incidents/$incidentId/edit": {
+      id: "/incidents/$incidentId/edit"
+      path: "/incidents/$incidentId/edit"
+      fullPath: "/incidents/$incidentId/edit"
+      preLoaderRoute: typeof IncidentsIncidentIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/incidents/$incidentId/tips": {
       id: "/incidents/$incidentId/tips"
       path: "/incidents/$incidentId/tips"
@@ -323,6 +357,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/info/contacts/$category"
       preLoaderRoute: typeof TabsInfoContactsCategoryRouteImport
       parentRoute: typeof TabsRoute
+    }
+    "/incidents/$incidentId/days/$day": {
+      id: "/incidents/$incidentId/days/$day"
+      path: "/incidents/$incidentId/days/$day"
+      fullPath: "/incidents/$incidentId/days/$day"
+      preLoaderRoute: typeof IncidentsIncidentIdDaysDayRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -355,8 +396,10 @@ const rootRouteChildren: RootRouteChildren = {
   IncidentsNewRoute: IncidentsNewRoute,
   QuestionnairesQuestionnaireIdRoute: QuestionnairesQuestionnaireIdRoute,
   IncidentsIndexRoute: IncidentsIndexRoute,
+  IncidentsIncidentIdEditRoute: IncidentsIncidentIdEditRoute,
   IncidentsIncidentIdTipsRoute: IncidentsIncidentIdTipsRoute,
   IncidentsIncidentIdIndexRoute: IncidentsIncidentIdIndexRoute,
+  IncidentsIncidentIdDaysDayRoute: IncidentsIncidentIdDaysDayRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

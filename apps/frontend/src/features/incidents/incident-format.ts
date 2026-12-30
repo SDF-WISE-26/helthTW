@@ -11,7 +11,10 @@ const withYear = (date: Date, pattern: string) =>
 
 // The API sends the incident's local date (YYYY-MM-DD). parseISO reads it as local midnight,
 // so no time zone shifts the day.
-export const formatIncidentDate = (date: string) => withYear(parseISO(date), "EEE, d. MMMM");
+export const formatIncidentDate = (date: string) => formatDay(parseISO(date));
+
+// Any day as the incident's date is shown, e.g. a day of the aftercare.
+export const formatDay = (date: Date) => withYear(date, "EEE, d. MMMM");
 
 // Below the date: the time if given, then the day of the aftercare (the incident's day is day 1),
 // or for a closed incident the day it was closed on this device.
