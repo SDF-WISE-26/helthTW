@@ -7,6 +7,7 @@ import { incidentsRoutes } from "./modules/incidents/incidents.routes";
 import { questionnairesRoutes } from "./modules/questionnaires/questionnaires.routes";
 import { pushRoutes } from "./modules/push/push.routes";
 import { voiceRoutes } from "./modules/voice/voice.routes";
+import { wellbeingRoutes } from "./modules/wellbeing/wellbeing.routes";
 
 // Routes must be chained so their types accumulate into AppType for the RPC client.
 const app = new Hono()
@@ -20,7 +21,8 @@ const app = new Hono()
   .route("/v1/questionnaires", questionnairesRoutes)
   .route("/v1/incidents", incidentsRoutes)
   .route("/v1/push-subscriptions", pushRoutes)
-  .route("/v1/voice", voiceRoutes);
+  .route("/v1/voice", voiceRoutes)
+  .route("/v1/wellbeing", wellbeingRoutes);
 
 app.onError(errorHandler);
 app.notFound(notFoundHandler);

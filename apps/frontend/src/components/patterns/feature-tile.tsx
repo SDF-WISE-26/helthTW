@@ -15,6 +15,8 @@ type Props = Omit<ComponentProps<"a">, "title"> & {
   cta?: ReactNode;
   // Shapes in the bottom right corner (a variant number), the text keeps clear of them.
   shapes?: number;
+  // Instead of shapes, art on the right that says something, e.g. the wellbeing traffic light.
+  art?: ReactNode;
 };
 
 function FeatureTileAnchor({
@@ -24,6 +26,7 @@ function FeatureTileAnchor({
   description,
   cta,
   shapes,
+  art,
   className,
   ...props
 }: Props) {
@@ -33,6 +36,7 @@ function FeatureTileAnchor({
       className={cn(
         "relative flex min-h-28 flex-col justify-center gap-1 overflow-hidden rounded-xl bg-secondary p-5 text-balance text-secondary-foreground transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]",
         shapes !== undefined && "pr-32",
+        art && "pr-24",
         className,
       )}
     >
@@ -49,6 +53,7 @@ function FeatureTileAnchor({
         </span>
       )}
       {shapes !== undefined && <Shapes variant={shapes} />}
+      {art && <span className="absolute inset-y-0 right-5 flex items-center">{art}</span>}
     </a>
   );
 }
