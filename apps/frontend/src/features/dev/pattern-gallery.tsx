@@ -4,6 +4,7 @@ import { BottomActions } from "@/components/patterns/bottom-actions";
 import { ChoiceCard, ChoiceGroup } from "@/components/patterns/choice";
 import { EmptyState } from "@/components/patterns/empty-state";
 import { FeatureTile } from "@/components/patterns/feature-tile";
+import { LevelCard } from "@/components/patterns/level-card";
 import { ListRow, ListRowButton, ListRowLink, ListRowSwitch } from "@/components/patterns/list-row";
 import { PageHeader } from "@/components/patterns/page-header";
 import { Section } from "@/components/patterns/section";
@@ -13,6 +14,7 @@ import {
   SectionCard,
 } from "@/components/patterns/section-card";
 import { StatusBanner } from "@/components/patterns/status-banner";
+import { TrafficLight } from "@/components/patterns/traffic-light";
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -132,6 +134,22 @@ export function PatternGallery() {
             meta="1 Artikel · 1 PDF"
             shapes={2}
           />
+          <FeatureTile
+            to="/dev/patterns"
+            eyebrow="Wellbeing"
+            title="With art instead of shapes"
+            cta="Ansehen"
+            art={<TrafficLight level="watch" className="h-24" />}
+          />
+        </div>
+      </Demo>
+
+      <Demo name="LevelCard + TrafficLight">
+        <div className="flex flex-col gap-3">
+          <LevelCard level="reach" title="Red" description="Someone should reach out for help." />
+          <LevelCard level="watch" title="Yellow" description="Something stands out." />
+          <LevelCard level="ok" title="Green" description="Nothing stands out." />
+          <LevelCard level={null} title="Off" description="Not enough data." />
         </div>
       </Demo>
 

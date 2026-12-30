@@ -92,6 +92,12 @@
   --topic-3: #8a5a12;
   --topic-4: #3d5568;
 
+  /* Traffic light of the wellbeing level, same in both themes: lamps on a dark housing */
+  --lamp-housing: var(--night-600);
+  --lamp-red: #dc6450;
+  --lamp-yellow: var(--ochre-300);
+  --lamp-green: #62b78c;
+
   --radius: 16px;
 }
 
