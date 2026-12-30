@@ -78,5 +78,7 @@ export const isi: QuestionnaireTemplate = {
       "worry",
       "interference",
     ],
+    // The usual ISI bands (subthreshold, moderate). Provisional until an expert has checked them.
+    cutoffs: { watch: 8, reach: 15 },
   },
 };

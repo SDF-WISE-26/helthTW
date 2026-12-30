@@ -40,7 +40,14 @@ export const questionSchema = z.discriminatedUnion("type", [
 ]);
 
 // The score is the sum of the points of the listed questions.
-export const scoringSchema = z.strictObject({ sum: z.array(identifier).min(1) });
+// With `cutoffs` it also counts towards the wellbeing level: raised from `watch`, high from `reach`.
+export const scoringSchema = z.strictObject({
+  sum: z.array(identifier).min(1),
+  cutoffs: z
+    .strictObject({ watch: z.number().int().min(1), reach: z.number().int() })
+    .refine(({ watch, reach }) => reach > watch, "reach must be higher than watch")
+    .optional(),
+});
 
 export const questionnaireTemplateSchema = z
   .strictObject({
