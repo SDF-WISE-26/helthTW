@@ -18,6 +18,12 @@ const answerAll = (index: number): Answers =>
     isi.questions.map((q) => [q.id, q.type === "select-one" ? q.options[index]!.value : ""]),
   );
 
+// Only the first question answered, like a draft that is not finished.
+const answerFirst = (index: number): Answers => {
+  const id = isi.questions[0]!.id;
+  return { [id]: answerAll(index)[id]! };
+};
+
 const withToken = (token: string) => ({ Cookie: `__Host-session=${token}` });
 
 const post = (id: string, body: unknown, token?: string) =>
@@ -25,6 +31,18 @@ const post = (id: string, body: unknown, token?: string) =>
     method: "POST",
     headers: { "Content-Type": "application/json", ...(token ? withToken(token) : {}) },
     body: JSON.stringify(body),
+  });
+
+const putDraft = (id: string, body: unknown, token?: string) =>
+  app.request(`/api/v1/questionnaires/${id}/draft`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...(token ? withToken(token) : {}) },
+    body: JSON.stringify(body),
+  });
+
+const getDraft = (id: string, token?: string) =>
+  app.request(`/api/v1/questionnaires/${id}/draft`, {
+    headers: token ? withToken(token) : {},
   });
 
 describe("questionnaires", () => {
@@ -51,6 +69,16 @@ describe("questionnaires", () => {
     const res = await post("isi", { answers: answerAll(2) });
     expect(res.status).toBe(401);
   });
+
+  it("rejects saving a draft without a session", async () => {
+    const res = await putDraft("isi", { answers: answerFirst(1) });
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects reading a draft without a session", async () => {
+    const res = await getDraft("isi");
+    expect(res.status).toBe(401);
+  });
 });
 
 describe.skipIf(!hasDb)("saving answers in the database", () => {
@@ -70,7 +98,7 @@ describe.skipIf(!hasDb)("saving answers in the database", () => {
     account = (await me.json()).id;
   });
 
-  // Responses go with the account via onDelete: "cascade".
+  // Responses and drafts go with the account via onDelete: "cascade".
   afterAll(async () => {
     try {
       await db.delete(accountsTable).where(eq(accountsTable.id, account));
@@ -110,5 +138,39 @@ describe.skipIf(!hasDb)("saving answers in the database", () => {
     expect(res.status).toBe(400);
     expect((await res.json()).error.code).toBe("invalid_answers");
     expect(await saved()).toHaveLength(before);
+  });
+
+  it("returns empty answers while there is no draft", async () => {
+    const res = await getDraft("isi", token);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ answers: {} });
+  });
+
+  it("saves an unfinished draft and returns it", async () => {
+    const res = await putDraft("isi", { answers: answerFirst(1) }, token);
+    expect(res.status).toBe(204);
+    const read = await getDraft("isi", token);
+    expect(await read.json()).toEqual({ answers: answerFirst(1) });
+  });
+
+  it("replaces the draft on every save", async () => {
+    await putDraft("isi", { answers: answerFirst(3) }, token);
+    const read = await getDraft("isi", token);
+    expect(await read.json()).toEqual({ answers: answerFirst(3) });
+  });
+
+  it("rejects a draft with an unknown answer and keeps the old one", async () => {
+    const res = await putDraft("isi", { answers: { nope: "x" } }, token);
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe("invalid_answers");
+    const read = await getDraft("isi", token);
+    expect(await read.json()).toEqual({ answers: answerFirst(3) });
+  });
+
+  it("deletes the draft once the answers are sent", async () => {
+    const res = await post("isi", { answers: answerAll(2) }, token);
+    expect(res.status).toBe(201);
+    const read = await getDraft("isi", token);
+    expect(await read.json()).toEqual({ answers: {} });
   });
 });

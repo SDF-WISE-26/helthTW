@@ -1,3 +1,4 @@
+import { and, eq } from "drizzle-orm";
 import {
   questionnaires,
   scoreAnswers,
@@ -5,7 +6,7 @@ import {
   type QuestionnaireTemplate,
 } from "@helthtw/shared/questionnaires";
 import { db } from "../../db";
-import { questionnaireResponsesTable } from "../../db/schema";
+import { questionnaireDraftsTable, questionnaireResponsesTable } from "../../db/schema";
 import { ApiError } from "../../lib/errors";
 
 export const findQuestionnaire = (id: string) => {
@@ -14,19 +15,53 @@ export const findQuestionnaire = (id: string) => {
   return questionnaire;
 };
 
+// The draft goes away in the same transaction: no stale draft after a successful send.
 export const saveResponse = async (
   accountId: string,
   questionnaire: QuestionnaireTemplate,
   answers: Answers,
-) => {
-  const [response] = await db
-    .insert(questionnaireResponsesTable)
-    .values({
-      accountId,
-      questionnaireId: questionnaire.id,
-      answers,
-      score: scoreAnswers(questionnaire, answers),
-    })
-    .returning({ id: questionnaireResponsesTable.id });
-  return response;
+) =>
+  db.transaction(async (tx) => {
+    const [response] = await tx
+      .insert(questionnaireResponsesTable)
+      .values({
+        accountId,
+        questionnaireId: questionnaire.id,
+        answers,
+        score: scoreAnswers(questionnaire, answers),
+      })
+      .returning({ id: questionnaireResponsesTable.id });
+    await tx
+      .delete(questionnaireDraftsTable)
+      .where(
+        and(
+          eq(questionnaireDraftsTable.accountId, accountId),
+          eq(questionnaireDraftsTable.questionnaireId, questionnaire.id),
+        ),
+      );
+    return response;
+  });
+
+// One draft per account and questionnaire: saving again replaces the answers.
+export const saveDraft = async (accountId: string, questionnaireId: string, answers: Answers) => {
+  await db
+    .insert(questionnaireDraftsTable)
+    .values({ accountId, questionnaireId, answers })
+    .onConflictDoUpdate({
+      target: [questionnaireDraftsTable.accountId, questionnaireDraftsTable.questionnaireId],
+      set: { answers, updatedAt: new Date() },
+    });
+};
+
+export const getDraft = async (accountId: string, questionnaireId: string) => {
+  const [draft] = await db
+    .select({ answers: questionnaireDraftsTable.answers })
+    .from(questionnaireDraftsTable)
+    .where(
+      and(
+        eq(questionnaireDraftsTable.accountId, accountId),
+        eq(questionnaireDraftsTable.questionnaireId, questionnaireId),
+      ),
+    );
+  return draft?.answers ?? null;
 };
